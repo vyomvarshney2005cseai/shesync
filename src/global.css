@@ -51,3 +51,9 @@ input:focus-visible, textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* Desktop dialogs take focus when they open (for screen readers and
+   Escape) — the dialog box itself never shows a ring, its controls do. */
+[role="dialog"][tabindex="-1"]:focus-visible {
+  outline: none !important;
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { IconBadge, type BadgeTone } from './IconBadge';
@@ -79,7 +79,8 @@ export function ListRow({
         onHoverIn={bump}
         {...focusHandlers}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}. ${subtitle}` : title)}
+        // Web: the visible text is the name (label in name, WCAG 2.5.3); phones keep the spoken pause.
+        accessibilityLabel={accessibilityLabel ?? (Platform.OS === 'web' ? undefined : subtitle ? `${title}. ${subtitle}` : title)}
         accessibilityHint={accessibilityHint}
         testID={testID}
         style={(state: PressState) => [
@@ -132,6 +133,7 @@ export function SwitchRow({
       accessibilityRole="switch"
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       accessibilityState={{ checked: value, disabled: !!disabled }}
+      aria-checked={value}
       testID={testID}
       style={(state: PressState) => [
         styles.row,

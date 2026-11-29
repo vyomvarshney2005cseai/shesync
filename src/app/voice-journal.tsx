@@ -626,7 +626,7 @@ function PastEntry({ entry, onDelete }: { entry: SymptomLog; onDelete: () => voi
         <Button variant="secondary" size="sm" iconOnly onPress={onDelete} accessibilityLabel="Delete entry" icon={<Trash2 size={20} color={Theme.colors.textTertiary} />} />
       </View>
       {body ? (
-        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityHint={open ? 'Shows less' : 'Shows the whole entry'}>
+        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open} accessibilityHint={open ? 'Shows less' : 'Shows the whole entry'}>
           <Text style={styles.entryText} numberOfLines={open ? undefined : 3}>
             {body}
           </Text>

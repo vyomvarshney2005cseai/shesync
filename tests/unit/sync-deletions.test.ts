@@ -249,14 +249,15 @@ test('app: entries saved in the same millisecond get different ids (none is over
     useAppStore.getState().saveCheckIn({ mood: 3 });
     useAppStore.getState().logSymptom({ pain: 4 });
     useAppStore.getState().logSymptom({ pain: 5 });
+    const ids = useAppStore.getState().symptomLogs.map((l) => l.id);
+    assert.equal(new Set(ids).size, 3, ids.join(', '));
+    assert.ok(!ids.includes(`log-${fixed}-3`), 'never reuses the id of a deleted entry');
+    // Updating the same day's check-in keeps the other two (still "today" for the store).
+    useAppStore.getState().saveCheckIn({ mood: 4 });
+    assert.equal(useAppStore.getState().symptomLogs.length, 3);
   } finally {
     (globalThis as { Date: DateConstructor }).Date = RealDate;
   }
-  const ids = useAppStore.getState().symptomLogs.map((l) => l.id);
-  assert.equal(new Set(ids).size, 3, ids.join(', '));
-  assert.ok(!ids.includes(`log-${fixed}-3`), 'never reuses the id of a deleted entry');
-  useAppStore.getState().saveCheckIn({ mood: 4 }); // updating the check-in keeps the other two
-  assert.equal(useAppStore.getState().symptomLogs.length, 3);
 });
 
 test('wiring: the backup reads and clears the app’s deletions; deletions are saved on the phone', () => {

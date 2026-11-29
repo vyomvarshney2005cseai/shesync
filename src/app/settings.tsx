@@ -15,6 +15,9 @@ import { useLockStore } from '@/store/useLockStore';
 import { usePadCareStore } from '@/store/usePadCareStore';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { deleteAccountAndData, flushCloudSync, signOutAndClear, useSyncStatus } from '@/lib/sync';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSidebarPage } from '@/components/desktop/DesktopSidebarPage';
+import { TwoColumn } from '@/components/common/TwoColumn';
 import { ROUTES } from '@/lib/routes';
 import { remindersSupported, syncPadReminders, ensureReminderPermission, openNotificationSettings } from '@/lib/padReminders';
 import { REMINDER_HOURS, enableReminder, hourLabel } from '@/lib/reminders';
@@ -64,27 +67,51 @@ function SettingsScreenContent() {
     }
   };
 
+  const bp = useBreakpoint();
+
+  // Desktop website: sidebar of sections + two-column grid.
+  if (bp === 'desktop') {
+    return (
+      <DesktopSidebarPage
+        eyebrow="Your preferences"
+        title="Settings"
+        subtitle="Account, privacy, reminders, your data and about Unnmegh."
+        initial={section}
+        sections={[
+          { id: 'account', label: 'Account', icon: 'account', node: <AccountSection /> },
+          { id: 'privacy', label: 'Privacy', icon: 'privacy', node: <PrivacySection /> },
+          { id: 'reminders', label: 'Reminders', icon: 'bell', node: <RemindersSection /> },
+          { id: 'data', label: 'Data', icon: 'data', node: <DataSection /> },
+          { id: 'about', label: 'About', icon: 'about', node: <AboutSection /> },
+        ]}
+      />
+    );
+  }
+
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView ref={scroller} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.column}>
+          <View style={[styles.column, { maxWidth: bp === 'tablet' ? 940 : 520 }]}>
             <ScreenHeader title="Settings" subtitle="Account, privacy, reminders, your data and about Unnmegh." fallbackHref="/profile" />
-            <View onLayout={(e) => jump('account', e)}>
-              <AccountSection />
-            </View>
-            <View onLayout={(e) => jump('privacy', e)}>
-              <PrivacySection />
-            </View>
-            <View onLayout={(e) => jump('reminders', e)}>
-              <RemindersSection />
-            </View>
-            <View onLayout={(e) => jump('data', e)}>
-              <DataSection />
-            </View>
-            <View onLayout={(e) => jump('about', e)}>
-              <AboutSection />
-            </View>
+            {/* Tablets: the same sections in two columns. */}
+            <TwoColumn columns={bp === 'tablet' ? 2 : 1}>
+              <View onLayout={(e) => jump('account', e)}>
+                <AccountSection />
+              </View>
+              <View onLayout={(e) => jump('privacy', e)}>
+                <PrivacySection />
+              </View>
+              <View onLayout={(e) => jump('reminders', e)}>
+                <RemindersSection />
+              </View>
+              <View onLayout={(e) => jump('data', e)}>
+                <DataSection />
+              </View>
+              <View onLayout={(e) => jump('about', e)}>
+                <AboutSection />
+              </View>
+            </TwoColumn>
           </View>
         </ScrollView>
       </SafeAreaView>

@@ -94,7 +94,7 @@ export default function HealthCheckScreen() {
                     iconOnly
                     onPress={() => toggleWhy(q.id)}
                     testID={`why-${q.id}`}
-                    accessibilityState={{ expanded: whyOpen.includes(q.id) }}
+                    accessibilityState={{ expanded: whyOpen.includes(q.id) }} aria-expanded={whyOpen.includes(q.id)}
                     accessibilityLabel={`Why we ask question ${i + 1}`}
                     icon={<Info size={20} color={whyOpen.includes(q.id) ? themed('#FFFFFF') : Theme.colors.secondaryDark} />}
                   />

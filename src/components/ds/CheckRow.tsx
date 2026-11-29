@@ -30,6 +30,7 @@ export function CheckRow({
       {...focusHandlers}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label ? (detail ? `${label}. ${detail}` : label) : undefined}
       testID={testID}
       style={(state: PressState) => [styles.row, state.hovered && styles.hovered, state.pressed && styles.pressed, focused && styles.focused, style]}

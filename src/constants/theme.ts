@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 /**
- * SheSync design tokens — "Soft Bloom".
+ * Unnmegh design tokens — "Soft Bloom".
  *
  * Every colour has a light and a dark value. Dark mode sits on deep slate
  * (never pure black) with lighter surfaces for higher elevation:
@@ -76,6 +76,18 @@ const LIGHT_COLORS = {
   overlay: 'rgba(34, 26, 41, 0.45)',
   skeleton: '#EEE6EB',
   skeletonHighlight: '#F7F2F5',
+
+  // Desktop website (≥ 1024px): warm cream pages, plum bands, arch blocks
+  cream: '#FBF5F0',
+  blush: '#FCEDF2',
+  plum: '#4A1D3D', // dark bands
+  onPlum: '#FCEFF5', // text on plum
+  plumAccent: '#F4A6C6', // icons and titles on plum
+  plumInk: '#4A1C3D', // serif headings
+  archPink: '#F6C7D3', // blocks behind illustrations
+  archPeach: '#F8D9C8',
+  archLilac: '#E2D9F5',
+  archSage: '#D3E6DB',
 };
 
 type ColorName = keyof typeof LIGHT_COLORS;
@@ -137,6 +149,17 @@ const DARK_COLORS: Record<ColorName, string> = {
   overlay: 'rgba(2, 6, 23, 0.6)',
   skeleton: '#273449',
   skeletonHighlight: '#334155',
+
+  cream: '#0F172A',
+  blush: '#161F35',
+  plum: '#2D1428',
+  onPlum: '#FCEFF5',
+  plumAccent: '#F4A6C6',
+  plumInk: '#F7DDE9',
+  archPink: '#4A2440',
+  archPeach: '#4A3328',
+  archLilac: '#2F2852',
+  archSage: '#1F3A33',
 };
 
 /** 8-point grid with 4-point half steps. */
@@ -155,10 +178,27 @@ const TYPE = {
   h2: { fontSize: 24, lineHeight: 32, fontWeight: '800' as const },
   h1: { fontSize: 28, lineHeight: 36, fontWeight: '800' as const },
   display: { fontSize: 32, lineHeight: 40, fontWeight: '800' as const },
+  // Desktop website: serif display sizes (use with Theme.fonts.serif)
+  displayXL: { fontSize: 56, lineHeight: 68, fontWeight: '600' as const },
+  displayL: { fontSize: 44, lineHeight: 54, fontWeight: '600' as const },
+  displayM: { fontSize: 32, lineHeight: 40, fontWeight: '600' as const },
+  serifTitle: { fontSize: 22, lineHeight: 28, fontWeight: '600' as const },
+  bodyL: { fontSize: 18, lineHeight: 28, fontWeight: '400' as const },
+  eyebrow: { fontSize: 13, lineHeight: 16, fontWeight: '700' as const, letterSpacing: 2.4 },
 } as const;
 
 /** Minimum touch target (points). */
 const TOUCH = 44;
+
+/**
+ * Serif display face for the desktop website (Fraunces, SIL OFL, loaded on
+ * the web only — see components/desktop/fonts). Falls back to Georgia while
+ * it loads. Phones keep the system font.
+ */
+const FONTS = {
+  serif: 'Fraunces-SemiBold, Georgia, "Times New Roman", serif',
+  serifItalic: 'Fraunces-SemiBoldItalic, Georgia, "Times New Roman", serif',
+} as const;
 
 const NO_SHADOW = {
   shadowColor: 'transparent',
@@ -187,6 +227,7 @@ const LIGHT = {
   space: SPACE,
   type: TYPE,
   touch: TOUCH,
+  fonts: FONTS,
 };
 
 // ============================================================

@@ -82,7 +82,7 @@ export function Grounding({ onFinished }: { onFinished: (feel: 'better' | 'same'
             style={[styles.dot, i < taps && styles.dotOn]}
             accessibilityRole="button"
             accessibilityLabel={`Noticed ${i + 1} of ${s.count}`}
-            accessibilityState={{ checked: i < taps }}
+            accessibilityState={{ checked: i < taps }} aria-checked={i < taps}
           />
         ))}
       </View>

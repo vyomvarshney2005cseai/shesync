@@ -46,3 +46,7 @@ example
 # CI and test output
 dist-web/
 maestro-report.xml
+
+# Playwright (npm run test:web)
+test-results/
+playwright-report/

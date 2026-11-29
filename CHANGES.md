@@ -1,3 +1,54 @@
+# Unnmegh — Desktop website layout (29 Nov 2026)
+
+One codebase. Phones (the iOS/Android apps and the mobile web) look exactly as before; the web app gets a separate website layout on laptops and desktops.
+
+**Breakpoints** — `src/hooks/useBreakpoint.ts`
+- `useBreakpoint()`: `mobile` < 768, `tablet` 768–1023, `desktop` ≥ 1024 (from `useWindowDimensions`, web only — native apps are always `mobile`). `contentWidthFor()` gives the column width (520 / 720 / 760).
+- Desktop: a top navigation bar instead of the bottom tab bar (logo; Home, YourGoGirl, Move, Mind, Report, Profile; Settings, avatar and **Log today**), content max 1200 px, centred. Sign-in and setup screens stay a centred 520 px column.
+- Tablet: the phone layout in two columns (Home, Settings, Report, Privacy dashboard) with the bottom tab bar.
+
+**Desktop look** (inspired by the reference images, not copied)
+- New tokens in the one design system (`src/constants/theme.ts`), light and dark: `cream`, `blush`, `plum`, `onPlum`, `plumAccent`, `plumInk`, `archPink/Peach/Lilac/Sage`; display type scale (`displayXL/L/M`, `serifTitle`, `bodyL`, `eyebrow`); `Theme.fonts.serif` = **Fraunces** (SIL Open Font License, `assets/fonts/OFL.txt`, loaded on the web only).
+- **Original illustrations** of Indian girls (journal, tea, phone, stretching, meditating, studying), botanical line art, sparkles and washi tape — drawn for Unnmegh as SVG (`assets/illustrations/`, sources + README) and shipped as small WebP files (`assets/images/web/`, 22–32 KB each). Nothing taken from websites, stock libraries or the reference images.
+- Arch frames with a soft block behind, sparkles, botanical line art, colour dots; serif headings with uppercase eyebrows; soft curved and torn-paper section edges; 96–120 px between sections.
+
+**Desktop Home** (`src/components/desktop/home/`) — a dashboard laid out like a landing page
+- Hero: serif greeting, cycle day and phase, **10-second check-in** + **Ask YourGoGirl**, arch illustration with the cycle ring.
+- Welcome + 3 stat cards (cycle day, next period, daily strain; one in rose) · plum band with Track / Understand / Prepare / Feel better · "Care that fits your cycle" cards (Period calendar, Pad Care, Mind & SOS, Doctor report — the hovered/focused card lifts and turns rose; no lift with reduce motion) · Explore tiles · Personalise Unnmegh with progress bars · footer with the privacy promise, Tele-MANAS 14416, links and "Not a medical device".
+
+**Other desktop screens**
+- Settings, Report, Privacy dashboard: left sidebar that jumps to each section + cards in a two-column grid (`DesktopSidebarPage`).
+- YourGoGirl: chat in the centre (max 760 px) with a right sidebar — suggested questions and "When to see a doctor" (in the chat's language), plus Tele-MANAS.
+- Calendar (`/log-cycle`): the month calendar on the left, prediction, cycle length and tips on the right (`DesktopSplitPage`).
+- The check-in and the Mood / Pain / Flow sheet open as centred dialogs (max 560 px) over the dimmed page; Escape or a click outside closes them (`DesktopDialog`).
+- Every other page gets a wider column (760 px) and the site footer (`Screen`). The 90-day chart fills its card on wide screens.
+
+**Accessibility**
+- Lighthouse accessibility (desktop): Home **100** (light and dark), Settings, Report, Privacy dashboard, YourGoGirl and Calendar **100** each.
+- Switches, check boxes, radios, tabs and expanders now tell screen readers their state on the web too (`aria-checked`, `aria-selected`, `aria-expanded` — react-native-web ignores `accessibilityState`). Web list rows and calendar month pills are named by their visible text (WCAG 2.5.3); the Month/Year tabs sit in a tab list.
+- Every control has hover, pressed, focus and disabled states, a pointer cursor and 44 px targets; the global focus ring is unchanged; dialogs take focus when they open.
+
+**Checked**
+- 1440, 1280, 1024, 768 and 390 px in light and dark mode. All 40 phone screenshots (20 screens × light/dark at 390 px) match the build from before this change: 32 pixel-identical, 8 differ only by anti-aliasing noise that the old build also shows between two runs.
+- Tests: `tests/unit/desktop.test.ts` (breakpoints, native apps never switch layout, column widths, WCAG AA contrast of 13 desktop colour pairs in light and dark, native stand-ins for every web-only file, artwork and font licence) and a Playwright check at 1440 px (`tests/web/desktop.spec.ts`: top navigation, no tab bar, 1200 px content, dialog + Escape, tablet/phone keep the tab bar, screenshot). CI runs it after the web build.
+- `npm run test:web` needs a web build first (`npm run export:web -- --output-dir dist-web`). The screenshot is stored per platform: on a Mac, run `npm run test:web -- --update-snapshots` once.
+- **Run `npm install` once** (new dev dependency: `@playwright/test` 1.63.0, plus `npx playwright install chromium` to run the check locally). No new app dependencies; no new build needed for the phone apps.
+
+---
+
+
+# Unnmegh — the app is renamed from SheSync (28 Nov 2026)
+
+- Every name people see now says **Unnmegh**: app name on the phone, screens, YourGoGirl answers, notifications text, permission prompts, privacy text, exported file names (`unnmegh-backup-….json`, `unnmegh-chat-….txt`), the lock-screen welcome slide, docs, tests and code comments.
+- Deep links: `unnmegh://…`; old `shesync://…` links keep working.
+- Backups made before the rename still import (they say "SheSync" inside).
+- Kept on purpose, so nothing breaks: the saved-data keys on phones (`shesync.*` — renaming would make the app forget everything saved), the store IDs `com.vyomvarshney1234.shesync` (changing them makes a new, separate app on the Play Store / App Store), the EAS project slug `shesync`, notification IDs and the database migration file names. Old saved profile texts are updated on first launch.
+- Not changed: the papers, decks and figures in `docs/` (already-submitted documents) and the Mac folder name.
+- **Needs a new build** for the new name under the app icon.
+
+---
+
+
 # Unnmegh — Faster repeat visits, smaller web build, deleted entries stay deleted (25 Nov 2026)
 
 **Web (Vercel)**

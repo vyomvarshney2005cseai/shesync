@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",
+    "@playwright/test": "1.63.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -58,6 +59,7 @@
     "typecheck": "tsc --noEmit",
     "export:web": "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 EXPO_UNSTABLE_TREE_SHAKING=1 expo export --platform web",
     "test": "node tests/run.mjs",
+    "test:web": "playwright test -c tests/web",
     "check:privacy": "node scripts/check-no-trackers.mjs",
     "e2e": "maestro test .maestro",
     "update:preview": "npx eas-cli update --channel preview --auto",

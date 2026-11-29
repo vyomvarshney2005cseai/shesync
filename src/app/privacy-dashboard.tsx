@@ -19,6 +19,9 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { flushCloudSync, useSyncStatus } from '@/lib/sync';
 import { pendingReports } from '@/lib/anonymousReports';
 import { ROUTES } from '@/lib/routes';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSidebarPage } from '@/components/desktop/DesktopSidebarPage';
+import { TwoColumn } from '@/components/common/TwoColumn';
 import { NEVER_ROWS, backedUpRows, backupSummary, onPhoneRows, type InventoryInput } from '@/lib/privacySummary';
 
 /** What is on this phone, what is backed up, and when it was last backed up. */
@@ -53,6 +56,7 @@ function PrivacyDashboardScreenContent() {
   const sync = useSyncStatus();
   const [reportsWaiting, setReportsWaiting] = useState(0);
   const [busy, setBusy] = useState(false);
+  const bp = useBreakpoint();
 
   useEffect(() => {
     let alive = true;
@@ -97,26 +101,26 @@ function PrivacyDashboardScreenContent() {
     setBusy(false);
   };
 
-  return (
-    <Screen>
-      <ScreenHeader title="Privacy dashboard" subtitle="What Unnmegh keeps, where it lives, and when it was last backed up." fallbackHref="/settings" />
-
-      <Card tone={backup.ok ? 'mint' : 'default'} testID="privacy-backup-card">
-        <View style={styles.backupRow}>
-          <IconBadge name={backup.ok ? 'cloud' : 'cloudOff'} tone={backup.ok ? 'mint' : 'neutral'} size={48} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.eyebrow}>LAST BACKUP</Text>
-            <Text style={styles.backupTitle}>{backup.title}</Text>
-            <Text style={styles.backupDetail}>{backup.detail}</Text>
-          </View>
+  const backupCard = (
+    <Card tone={backup.ok ? 'mint' : 'default'} testID="privacy-backup-card">
+      <View style={styles.backupRow}>
+        <IconBadge name={backup.ok ? 'cloud' : 'cloudOff'} tone={backup.ok ? 'mint' : 'neutral'} size={48} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.eyebrow}>LAST BACKUP</Text>
+          <Text style={styles.backupTitle}>{backup.title}</Text>
+          <Text style={styles.backupDetail}>{backup.detail}</Text>
         </View>
-        {backup.canBackUp ? (
-          <Button variant="secondary" size="sm" title={busy ? 'Backing up' : 'Back up now'} loading={busy} onPress={() => void backUpNow()} style={styles.backupAction} />
-        ) : isGuest ? (
-          <Button size="sm" title="Create an account to back up" onPress={() => router.push('/signup')} style={styles.backupAction} />
-        ) : null}
-      </Card>
+      </View>
+      {backup.canBackUp ? (
+        <Button variant="secondary" size="sm" title={busy ? 'Backing up' : 'Back up now'} loading={busy} onPress={() => void backUpNow()} style={styles.backupAction} />
+      ) : isGuest ? (
+        <Button size="sm" title="Create an account to back up" onPress={() => router.push('/signup')} style={styles.backupAction} />
+      ) : null}
+    </Card>
+  );
 
+  const phoneSection = (
+    <>
       <GroupLabel icon="phone" tone="rose">
         On this phone only
       </GroupLabel>
@@ -126,7 +130,11 @@ function PrivacyDashboardScreenContent() {
           <ListRow key={r.id} title={r.label} value={r.value} accessibilityLabel={`${r.label}: ${r.value}`} />
         ))}
       </ListGroup>
+    </>
+  );
 
+  const backedSection = (
+    <>
       <GroupLabel icon="cloud" tone="mint">
         {isGuest || onDevice ? 'Backed up with an account' : 'Backed up to your account'}
       </GroupLabel>
@@ -140,7 +148,11 @@ function PrivacyDashboardScreenContent() {
           <ListRow key={r.id} title={r.label} value={r.value} accessibilityLabel={`${r.label}: ${r.value}`} />
         ))}
       </ListGroup>
+    </>
+  );
 
+  const neverSection = (
+    <>
       <GroupLabel icon="privacy" tone="lilac">
         Never collected
       </GroupLabel>
@@ -149,11 +161,52 @@ function PrivacyDashboardScreenContent() {
           <ListRow key={r.id} title={r.label} value={r.value} accessibilityLabel={`${r.label}: ${r.value}`} />
         ))}
       </ListGroup>
+    </>
+  );
 
-      <View style={styles.actions}>
-        <Button variant="secondary" title="Export or delete my data" onPress={() => router.push(ROUTES.data)} fullWidth />
-        <Button variant="link" title="Read our privacy promise" onPress={() => router.push(ROUTES.privacy)} style={styles.link} />
-      </View>
+  const actions = (
+    <View style={styles.actions}>
+      <Button variant="secondary" title="Export or delete my data" onPress={() => router.push(ROUTES.data)} fullWidth />
+      <Button variant="link" title="Read our privacy promise" onPress={() => router.push(ROUTES.privacy)} style={styles.link} />
+    </View>
+  );
+
+  // Desktop website: sidebar of sections + two-column grid.
+  if (bp === 'desktop') {
+    return (
+      <DesktopSidebarPage
+        eyebrow="Your data"
+        title="Privacy dashboard"
+        subtitle="What Unnmegh keeps, where it lives, and when it was last backed up."
+        sections={[
+          { id: 'backup', label: 'Last backup', icon: backup.ok ? 'cloud' : 'cloudOff', node: <>{backupCard}{actions}</> },
+          { id: 'phone', label: 'On this phone only', icon: 'phone', node: phoneSection },
+          { id: 'backed', label: 'Backed up', icon: 'cloud', node: backedSection },
+          { id: 'never', label: 'Never collected', icon: 'privacy', node: neverSection },
+        ]}
+      />
+    );
+  }
+
+  return (
+    <Screen>
+      <ScreenHeader title="Privacy dashboard" subtitle="What Unnmegh keeps, where it lives, and when it was last backed up." fallbackHref="/settings" />
+      {backupCard}
+      {bp === 'tablet' ? (
+        // Tablets: the lists in two columns.
+        <TwoColumn>
+          <View>{phoneSection}</View>
+          <View>{backedSection}</View>
+          <View>{neverSection}</View>
+        </TwoColumn>
+      ) : (
+        <>
+          {phoneSection}
+          {backedSection}
+          {neverSection}
+        </>
+      )}
+      {actions}
     </Screen>
   );
 }

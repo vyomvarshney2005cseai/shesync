@@ -200,7 +200,7 @@ export function FlowLogger({ mode = 'screen', onSaved }: LoggerProps) {
                   ]}
                   onPress={() => setSelectedFlow(flow.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                  accessibilityState={{ selected: isSelected, checked: isSelected }} aria-checked={isSelected}
                   padding="sm"
                 >
                   <View style={styles.flowCardHeader}>

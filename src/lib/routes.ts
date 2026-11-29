@@ -23,4 +23,6 @@ export const ROUTES = {
   leaveNote: r('/leave-note'),
   sos: r('/sos'),
   privacy: r('/privacy'),
+  report: r('/report'),
+  calendar: r('/log-cycle'),
 };

@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
 import { Theme, createStyles, themed } from '@/constants/theme';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopDialog } from '@/components/desktop/DesktopDialog';
 import { useAppStore } from '@/store/useAppStore';
 import { StepSlider } from '@/components/common/StepSlider';
 import { AuthGate } from '@/components/common/AuthGate';
@@ -83,6 +85,8 @@ function CheckInSheet() {
   };
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
+  // Desktop website: a centred dialog (Escape closes it) instead of a bottom sheet.
+  const dialog = useBreakpoint() === 'desktop';
 
   const handleSave = () => {
     if (!count) return;
@@ -98,123 +102,137 @@ function CheckInSheet() {
     else close();
   };
 
+  const panel = (
+    <>
+      <View style={styles.headRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>10-second check-in</Text>
+          <Text style={styles.subtitle}>
+            {initial.editing ? 'Update today’s check-in' : 'Slide what applies today. Skip the rest.'}
+          </Text>
+        </View>
+        <Button variant="secondary" size="sm" iconOnly onPress={close} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textSecondary} />} style={styles.closeBtn} />
+      </View>
+
+      {saved ? (
+        <SavedNote pain={saved.pain} flow={saved.flow} onDone={close} />
+      ) : (
+        <>
+          <ScrollView style={[styles.body, dialog && styles.bodyDialog]} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
+            <Row
+              label="Mood"
+              value={mood !== null ? `${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}` : null}
+            >
+              <StepSlider
+                min={1}
+                max={5}
+                step={1}
+                value={mood}
+                restAt={3}
+                onChange={setMood}
+                color={Theme.colors.primary}
+                accessibilityLabel="Mood"
+                valueText={(v) => MOODS[v - 1].label}
+              />
+            </Row>
+
+            <Row label="Pain" value={pain !== null ? `${pain}/10 · ${painWord(pain)}` : null}>
+              <StepSlider
+                min={0}
+                max={10}
+                step={1}
+                value={pain}
+                restAt={0}
+                onChange={setPain}
+                color={Theme.colors.strainHigh}
+                accessibilityLabel="Pain"
+                valueText={(v) => `${v} out of 10, ${painWord(v)}`}
+              />
+            </Row>
+
+            <Row label="Flow" value={flow !== null ? FLOWS[flow].label : null}>
+              <StepSlider
+                min={0}
+                max={FLOWS.length - 1}
+                step={1}
+                value={flow}
+                restAt={0}
+                onChange={setFlow}
+                color={Theme.colors.secondary}
+                accessibilityLabel="Flow"
+                valueText={(v) => FLOWS[v].label}
+              />
+            </Row>
+
+            <Row label="Last night’s sleep" value={sleep !== null ? sleepText(sleep) : null}>
+              <StepSlider
+                min={0}
+                max={12}
+                step={0.5}
+                value={sleep}
+                restAt={sleepTarget}
+                onChange={setSleep}
+                color={Theme.colors.strainTeal}
+                accessibilityLabel="Hours slept last night"
+                valueText={(v) => `${v} hours`}
+              />
+            </Row>
+
+            <View style={styles.row}>
+              <View style={styles.rowHead}>
+                <Text style={styles.rowLabel}>Tummy</Text>
+                <Text style={[styles.rowValue, !tummyTouched && styles.rowValueEmpty]}>
+                  {tummyTouched ? (tummy.length ? `${tummy.length} picked` : 'All fine') : 'Optional'}
+                </Text>
+              </View>
+              <View style={styles.chips}>
+                {DIGESTIVE_SYMPTOMS.map((d) => {
+                  const on = tummy.includes(d.id);
+                  return (
+                    <Chip key={d.id} small label={`${d.emoji} ${d.label}`} selected={on} onPress={() => toggleTummy(d.id)} accessibilityRole="checkbox" />
+                  );
+                })}
+                <Chip
+                  small
+                  label="All fine"
+                  selected={tummyTouched && !tummy.length}
+                  onPress={() => {
+                    setTummyTouched(true);
+                    setTummy([]);
+                  }}
+                  accessibilityRole="checkbox"
+                />
+              </View>
+            </View>
+          </ScrollView>
+
+          <Button
+            size="lg"
+            fullWidth
+            onPress={handleSave}
+            disabled={!count}
+            title={count ? `Save check-in (${count})` : 'Move a slider to start'}
+            icon={<Check size={20} color={count ? Theme.colors.onPrimary : Theme.colors.textTertiary} />}
+          />
+        </>
+      )}
+    </>
+  );
+
+  if (dialog) {
+    return (
+      <DesktopDialog label="10-second check-in" onClose={close}>
+        <View style={styles.dialogPanel}>{panel}</View>
+      </DesktopDialog>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close check-in" />
       <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 14) + 6 }]}>
         <View style={styles.handle} />
-        <View style={styles.headRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.title}>10-second check-in</Text>
-            <Text style={styles.subtitle}>
-              {initial.editing ? 'Update today’s check-in' : 'Slide what applies today. Skip the rest.'}
-            </Text>
-          </View>
-          <Button variant="secondary" size="sm" iconOnly onPress={close} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textSecondary} />} style={styles.closeBtn} />
-        </View>
-
-        {saved ? (
-          <SavedNote pain={saved.pain} flow={saved.flow} onDone={close} />
-        ) : (
-          <>
-            <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
-              <Row
-                label="Mood"
-                value={mood !== null ? `${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}` : null}
-              >
-                <StepSlider
-                  min={1}
-                  max={5}
-                  step={1}
-                  value={mood}
-                  restAt={3}
-                  onChange={setMood}
-                  color={Theme.colors.primary}
-                  accessibilityLabel="Mood"
-                  valueText={(v) => MOODS[v - 1].label}
-                />
-              </Row>
-
-              <Row label="Pain" value={pain !== null ? `${pain}/10 · ${painWord(pain)}` : null}>
-                <StepSlider
-                  min={0}
-                  max={10}
-                  step={1}
-                  value={pain}
-                  restAt={0}
-                  onChange={setPain}
-                  color={Theme.colors.strainHigh}
-                  accessibilityLabel="Pain"
-                  valueText={(v) => `${v} out of 10, ${painWord(v)}`}
-                />
-              </Row>
-
-              <Row label="Flow" value={flow !== null ? FLOWS[flow].label : null}>
-                <StepSlider
-                  min={0}
-                  max={FLOWS.length - 1}
-                  step={1}
-                  value={flow}
-                  restAt={0}
-                  onChange={setFlow}
-                  color={Theme.colors.secondary}
-                  accessibilityLabel="Flow"
-                  valueText={(v) => FLOWS[v].label}
-                />
-              </Row>
-
-              <Row label="Last night’s sleep" value={sleep !== null ? sleepText(sleep) : null}>
-                <StepSlider
-                  min={0}
-                  max={12}
-                  step={0.5}
-                  value={sleep}
-                  restAt={sleepTarget}
-                  onChange={setSleep}
-                  color={Theme.colors.strainTeal}
-                  accessibilityLabel="Hours slept last night"
-                  valueText={(v) => `${v} hours`}
-                />
-              </Row>
-
-              <View style={styles.row}>
-                <View style={styles.rowHead}>
-                  <Text style={styles.rowLabel}>Tummy</Text>
-                  <Text style={[styles.rowValue, !tummyTouched && styles.rowValueEmpty]}>
-                    {tummyTouched ? (tummy.length ? `${tummy.length} picked` : 'All fine') : 'Optional'}
-                  </Text>
-                </View>
-                <View style={styles.chips}>
-                  {DIGESTIVE_SYMPTOMS.map((d) => {
-                    const on = tummy.includes(d.id);
-                    return (
-                      <Chip key={d.id} small label={`${d.emoji} ${d.label}`} selected={on} onPress={() => toggleTummy(d.id)} accessibilityRole="checkbox" />
-                    );
-                  })}
-                  <Chip
-                    small
-                    label="All fine"
-                    selected={tummyTouched && !tummy.length}
-                    onPress={() => {
-                      setTummyTouched(true);
-                      setTummy([]);
-                    }}
-                    accessibilityRole="checkbox"
-                  />
-                </View>
-              </View>
-            </ScrollView>
-
-            <Button
-              size="lg"
-              fullWidth
-              onPress={handleSave}
-              disabled={!count}
-              title={count ? `Save check-in (${count})` : 'Move a slider to start'}
-              icon={<Check size={20} color={count ? Theme.colors.onPrimary : Theme.colors.textTertiary} />}
-            />
-          </>
-        )}
+        {panel}
       </View>
     </View>
   );
@@ -273,6 +291,8 @@ const styles = createStyles(() => ({
     ...({ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const),
     backgroundColor: 'rgba(43, 34, 54, 0.45)',
   },
+  // Desktop website: the panel inside the centred dialog.
+  dialogPanel: { flexShrink: 1, minHeight: 0, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 20 },
   sheet: {
     width: '100%',
     maxWidth: 520,
@@ -298,6 +318,7 @@ const styles = createStyles(() => ({
   subtitle: { fontSize: 14, color: Theme.colors.textSecondary, marginTop: 4 },
   closeBtn: { width: 34 },
   body: { flexGrow: 0 },
+  bodyDialog: { flexShrink: 1 },
   bodyContent: { paddingVertical: 8, gap: 8 },
   row: {
     backgroundColor: Theme.colors.card,

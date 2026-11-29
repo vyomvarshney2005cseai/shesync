@@ -6,6 +6,7 @@ import { Theme } from '@/constants/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthGate } from '@/components/common/AuthGate';
 import { FriendlyError } from '@/components/errors/FriendlyError';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 /** A tab that throws shows a friendly screen with “Try again”. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -14,6 +15,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  // Desktop websites use the top navigation (DesktopTopNav); tablets get a wider bar.
+  const bp = useBreakpoint();
 
   return (
     <AuthGate>
@@ -24,7 +27,7 @@ export default function TabLayout() {
         freezeOnBlur: true,
         tabBarActiveTintColor: Theme.colors.primary,
         tabBarInactiveTintColor: Theme.colors.textTertiary,
-        tabBarStyle: {
+        tabBarStyle: bp === 'desktop' ? { display: 'none' } : {
           backgroundColor: Theme.colors.card,
           borderTopWidth: 1,
           borderTopColor: Theme.colors.cardBorder,
@@ -34,7 +37,7 @@ export default function TabLayout() {
           ...(Platform.OS === 'web'
             ? ({
                 width: '100%',
-                maxWidth: 500,
+                maxWidth: bp === 'tablet' ? 980 : 500,
                 alignSelf: 'center',
                 marginHorizontal: 'auto',
                 left: 0,

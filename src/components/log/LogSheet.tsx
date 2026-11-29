@@ -10,6 +10,8 @@ import { MoodLogger } from './MoodLogger';
 import { PainLogger } from './PainLogger';
 import { FlowLogger } from './FlowLogger';
 import { Button } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopDialog } from '@/components/desktop/DesktopDialog';
 
 export type LogTab = 'mood' | 'pain' | 'flow';
 
@@ -44,71 +46,88 @@ export function LogSheet({ initial }: { initial: LogTab }) {
   };
 
   const allSaved = saved.mood && saved.pain && saved.flow;
+  const dialog = useBreakpoint() === 'desktop';
+
+  const content = (
+    <>
+      <View style={styles.header}>
+        <Button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          onPress={close}
+          accessibilityLabel="Close check-in"
+          icon={<X size={20} color={Theme.colors.textPrimary} />}
+          style={styles.close}
+          testID="logsheet-close"
+        />
+        <Text style={styles.title}>Check-in</Text>
+        <Button variant={allSaved ? 'primary' : 'tertiary'} size="sm" title="Done" onPress={close} testID="logsheet-done" />
+      </View>
+
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const on = tab === t.id;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => setTab(t.id)}
+              testID={`logsheet-tab-${t.id}`}
+              style={[styles.tab, on && styles.tabOn]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              aria-selected={on}
+              accessibilityLabel={`${t.label}${saved[t.id] ? ', saved' : ''}`}
+            >
+              <Text style={styles.tabEmoji}>{t.emoji}</Text>
+              <Text style={[styles.tabText, on && styles.tabTextOn]}>{t.label}</Text>
+              {saved[t.id] ? (
+                <View style={styles.tick}>
+                  <Check size={10} color={themed('#FFFFFF')} />
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {note ? (
+        <View style={styles.note} accessibilityLiveRegion="polite">
+          <Text style={styles.noteText}>{note.text}</Text>
+          {note.padTimer ? (
+            <Button variant="link" title="Start pad timer" onPress={() => router.replace(ROUTES.padCare)} />
+          ) : allSaved ? (
+            <Button variant="link" title="Close" onPress={close} />
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* All three stay mounted so nothing she picked is lost when switching tabs. */}
+      <View style={[styles.pane, tab !== 'mood' && styles.hidden]}>
+        <MoodLogger mode="tab" onSaved={onSaved('mood')} />
+      </View>
+      <View style={[styles.pane, tab !== 'pain' && styles.hidden]}>
+        <PainLogger mode="tab" onSaved={onSaved('pain')} />
+      </View>
+      <View style={[styles.pane, tab !== 'flow' && styles.hidden]}>
+        <FlowLogger mode="tab" onSaved={onSaved('flow')} />
+      </View>
+    </>
+  );
+
+  // Desktop website: a centred dialog instead of a full-height sheet.
+  if (dialog) {
+    return (
+      <DesktopDialog label="Check-in" onClose={close} fill>
+        {content}
+      </DesktopDialog>
+    );
+  }
 
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={styles.header}>
-          <Button
-            variant="secondary"
-            size="sm"
-            iconOnly
-            onPress={close}
-            accessibilityLabel="Close check-in"
-            icon={<X size={20} color={Theme.colors.textPrimary} />}
-            style={styles.close}
-            testID="logsheet-close"
-          />
-          <Text style={styles.title}>Check-in</Text>
-          <Button variant={allSaved ? 'primary' : 'tertiary'} size="sm" title="Done" onPress={close} testID="logsheet-done" />
-        </View>
-
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((t) => {
-            const on = tab === t.id;
-            return (
-              <Pressable
-                key={t.id}
-                onPress={() => setTab(t.id)}
-                testID={`logsheet-tab-${t.id}`}
-                style={[styles.tab, on && styles.tabOn]}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={`${t.label}${saved[t.id] ? ', saved' : ''}`}
-              >
-                <Text style={styles.tabEmoji}>{t.emoji}</Text>
-                <Text style={[styles.tabText, on && styles.tabTextOn]}>{t.label}</Text>
-                {saved[t.id] ? (
-                  <View style={styles.tick}>
-                    <Check size={10} color={themed('#FFFFFF')} />
-                  </View>
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {note ? (
-          <View style={styles.note} accessibilityLiveRegion="polite">
-            <Text style={styles.noteText}>{note.text}</Text>
-            {note.padTimer ? (
-              <Button variant="link" title="Start pad timer" onPress={() => router.replace(ROUTES.padCare)} />
-            ) : allSaved ? (
-              <Button variant="link" title="Close" onPress={close} />
-            ) : null}
-          </View>
-        ) : null}
-
-        {/* All three stay mounted so nothing she picked is lost when switching tabs. */}
-        <View style={[styles.pane, tab !== 'mood' && styles.hidden]}>
-          <MoodLogger mode="tab" onSaved={onSaved('mood')} />
-        </View>
-        <View style={[styles.pane, tab !== 'pain' && styles.hidden]}>
-          <PainLogger mode="tab" onSaved={onSaved('pain')} />
-        </View>
-        <View style={[styles.pane, tab !== 'flow' && styles.hidden]}>
-          <FlowLogger mode="tab" onSaved={onSaved('flow')} />
-        </View>
+        {content}
       </SafeAreaView>
     </AdaptiveBackground>
   );

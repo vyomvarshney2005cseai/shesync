@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Dimensions } from 'react-native';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import Svg, { Path, Line, Circle, Rect, Text as SvgText, G } from 'react-native-svg';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { shortDateLabel } from '@/lib/dates';
@@ -19,7 +20,10 @@ const PAD = { top: 20, right: 16, bottom: 36, left: 36 };
  */
 export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
   const screenWidth = Dimensions.get('window').width;
-  const chartWidth = Math.max(260, Math.min(screenWidth, 520) - 76);
+  // Phones: sized from the screen, as before. Tablets and desktops: fills its card.
+  const wide = useBreakpoint() !== 'mobile';
+  const [cardWidth, setCardWidth] = useState(0);
+  const chartWidth = wide && cardWidth > 0 ? Math.max(260, cardWidth - 40) : Math.max(260, Math.min(screenWidth, 520) - 76);
   const plotWidth = chartWidth - PAD.left - PAD.right;
   const plotHeight = CHART_HEIGHT - PAD.top - PAD.bottom;
   const n = Math.max(2, data.length);
@@ -42,7 +46,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
   const xLabels = [1, 31, 61, 90].filter((d) => d <= data.length);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={wide ? (e) => setCardWidth(Math.round(e.nativeEvent.layout.width)) : undefined}>
       <Text style={styles.chartTitle}>90-Day Pain vs. Cycle Trend</Text>
       <Text style={styles.chartSubtitle}>
         {logged.length >= 2

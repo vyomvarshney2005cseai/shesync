@@ -20,6 +20,9 @@ import { useAppStore } from '@/store/useAppStore';
 import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { timeOfDayGreeting } from '@/lib/dates';
 import { Theme, createStyles } from '@/constants/theme';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopHome } from '@/components/desktop/home/DesktopHome';
+import { TwoColumn } from '@/components/common/TwoColumn';
 
 const QUICK_ROUTES = {
   mood: '/log-mood',
@@ -35,8 +38,13 @@ export default function HomeScreen() {
   const userName = useAppStore((s) => s.userName);
   const isSynced = useAppStore((s) => !!s.syncCompletedAt);
   const firstName = (userName || '').trim().split(' ')[0];
+  const bp = useBreakpoint();
 
   const handleQuickAction = (id: QuickActionId) => router.push(QUICK_ROUTES[id]);
+
+  // Desktop websites (≥ 1024px) get the landing-page style home.
+  if (bp === 'desktop') return <DesktopHome />;
+  const tablet = bp === 'tablet';
 
   return (
     <AdaptiveBackground>
@@ -46,7 +54,7 @@ export default function HomeScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.centeredWrapper}>
+          <View style={[styles.centeredWrapper, tablet && styles.tabletWrapper]}>
             <Header
               title={firstName ? `${timeOfDayGreeting()}, ${firstName}` : timeOfDayGreeting()}
               subtitle={isSynced ? cycle.label : 'Let’s set up Unnmegh for you'}
@@ -56,15 +64,18 @@ export default function HomeScreen() {
               // ─── Synced: the full dashboard ───
               // Each card has its own error boundary: one broken card never blanks Home.
               <>
-                <CardBoundary><CheckInCard /></CardBoundary>
-                <CardBoundary><PersonaliseCard /></CardBoundary>
-                <CardBoundary><StrainGauge score={biometrics.strainScore} level={biometrics.strainLevel} /></CardBoundary>
-                <CardBoundary><BiometricScroll biometrics={biometrics} cycle={cycle} /></CardBoundary>
-                <CardBoundary><ReferralStatusCard /></CardBoundary>
-                <CardBoundary><CyclePredictionBanner /></CardBoundary>
-                <CardBoundary><QuickActionGrid onAction={handleQuickAction} /></CardBoundary>
-                <CardBoundary><FocusAreasCard /></CardBoundary>
-                <CardBoundary><MythBusterCard /></CardBoundary>
+                {/* Tablets: the same cards in two columns. */}
+                <TwoColumn columns={tablet ? 2 : 1}>
+                  <CardBoundary><CheckInCard /></CardBoundary>
+                  <CardBoundary><PersonaliseCard /></CardBoundary>
+                  <CardBoundary><StrainGauge score={biometrics.strainScore} level={biometrics.strainLevel} /></CardBoundary>
+                  <CardBoundary><BiometricScroll biometrics={biometrics} cycle={cycle} /></CardBoundary>
+                  <CardBoundary><ReferralStatusCard /></CardBoundary>
+                  <CardBoundary><CyclePredictionBanner /></CardBoundary>
+                  <CardBoundary><QuickActionGrid onAction={handleQuickAction} /></CardBoundary>
+                  <CardBoundary><FocusAreasCard /></CardBoundary>
+                  <CardBoundary><MythBusterCard /></CardBoundary>
+                </TwoColumn>
                 <View style={styles.sectionHead}>
                   <Text style={styles.sectionTitle}>Explore Unnmegh</Text>
                 </View>
@@ -74,8 +85,10 @@ export default function HomeScreen() {
             ) : (
               // ─── First run: Details for Sync + feature squares ───
               <>
-                <CardBoundary><SyncDetailsCard /></CardBoundary>
-                <CardBoundary><MythBusterCard /></CardBoundary>
+                <TwoColumn columns={tablet ? 2 : 1}>
+                  <CardBoundary><SyncDetailsCard /></CardBoundary>
+                  <CardBoundary><MythBusterCard /></CardBoundary>
+                </TwoColumn>
                 <View style={styles.sectionHead}>
                   <Text style={styles.sectionTitle}>Explore Unnmegh</Text>
                 </View>
@@ -108,6 +121,7 @@ const styles = createStyles(() => ({
     maxWidth: 520,
     alignSelf: 'center',
   },
+  tabletWrapper: { maxWidth: 940 },
   sectionHead: {
     paddingHorizontal: Theme.space.md,
     marginTop: Theme.space.lg,

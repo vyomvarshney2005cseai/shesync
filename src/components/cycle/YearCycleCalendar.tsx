@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {
   Calendar as CalendarIcon,
@@ -255,7 +256,7 @@ export const YearCycleCalendar: React.FC<YearCycleCalendarProps> = ({
       </View>
 
       {/* View Mode Toggle: Single Month vs Full Year Overview */}
-      <View style={styles.viewModeToggleRow}>
+      <View style={styles.viewModeToggleRow} role="tablist">
         <Chip label="Month" selected={viewMode === 'detail'} onPress={() => setViewMode('detail')} accessibilityRole="tab" style={styles.viewModeBtn} />
 
         <Chip label="Year" selected={viewMode === 'fullYear'} onPress={() => setViewMode('fullYear')} accessibilityRole="tab" style={styles.viewModeBtn} />
@@ -281,7 +282,8 @@ export const YearCycleCalendar: React.FC<YearCycleCalendarProps> = ({
                 setSelectedMonth(idx);
                 setViewMode('detail');
               }}
-              accessibilityLabel={`${MONTH_NAMES[idx]}${periodCount > 0 ? `, ${periodCount} period days` : ''}`}
+              // Web: the visible text is the name (label in name, WCAG 2.5.3).
+              accessibilityLabel={Platform.OS === 'web' ? undefined : `${MONTH_NAMES[idx]}${periodCount > 0 ? `, ${periodCount} period days` : ''}`}
             />
           );
         })}

@@ -171,7 +171,7 @@ export default function AssessmentScreen() {
                   ]}
                   onPress={() => handleSelectOption(opt.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                  accessibilityState={{ selected: isSelected, checked: isSelected }} aria-checked={isSelected}
                   padding="sm"
                 >
                   <View style={styles.optionContent}>

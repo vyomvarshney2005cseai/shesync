@@ -148,7 +148,7 @@ function ExamPlanner() {
               onPress={() => setOpen(isOpen ? null : exam.id)}
               style={styles.examHit}
               accessibilityRole="button"
-              accessibilityState={{ expanded: isOpen }}
+              accessibilityState={{ expanded: isOpen }} aria-expanded={isOpen}
               accessibilityLabel={`${exam.subject}, ${shortDateLabel(exam.date)}, ${f.label}`}
             >
               <View style={[uiStyles.row, { justifyContent: 'space-between', gap: 8 }]}>

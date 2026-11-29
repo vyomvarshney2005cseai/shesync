@@ -160,7 +160,7 @@ export function PainLogger({ mode = 'screen', onSaved }: LoggerProps) {
                   ]}
                   onPress={() => setPainLevel(num)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                  accessibilityState={{ selected: isSelected, checked: isSelected }} aria-checked={isSelected}
                   accessibilityLabel={`Pain ${num} of 10`}
                 >
                   <Text

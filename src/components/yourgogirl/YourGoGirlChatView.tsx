@@ -41,6 +41,8 @@ import { AnswerFeedback } from '@/components/yourgogirl/AnswerFeedback';
 import type { ChatLanguage, CounsellorMode, YourGoGirlAction, YourGoGirlMessage } from '@/types';
 import type { DoctorPrepInput } from '@/lib/doctorVisitPrep';
 import { Button, Card, Chip, SkeletonLines } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { ChatSidebar } from '@/components/yourgogirl/ChatSidebar';
 
 async function shareText(text: string) {
   try {
@@ -53,7 +55,7 @@ async function shareText(text: string) {
       }
       return;
     }
-    pauseAppLock(); // the share sheet is not "leaving" SheSync
+    pauseAppLock(); // the share sheet is not "leaving" Unnmegh
     await Share.share({ message: text });
   } catch {
     // Cancelled.
@@ -151,6 +153,8 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selected, setSelected] = useState<YourGoGirlMessage | null>(null);
+  // Desktop website: chat in the centre (max 760) with a sidebar on the right.
+  const wide = useBreakpoint() === 'desktop';
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
 
   const lastBotLang = useMemo(
@@ -275,9 +279,9 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
       : `Day ${cycle.currentDay} · ${cycle.phase} phase`
     : ui.subtitleNoCycle;
 
-  return (
+  const chat = (
     <KeyboardAvoidingView
-      style={styles.keyboardContainer}
+      style={[styles.keyboardContainer, wide && styles.keyboardWide]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
     >
@@ -285,7 +289,7 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
       <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>
           <View style={styles.brandRow}>
-            {showBackButton && (
+            {showBackButton && !wide && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -339,7 +343,8 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
         contentContainerStyle={styles.chatContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Quick Topic Starter Cards */}
+        {/* Quick Topic Starter Cards (desktop: in the sidebar instead) */}
+        {wide ? null : (
         <View style={styles.topicsWrapper}>
           <ScrollView
             horizontal
@@ -361,6 +366,7 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
             ))}
           </ScrollView>
         </View>
+        )}
 
         {/* Conversation Messages */}
         {messages.map((msg, index) => {
@@ -603,6 +609,16 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
       </Modal>
     </KeyboardAvoidingView>
   );
+
+  if (!wide) return chat;
+  return (
+    <View style={styles.desktopPage}>
+      <View style={styles.desktopRow}>
+        {chat}
+        <ChatSidebar lang={uiLang} busy={isTyping} onAsk={(shown, query) => void handleSendMessage(shown, query)} />
+      </View>
+    </View>
+  );
 };
 
 const styles = createStyles(() => ({
@@ -611,6 +627,28 @@ const styles = createStyles(() => ({
     width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
+  },
+  desktopPage: { flex: 1, backgroundColor: Theme.colors.cream, paddingVertical: Theme.space.lg },
+  desktopRow: {
+    flex: 1,
+    minHeight: 0,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: Theme.space.lg,
+    width: '100%',
+    maxWidth: 1200,
+    alignSelf: 'center',
+    paddingHorizontal: 32,
+  },
+  keyboardWide: {
+    maxWidth: 760,
+    alignSelf: 'stretch',
+    backgroundColor: Theme.colors.card,
+    borderRadius: Theme.radius.xl,
+    borderWidth: 1,
+    borderColor: Theme.colors.cardBorder,
+    overflow: 'hidden',
   },
   headerContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',

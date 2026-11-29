@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// A guest who finished the welcome screens (no account, data on this device).
+const SEED: Record<string, string> = {
+  'shesync.app': JSON.stringify({ state: { isAuthenticated: true, isOfflineAccount: true, isGuest: true }, version: 3 }),
+  'shesync.settings': JSON.stringify({ state: { nightMode: 'off', welcomeSeen: true }, version: 1 }),
+};
+// 29 Nov 2026, 6:30 pm in India: the greeting is always "Good evening".
+const NOW = new Date('2026-11-29T18:30:00+05:30');
+
+async function open(page: Page, path: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height });
+  await page.clock.install({ time: NOW });
+  await page.addInitScript((seed) => {
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+  }, SEED);
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  await page.clock.runFor(2000);
+}
+
+test('desktop home at 1440px: top navigation, no tab bar, 1200px content', async ({ page }) => {
+  await open(page, '/', 1440);
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav).toBeVisible();
+  for (const name of ['Home', 'YourGoGirl', 'Move', 'Mind', 'Report', 'Profile']) {
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Log today' })).toBeVisible();
+  // The phone tab bar ("GoGirl" tab) is not shown.
+  await expect(page.getByText('GoGirl', { exact: true })).toBeHidden();
+
+  const h1 = page.getByRole('heading', { level: 1 });
+  await expect(h1).toContainText('Good evening');
+  // Content: max 1200 wide and centred, 32px inner padding → starts at 152px.
+  const box = await h1.boundingBox();
+  expect(Math.round(box!.x)).toBe((1440 - 1200) / 2 + 32);
+  // The landing-page sections are there.
+  for (const t of ['Track', 'Understand', 'Prepare', 'Feel better', 'Period calendar', 'Pad Care', 'Mind & SOS', 'Doctor report']) {
+    await expect(page.getByText(t, { exact: true }).first()).toBeAttached();
+  }
+  await expect(page.getByText('Not a medical device', { exact: false })).toBeAttached();
+  // Nothing scrolls sideways.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await expect(page).toHaveScreenshot('desktop-home-1440.png');
+});
+
+test('desktop: "Log today" opens the check-in as a centred dialog; Escape closes it', async ({ page }) => {
+  await open(page, '/', 1440);
+  await page.getByRole('button', { name: 'Log today' }).click();
+  const dialog = page.getByRole('dialog', { name: '10-second check-in' });
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(560);
+  expect(Math.abs(box!.x + box!.width / 2 - 720)).toBeLessThan(2); // centred
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('tablet (768px) and phone (390px) keep the bottom tab bar and no top navigation', async ({ page }) => {
+  for (const width of [768, 390]) {
+    await open(page, '/', width, 1024);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.getByText('GoGirl', { exact: true })).toBeVisible();
+  }
+});

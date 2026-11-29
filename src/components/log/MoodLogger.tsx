@@ -181,7 +181,7 @@ export function MoodLogger({ mode = 'screen', onSaved }: LoggerProps) {
                   ]}
                   onPress={() => setSelectedMood(m.level)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected, checked: isSelected }}
+                  accessibilityState={{ selected: isSelected, checked: isSelected }} aria-checked={isSelected}
                   accessibilityLabel={`${m.label}: ${m.description}`}
                   padding="sm"
                 >

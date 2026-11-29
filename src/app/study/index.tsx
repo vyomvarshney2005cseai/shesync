@@ -222,7 +222,7 @@ export default function StudyDashboard() {
               onPress={() => toggleTask(t.id)}
               style={styles.checkHit}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: t.done }}
+              accessibilityState={{ checked: t.done }} aria-checked={t.done}
               accessibilityLabel={t.title}
             >
               <View style={[styles.checkbox, t.done && styles.checkboxOn]}>{t.done ? <Check size={14} color={Theme.colors.onPrimary} /> : null}</View>
@@ -251,7 +251,7 @@ export default function StudyDashboard() {
               onPress={() => setConfidence(c.value)}
               style={[styles.confBtn, todayConfidence === c.value && styles.confBtnOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: todayConfidence === c.value, checked: todayConfidence === c.value }}
+              accessibilityState={{ selected: todayConfidence === c.value, checked: todayConfidence === c.value }} aria-checked={todayConfidence === c.value}
               accessibilityLabel={c.label}
             >
               <Text style={styles.confEmoji}>{c.emoji}</Text>

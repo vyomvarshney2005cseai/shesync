@@ -21,12 +21,15 @@ import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { YearCycleCalendar } from '@/components/cycle/YearCycleCalendar';
 import type { PastCycleRecord } from '@/types';
 import { Button, Card } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
 
 
 export default function LogCycleScreen() {
   const router = useRouter();
   const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
   const isOnboarding = onboarding === 'true';
+  const bp = useBreakpoint();
 
   const storedRememberedCount = useAppStore((s) => s.rememberedCyclesCount);
   const storedPastCycles = useAppStore((s) => s.pastCycles);
@@ -87,6 +90,254 @@ export default function LogCycleScreen() {
     }
   };
 
+  // Onboarding Stepper Header
+  const onboardingBanner = (
+    <>
+      {isOnboarding && (
+        <View style={styles.onboardingBanner}>
+          <View style={styles.onboardingBadge}>
+            <Sparkles size={13} color={Theme.colors.primary} />
+            <Text style={styles.onboardingBadgeText}>
+              {syncStepBadge('period')}
+            </Text>
+          </View>
+          <Text style={styles.onboardingTitle}>
+            Your period dates
+          </Text>
+          <Text style={styles.onboardingDesc}>
+            Tap the first and last day of your last period — add more if you remember them.
+          </Text>
+          <View style={{ alignSelf: 'flex-start', marginTop: 12 }}>
+            <SkipStepLink step="period" />
+          </View>
+        </View>
+      )}
+    </>
+  );
+
+  // Section: Interactive Full-Year Calendar
+  const calendar = (
+    <>
+      <YearCycleCalendar
+        pastCycles={cyclesList}
+        onCyclesChange={setCyclesList}
+        predictedNextStart={predictedStartKey}
+        predictedLength={prediction.predictedCycleLength}
+      />
+    </>
+  );
+
+  // Section: Typical cycle length + irregular
+  const lengthCard = (
+    <>
+      <Card style={styles.sectionCard}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Your cycle length</Text>
+        </View>
+        {cyclesList.length > 1 ? (
+          <Text style={styles.controlLabel}>
+            About {averageLength} days between periods, worked out from your dates.
+          </Text>
+        ) : (
+          <View style={styles.controlBox}>
+            <View style={styles.controlLabelRow}>
+              <Text style={styles.controlLabel}>Usually, first day to first day</Text>
+              <Text style={styles.controlValueHighlight}>{typicalLength} Days</Text>
+            </View>
+            <View style={styles.stepperFullRow}>
+              <Button variant="secondary" size="sm" iconOnly disabled={!cyclesList.length} onPress={() => setCyclesList((list) => withTypicalLength(list, typicalLength - 1))} accessibilityLabel="Shorter cycle" icon={<Minus size={20} color={Theme.colors.textPrimary} />} />
+              <Text style={styles.stepperCountDisplay}>
+                {typicalLength} <Text style={styles.stepperCountSub}>days</Text>
+              </Text>
+              <Button variant="secondary" size="sm" iconOnly disabled={!cyclesList.length} onPress={() => setCyclesList((list) => withTypicalLength(list, typicalLength + 1))} accessibilityLabel="Longer cycle" icon={<Plus size={20} color={Theme.colors.textPrimary} />} />
+            </View>
+            <Text style={styles.stepperHint}>
+              {cyclesList.length ? 'Not sure? 28 days is a good start — it sharpens as you log.' : 'Save a period first.'}
+            </Text>
+          </View>
+        )}
+        <Pressable
+          style={[styles.irregularRow, irregular && styles.irregularRowOn]}
+          onPress={() => setIrregular((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: irregular }} aria-checked={irregular}
+        >
+          <View style={[styles.radioCircle, irregular && styles.radioCircleSelected]}>
+            {irregular && <View style={styles.radioDot} />}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.optionLabel}>My periods are irregular</Text>
+            <Text style={styles.optionDesc}>They come at very different times — predictions get a wider margin.</Text>
+          </View>
+        </Pressable>
+      </Card>
+    </>
+  );
+
+  // Section: Prediction
+  const predictionCard = (
+    <>
+      {cyclesList.length > 0 ? (
+      <View style={styles.predictionCard}>
+        <Text style={styles.predictionDateLabel}>Next period</Text>
+        <Text style={styles.predictionDateValue}>{prediction.nextPeriodDate}</Text>
+        <Text style={styles.predictionCountdown}>
+          {prediction.daysUntilNextPeriod === 0
+            ? 'Due today'
+            : prediction.daysUntilNextPeriod < 0
+            ? `${Math.abs(prediction.daysUntilNextPeriod)} ${Math.abs(prediction.daysUntilNextPeriod) === 1 ? 'day' : 'days'} late`
+            : `In about ${prediction.daysUntilNextPeriod} ${prediction.daysUntilNextPeriod === 1 ? 'day' : 'days'}`}
+        </Text>
+
+        {prediction.approximateDates ? (
+          <Text style={styles.approxNote}>
+            ≈ Some dates are approximate, so this could be ±{prediction.cycleVarianceDays} days. Log your next period on the day it starts.
+          </Text>
+        ) : null}
+
+        {/* Phase Breakdown Card */}
+        {prediction.cyclePhaseBreakdown && (
+          <View style={styles.phaseBreakdownBox}>
+            <View style={styles.phaseTopRow}>
+              <Text style={styles.phaseNameText}>
+                {prediction.cyclePhaseBreakdown.phaseName}
+              </Text>
+              <View style={styles.daysRemainingBadge}>
+                <Text style={styles.daysRemainingBadgeText}>
+                  ~{prediction.cyclePhaseBreakdown.daysRemainingInPhase}d left in phase
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.phaseDescText}>
+              {prediction.cyclePhaseBreakdown.phaseDescription}
+            </Text>
+          </View>
+        )}
+
+
+        {/* Timeline Breakdown */}
+        <View style={styles.timelineBox}>
+          <View style={styles.timelineRow}>
+            <View style={styles.timelineDot} />
+            <Text style={styles.timelineLabel}>Ovulation:</Text>
+            <Text style={styles.timelineVal}>{prediction.ovulationWindow}</Text>
+          </View>
+          <View style={styles.timelineRow}>
+            <View style={[styles.timelineDot, { backgroundColor: themed('#F59E0B') }]} />
+            <Text style={styles.timelineLabel}>PMS days:</Text>
+            <Text style={styles.timelineVal}>{prediction.lutealPhaseWindow}</Text>
+          </View>
+          <View style={styles.timelineRow}>
+            <View style={[styles.timelineDot, { backgroundColor: Theme.colors.primary }]} />
+            <Text style={styles.timelineLabel}>Regularity:</Text>
+            <Text style={styles.timelineVal}>
+              {prediction.regularityStatus === 'regular'
+                ? 'Regular'
+                : prediction.regularityStatus === 'moderate_variance'
+                ? 'Varies a little'
+                : 'Irregular'}
+            </Text>
+          </View>
+        </View>
+      </View>
+      ) : null}
+    </>
+  );
+
+  // Section: User-Friendly Daily Actionable Insights
+  const tips = (
+    <>
+      {cyclesList.length > 0 && prediction.userFriendlyInsights && prediction.userFriendlyInsights.length > 0 && (
+        <View style={styles.insightsSection}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>Tips for today</Text>
+          </View>
+
+          {prediction.userFriendlyInsights.map((insight) => (
+            <View key={insight.id} style={styles.insightCard}>
+              <Text style={styles.insightHeadline}>{insight.headline}</Text>
+              <Text style={styles.insightExplanation}>{insight.explanation}</Text>
+              <Text style={styles.actionTipText}>{insight.actionTip}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </>
+  );
+
+  // Section: Tailored Precaution Measures
+  const comingUp = (
+    <>
+      {cyclesList.length > 0 ? (
+      <View style={styles.precautionsSection}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Coming up</Text>
+        </View>
+
+        {prediction.precautionMeasures.map((measure) => {
+          const isHigh = measure.urgency === 'high';
+          return (
+            <View
+              key={measure.id}
+              style={[
+                styles.precautionCard,
+                isHigh && styles.precautionCardHigh,
+              ]}
+            >
+              <Text style={styles.precautionTitle}>{measure.title}</Text>
+              <Text style={styles.precautionAdvice}>{measure.advice}</Text>
+            </View>
+          );
+        })}
+      </View>
+      ) : null}
+    </>
+  );
+
+  // Bottom Action CTA
+  const saveButton = (
+    <>
+      <Button
+        size="lg"
+        fullWidth
+        title={isOnboarding ? 'Save dates & continue' : 'Save dates'}
+        iconRight={isOnboarding ? <ArrowRight size={20} color={Theme.colors.onPrimary} /> : undefined}
+        onPress={handleSaveAndProceed}
+        style={styles.saveButton}
+      />
+    </>
+  );
+
+  // Desktop website: the month calendar on the left, the details on the right.
+  if (bp === 'desktop') {
+    return (
+      <DesktopSplitPage
+        eyebrow={isOnboarding ? syncStepBadge('period') : 'Period calendar'}
+        title={isOnboarding ? 'Your period dates' : 'Your cycle calendar'}
+        subtitle="Tap the first and last day of a period on the calendar. Your predictions update as you go."
+        left={
+          <>
+            {isOnboarding ? (
+              <View style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
+                <SkipStepLink step="period" />
+              </View>
+            ) : null}
+            {calendar}
+          </>
+        }
+        right={
+          <>
+            {predictionCard}
+            {lengthCard}
+            {saveButton}
+            {tips}
+            {comingUp}
+          </>
+        }
+      />
+    );
+  }
+
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -104,195 +355,13 @@ export default function LogCycleScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Onboarding Stepper Header */}
-          {isOnboarding && (
-            <View style={styles.onboardingBanner}>
-              <View style={styles.onboardingBadge}>
-                <Sparkles size={13} color={Theme.colors.primary} />
-                <Text style={styles.onboardingBadgeText}>
-                  {syncStepBadge('period')}
-                </Text>
-              </View>
-              <Text style={styles.onboardingTitle}>
-                Your period dates
-              </Text>
-              <Text style={styles.onboardingDesc}>
-                Tap the first and last day of your last period — add more if you remember them.
-              </Text>
-              <View style={{ alignSelf: 'flex-start', marginTop: 12 }}>
-                <SkipStepLink step="period" />
-              </View>
-            </View>
-          )}
-
-          {/* Section: Interactive Full-Year Calendar */}
-          <YearCycleCalendar
-            pastCycles={cyclesList}
-            onCyclesChange={setCyclesList}
-            predictedNextStart={predictedStartKey}
-            predictedLength={prediction.predictedCycleLength}
-          />
-
-          {/* Section: Typical cycle length + irregular */}
-          <Card style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Your cycle length</Text>
-            </View>
-            {cyclesList.length > 1 ? (
-              <Text style={styles.controlLabel}>
-                About {averageLength} days between periods, worked out from your dates.
-              </Text>
-            ) : (
-              <View style={styles.controlBox}>
-                <View style={styles.controlLabelRow}>
-                  <Text style={styles.controlLabel}>Usually, first day to first day</Text>
-                  <Text style={styles.controlValueHighlight}>{typicalLength} Days</Text>
-                </View>
-                <View style={styles.stepperFullRow}>
-                  <Button variant="secondary" size="sm" iconOnly disabled={!cyclesList.length} onPress={() => setCyclesList((list) => withTypicalLength(list, typicalLength - 1))} accessibilityLabel="Shorter cycle" icon={<Minus size={20} color={Theme.colors.textPrimary} />} />
-                  <Text style={styles.stepperCountDisplay}>
-                    {typicalLength} <Text style={styles.stepperCountSub}>days</Text>
-                  </Text>
-                  <Button variant="secondary" size="sm" iconOnly disabled={!cyclesList.length} onPress={() => setCyclesList((list) => withTypicalLength(list, typicalLength + 1))} accessibilityLabel="Longer cycle" icon={<Plus size={20} color={Theme.colors.textPrimary} />} />
-                </View>
-                <Text style={styles.stepperHint}>
-                  {cyclesList.length ? 'Not sure? 28 days is a good start — it sharpens as you log.' : 'Save a period first.'}
-                </Text>
-              </View>
-            )}
-            <Pressable
-              style={[styles.irregularRow, irregular && styles.irregularRowOn]}
-              onPress={() => setIrregular((v) => !v)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: irregular }}
-            >
-              <View style={[styles.radioCircle, irregular && styles.radioCircleSelected]}>
-                {irregular && <View style={styles.radioDot} />}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.optionLabel}>My periods are irregular</Text>
-                <Text style={styles.optionDesc}>They come at very different times — predictions get a wider margin.</Text>
-              </View>
-            </Pressable>
-          </Card>
-
-          {/* Section: Prediction */}
-          {cyclesList.length > 0 ? (
-          <View style={styles.predictionCard}>
-            <Text style={styles.predictionDateLabel}>Next period</Text>
-            <Text style={styles.predictionDateValue}>{prediction.nextPeriodDate}</Text>
-            <Text style={styles.predictionCountdown}>
-              {prediction.daysUntilNextPeriod === 0
-                ? 'Due today'
-                : prediction.daysUntilNextPeriod < 0
-                ? `${Math.abs(prediction.daysUntilNextPeriod)} ${Math.abs(prediction.daysUntilNextPeriod) === 1 ? 'day' : 'days'} late`
-                : `In about ${prediction.daysUntilNextPeriod} ${prediction.daysUntilNextPeriod === 1 ? 'day' : 'days'}`}
-            </Text>
-
-            {prediction.approximateDates ? (
-              <Text style={styles.approxNote}>
-                ≈ Some dates are approximate, so this could be ±{prediction.cycleVarianceDays} days. Log your next period on the day it starts.
-              </Text>
-            ) : null}
-
-            {/* Phase Breakdown Card */}
-            {prediction.cyclePhaseBreakdown && (
-              <View style={styles.phaseBreakdownBox}>
-                <View style={styles.phaseTopRow}>
-                  <Text style={styles.phaseNameText}>
-                    {prediction.cyclePhaseBreakdown.phaseName}
-                  </Text>
-                  <View style={styles.daysRemainingBadge}>
-                    <Text style={styles.daysRemainingBadgeText}>
-                      ~{prediction.cyclePhaseBreakdown.daysRemainingInPhase}d left in phase
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.phaseDescText}>
-                  {prediction.cyclePhaseBreakdown.phaseDescription}
-                </Text>
-              </View>
-            )}
-
-
-            {/* Timeline Breakdown */}
-            <View style={styles.timelineBox}>
-              <View style={styles.timelineRow}>
-                <View style={styles.timelineDot} />
-                <Text style={styles.timelineLabel}>Ovulation:</Text>
-                <Text style={styles.timelineVal}>{prediction.ovulationWindow}</Text>
-              </View>
-              <View style={styles.timelineRow}>
-                <View style={[styles.timelineDot, { backgroundColor: themed('#F59E0B') }]} />
-                <Text style={styles.timelineLabel}>PMS days:</Text>
-                <Text style={styles.timelineVal}>{prediction.lutealPhaseWindow}</Text>
-              </View>
-              <View style={styles.timelineRow}>
-                <View style={[styles.timelineDot, { backgroundColor: Theme.colors.primary }]} />
-                <Text style={styles.timelineLabel}>Regularity:</Text>
-                <Text style={styles.timelineVal}>
-                  {prediction.regularityStatus === 'regular'
-                    ? 'Regular'
-                    : prediction.regularityStatus === 'moderate_variance'
-                    ? 'Varies a little'
-                    : 'Irregular'}
-                </Text>
-              </View>
-            </View>
-          </View>
-          ) : null}
-
-          {/* Section: User-Friendly Daily Actionable Insights */}
-          {cyclesList.length > 0 && prediction.userFriendlyInsights && prediction.userFriendlyInsights.length > 0 && (
-            <View style={styles.insightsSection}>
-              <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Tips for today</Text>
-              </View>
-
-              {prediction.userFriendlyInsights.map((insight) => (
-                <View key={insight.id} style={styles.insightCard}>
-                  <Text style={styles.insightHeadline}>{insight.headline}</Text>
-                  <Text style={styles.insightExplanation}>{insight.explanation}</Text>
-                  <Text style={styles.actionTipText}>{insight.actionTip}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-
-          {/* Section: Tailored Precaution Measures */}
-          {cyclesList.length > 0 ? (
-          <View style={styles.precautionsSection}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Coming up</Text>
-            </View>
-
-            {prediction.precautionMeasures.map((measure) => {
-              const isHigh = measure.urgency === 'high';
-              return (
-                <View
-                  key={measure.id}
-                  style={[
-                    styles.precautionCard,
-                    isHigh && styles.precautionCardHigh,
-                  ]}
-                >
-                  <Text style={styles.precautionTitle}>{measure.title}</Text>
-                  <Text style={styles.precautionAdvice}>{measure.advice}</Text>
-                </View>
-              );
-            })}
-          </View>
-          ) : null}
-
-          {/* Bottom Action CTA */}
-          <Button
-            size="lg"
-            fullWidth
-            title={isOnboarding ? 'Save dates & continue' : 'Save dates'}
-            iconRight={isOnboarding ? <ArrowRight size={20} color={Theme.colors.onPrimary} /> : undefined}
-            onPress={handleSaveAndProceed}
-            style={styles.saveButton}
-          />
+          {onboardingBanner}
+          {calendar}
+          {lengthCard}
+          {predictionCard}
+          {tips}
+          {comingUp}
+          {saveButton}
         </ScrollView>
       </SafeAreaView>
     </AdaptiveBackground>

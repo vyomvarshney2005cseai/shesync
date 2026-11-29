@@ -43,6 +43,9 @@ export function Chip({
       {...focusHandlers}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ selected: !!selected, checked: accessibilityRole === 'radio' || accessibilityRole === 'checkbox' ? !!selected : undefined, disabled: !!disabled }}
+      // react-native-web reads aria-* (not accessibilityState) for the state.
+      aria-checked={accessibilityRole === 'radio' || accessibilityRole === 'checkbox' ? !!selected : undefined}
+      aria-selected={accessibilityRole === 'tab' ? !!selected : undefined}
       accessibilityLabel={accessibilityLabel ?? label}
       testID={testID}
       style={(state: PressState) => [

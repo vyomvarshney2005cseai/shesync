@@ -107,7 +107,7 @@ export default function ConfidenceScreen() {
                 onPress={() => setLevel(n)}
                 style={[styles.level, level === n && styles.levelOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: level === n, checked: level === n }}
+                accessibilityState={{ selected: level === n, checked: level === n }} aria-checked={level === n}
                 accessibilityLabel={LEVEL_LABELS[n]}
               >
                 <Text style={[styles.levelNum, level === n && styles.levelTextOn]}>{n}</Text>

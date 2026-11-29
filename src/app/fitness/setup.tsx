@@ -91,7 +91,7 @@ export default function FitnessSetup() {
             style={styles.optionCard}
             onPress={() => setActivity(k)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: activity === k, checked: activity === k }}
+            accessibilityState={{ selected: activity === k, checked: activity === k }} aria-checked={activity === k}
           >
               <Text style={[styles.optionTitle, activity === k && { color: Theme.colors.primaryDark }]}>
                 {activity === k ? '● ' : '○ '}

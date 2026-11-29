@@ -1,5 +1,5 @@
 # Every push and pull request: typecheck, lint, privacy check and all tests
-# (YourGoGirl, referral, sync, database, rounds 4–7), then Maestro
+# (YourGoGirl, referral, sync, database, rounds 4–8, desktop website), then Maestro
 # end-to-end tests on an Android emulator.
 name: CI
 
@@ -36,6 +36,10 @@ jobs:
         run: npm test
       - name: Web build
         run: npm run export:web -- --output-dir dist-web
+      - name: Desktop website checks (Playwright at 1440, 768 and 390px)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:web
 
   e2e-android:
     name: End-to-end (Maestro, Android)

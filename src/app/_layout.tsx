@@ -19,6 +19,8 @@ import { useReduceMotion } from '@/lib/motion';
 import { syncReminders } from '@/lib/reminders';
 import { useAppStore } from '@/store/useAppStore';
 import { clearExportCache } from '@/lib/files';
+import { CENTRED_ROUTES, useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopTopNav } from '@/components/desktop/DesktopTopNav';
 
 // Keep the splash visible until saved data has loaded from the device.
 // The navigator always renders (expo-router requires it on first render);
@@ -41,6 +43,9 @@ export default function RootLayout() {
   // Tapping a pad-change reminder opens Pad Care.
   usePadReminderTaps();
   const pathname = usePathname();
+  // Web: phone column under 768px, wider column on tablets, full-width website on desktops.
+  const bp = useBreakpoint();
+  const centred = CENTRED_ROUTES.includes(pathname);
   useEffect(() => installCrashReporting(), []);
   useEffect(() => setCrashRoute(pathname), [pathname]);
   // Set before any screen renders; the `key` below remounts the screens so
@@ -49,6 +54,13 @@ export default function RootLayout() {
   setThemeMode(themeMode);
   const reduceMotion = useReduceMotion();
   const sheet = reduceMotion ? still : sheetMotion;
+  // Desktop website: the log sheets open as centred dialogs over the page.
+  const dialog = {
+    headerShown: false,
+    presentation: 'transparentModal',
+    animation: reduceMotion ? 'none' : 'fade',
+    contentStyle: { backgroundColor: 'transparent' },
+  } as const;
   const push = reduceMotion ? still : pushMotion;
   const fade = reduceMotion ? 'none' : 'fade';
 
@@ -96,9 +108,17 @@ export default function RootLayout() {
     <SafeAreaProvider>
       {/* Every utility icon draws with the same 1.75px stroke as Unnmegh's own icons. */}
       <LucideProvider absoluteStrokeWidth>
-      <View key={themeMode} style={styles.page}>
-        <View style={styles.container}>
+      <View key={themeMode} style={[styles.page, bp === 'desktop' && styles.desktopPage]}>
+        <View
+          style={[
+            styles.container,
+            bp === 'tablet' && styles.tablet,
+            bp === 'desktop' && (centred ? styles.desktopCentred : styles.desktop),
+          ]}
+        >
           <StatusBar style={night ? 'light' : 'dark'} />
+          {/* Desktop only: top navigation instead of the bottom tab bar. */}
+          <DesktopTopNav />
           <Stack
             screenOptions={{
                 headerShown: false,
@@ -113,9 +133,9 @@ export default function RootLayout() {
               <Stack.Screen name="assessment" options={push} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: fade }} />
               <Stack.Screen name="log-cycle" options={sheet} />
-              <Stack.Screen name="log-mood" options={sheet} />
-              <Stack.Screen name="log-pain" options={sheet} />
-              <Stack.Screen name="log-flow" options={sheet} />
+              <Stack.Screen name="log-mood" options={bp === 'desktop' ? dialog : sheet} />
+              <Stack.Screen name="log-pain" options={bp === 'desktop' ? dialog : sheet} />
+              <Stack.Screen name="log-flow" options={bp === 'desktop' ? dialog : sheet} />
               <Stack.Screen name="voice-journal" options={sheet} />
               <Stack.Screen name="fitness" options={push} />
               <Stack.Screen name="study" options={push} />
@@ -173,4 +193,10 @@ const styles = createStyles(() => ({
         } as any)
       : {}),
   },
+  // Tablets (768–1023px): a wider column for the two-column layouts.
+  tablet: { maxWidth: 980 },
+  // Desktops (≥ 1024px): the full-width website; sign-in and setup stay a centred column.
+  desktop: { maxWidth: '100%', borderLeftWidth: 0, borderRightWidth: 0 },
+  desktopCentred: { maxWidth: 520 },
+  desktopPage: { backgroundColor: Theme.colors.cream },
 }));
