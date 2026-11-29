@@ -58,7 +58,7 @@ export default function MemoryGame() {
 
   const cols = COLS[level];
   return (
-    <Screen>
+    <Screen desktop="narrow">
       <ScreenHeader title="Memory Match" subtitle="Find all the pairs. Breathe — there is no rush." fallbackHref="/games" />
       <LevelPicker
         levels={[

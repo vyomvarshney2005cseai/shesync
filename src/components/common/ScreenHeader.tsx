@@ -5,6 +5,9 @@ import { ChevronLeft } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds/Button';
 import { PageArt } from '@/components/art/PageArt';
+import { usePathname } from 'expo-router';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopScreenHero } from '@/components/desktop/DesktopScreenHero';
 
 interface ScreenHeaderProps {
   title: string;
@@ -16,10 +19,17 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, badge, fallbackHref = '/(tabs)', right }: ScreenHeaderProps) {
+  const bp = useBreakpoint();
+  const pathname = usePathname();
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace(fallbackHref as any);
   };
+
+  // Desktop website: an illustrated page header instead of the phone row.
+  if (bp === 'desktop') {
+    return <DesktopScreenHero title={title} subtitle={subtitle} badge={badge} right={right} onBack={goBack} pathname={pathname} />;
+  }
 
   return (
     <>
@@ -64,3 +74,6 @@ const styles = createStyles(() => ({
   title: { ...Theme.type.h2, color: Theme.colors.textPrimary, letterSpacing: -0.4 },
   subtitle: { ...Theme.type.bodySm, color: Theme.colors.textSecondary, marginTop: 4 },
 }));
+
+// <Screen> lays the page out around this header on desktops.
+(ScreenHeader as unknown as { isScreenHeader: boolean }).isScreenHeader = true;

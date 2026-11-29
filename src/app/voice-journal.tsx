@@ -37,6 +37,8 @@ import {
 import type { SymptomLog } from '@/types';
 import { PHASE_PROMPTS, promptPhase, promptsFor } from '@/constants/journalPrompts';
 import { Button, Chip } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
 
 const MAX_SECONDS = 10 * 60;
 
@@ -81,6 +83,7 @@ export default function VoiceJournalScreen() {
 }
 
 function VoiceJournalScreenContent() {
+  const bp = useBreakpoint();
   const logSymptom = useAppStore((s) => s.logSymptom);
   const journalLang = useSettingsStore((s) => s.journalLang);
   const setJournalLang = useSettingsStore((s) => s.setJournalLang);
@@ -398,6 +401,176 @@ function VoiceJournalScreenContent() {
     return null;
   })();
 
+  // Recorder, words and save — shared by the phone and desktop layouts.
+  const recordPanel = (
+    <>
+      {support?.mode === 'speech' && (
+        <View style={styles.langRow}>
+          <Text style={styles.langLabel}>I’ll speak in</Text>
+          {LANGS.map((l) => (
+            <Chip key={l.id} small label={l.label} selected={journalLang === l.id} onPress={() => setJournalLang(l.id)} disabled={phase !== 'idle'} accessibilityRole="radio" />
+          ))}
+        </View>
+      )}
+
+      {needsModel ? (
+        <View style={styles.packCard}>
+          <Text style={styles.packTitle}>One-time download</Text>
+          <Text style={styles.packText}>
+            To turn speech into text without the internet, this phone needs its offline{' '}
+            {journalLang === 'hi-IN' ? 'Hindi' : 'English (India)'} voice pack from Google.
+          </Text>
+          <View style={styles.packRow}>
+            <Button variant="primary" title="Download" onPress={getPack} icon={<Download size={20} color={Theme.colors.onPrimary} />} />
+            <Button variant="secondary" title="Record audio only" onPress={() => setUseAudioOnly(true)} />
+          </View>
+        </View>
+      ) : (
+        modeBanner && (
+          <View style={[styles.banner, modeBanner.tone]}>
+            {modeBanner.icon}
+            <Text style={styles.bannerText}>{modeBanner.text}</Text>
+          </View>
+        )
+      )}
+
+      {/* Recorder */}
+      <View style={styles.recordCard}>
+        <Text style={styles.statusText}>
+          {phase === 'starting'
+            ? 'Starting the microphone…'
+            : recording
+            ? speechMode
+              ? 'Listening — speak naturally'
+              : 'Recording'
+            : phase === 'stopping'
+            ? 'Finishing…'
+            : tempUri
+            ? 'Recording ready'
+            : 'Tap the mic and talk it through'}
+        </Text>
+        <Text style={styles.timerText}>{formatClock(seconds)}</Text>
+
+        <View style={styles.waveform} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {BAR_SHAPE.map((h, i) => (
+            <View
+              key={i}
+              style={[
+                styles.waveBar,
+                {
+                  height: recording ? 6 + h * (8 + level * 52) : 6 + h * 6,
+                  backgroundColor: recording ? Theme.colors.primary : Theme.colors.cardBorder,
+                },
+              ]}
+            />
+          ))}
+        </View>
+
+        <Animated.View style={[styles.pulseHalo, recording && { transform: [{ scale: pulse }], backgroundColor: themed('rgba(201, 87, 140, 0.2)') }]}>
+          <Pressable
+            style={[styles.recordBtn, recording && styles.recordBtnActive, (needsModel || !support) && styles.recordBtnOff]}
+            onPress={recording ? () => void stop() : () => void start()}
+            disabled={!support || needsModel || phase === 'starting' || phase === 'stopping'}
+            accessibilityRole="button"
+            accessibilityLabel={recording ? 'Stop recording' : 'Start recording'}
+          >
+            {recording ? (
+              <Square size={26} color={themed('#FFFFFF')} />
+            ) : (
+              <Mic size={30} color={themed('#FFFFFF')} />
+            )}
+          </Pressable>
+        </Animated.View>
+
+        {recording && speechMode && (
+          <Text style={[styles.liveText, !live && styles.liveEmpty]}>{live || 'Your words will appear here…'}</Text>
+        )}
+
+        {tempUri && phase === 'idle' && (
+          <View style={styles.takeRow}>
+            <View style={{ flex: 1 }}>
+              <JournalAudioPlayer uri={tempUri} />
+            </View>
+            <Button variant="secondary" size="sm" iconOnly onPress={discard} accessibilityLabel="Delete this recording" icon={<Trash2 size={20} color={Theme.colors.textSecondary} />} style={styles.iconBtn} />
+          </View>
+        )}
+        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      </View>
+
+      {/* Words */}
+      <View style={styles.section}>
+        <View style={styles.sectionRow}>
+          <PenLine size={17} color={Theme.colors.secondary} />
+          <Text style={styles.sectionTitle}>{transcribed ? 'Your words (edit if needed)' : 'Your reflection'}</Text>
+        </View>
+        <View style={styles.todayPrompt}>
+          <View style={styles.todayHead}>
+            <Sparkles size={13} color={Theme.colors.secondaryDark} />
+            <Text style={styles.todayLabel}>
+              {pLang === 'hi' ? 'आज का सवाल' : 'TODAY’S PROMPT'} · {(pLang === 'hi' ? phaseInfo.titleHi : phaseInfo.title).toUpperCase()}
+            </Text>
+          </View>
+          <Text style={styles.todayText}>{featured}</Text>
+          <Text style={styles.todayNote}>{pLang === 'hi' ? phaseInfo.noteHi : phaseInfo.note}</Text>
+          <View style={styles.todayBtns}>
+            <Button
+              variant="primary"
+              title={pLang === 'hi' ? 'इस सवाल से लिखें' : 'Write about this'}
+              onPress={() => setText((t) => (t ? `${t}\n\n${featured} ` : `${featured} `))}
+            />
+            <Button
+              variant="link"
+              title={pLang === 'hi' ? 'दूसरा' : 'Another'}
+              onPress={() => setPromptShift((n) => n + 1)}
+              accessibilityLabel="Show another prompt"
+              icon={<RefreshCw size={20} color={Theme.colors.primaryDark} />}
+            />
+          </View>
+        </View>
+        <TextInput
+          style={styles.input}
+          multiline
+          value={text}
+          onChangeText={setText}
+          placeholder={speechMode ? 'What you say appears here — or type it.' : 'How does your body feel today? What is on your mind?'}
+          placeholderTextColor={Theme.colors.textTertiary}
+        />
+        <View style={styles.prompts}>
+          {morePrompts.map((q) => (
+            <Button key={q} variant="secondary" size="sm" title={`＋ ${q}`} onPress={() => setText((t) => (t ? `${t}\n\n${q} ` : `${q} `))} style={styles.prompt} />
+          ))}
+        </View>
+      </View>
+
+      <Button
+        size="lg"
+        fullWidth
+        title={saving ? 'Saving' : 'Save journal entry'}
+        loading={saving}
+        onPress={() => void handleSave()}
+        disabled={recording || phase !== 'idle'}
+        icon={<Check size={20} color={recording || phase !== 'idle' ? Theme.colors.textTertiary : Theme.colors.onPrimary} />}
+        style={styles.saveButton}
+      />
+    </>
+  );
+
+  // Desktop website: record on the left, past entries on the right.
+  if (bp === 'desktop') {
+    return (
+      <DesktopSplitPage
+        eyebrow="Voice journal"
+        title="Talk it through"
+        subtitle="Say what is on your mind. Only the text is saved — and it stays yours."
+        art="journal"
+        tone="pink"
+        rightWidth={460}
+        left={recordPanel}
+        right={<PastEntries />}
+      />
+    );
+  }
+
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -408,155 +581,7 @@ function VoiceJournalScreenContent() {
         </View>
 
         <ScrollView style={styles.scrollWrapper} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {support?.mode === 'speech' && (
-            <View style={styles.langRow}>
-              <Text style={styles.langLabel}>I’ll speak in</Text>
-              {LANGS.map((l) => (
-                <Chip key={l.id} small label={l.label} selected={journalLang === l.id} onPress={() => setJournalLang(l.id)} disabled={phase !== 'idle'} accessibilityRole="radio" />
-              ))}
-            </View>
-          )}
-
-          {needsModel ? (
-            <View style={styles.packCard}>
-              <Text style={styles.packTitle}>One-time download</Text>
-              <Text style={styles.packText}>
-                To turn speech into text without the internet, this phone needs its offline{' '}
-                {journalLang === 'hi-IN' ? 'Hindi' : 'English (India)'} voice pack from Google.
-              </Text>
-              <View style={styles.packRow}>
-                <Button variant="primary" title="Download" onPress={getPack} icon={<Download size={20} color={Theme.colors.onPrimary} />} />
-                <Button variant="secondary" title="Record audio only" onPress={() => setUseAudioOnly(true)} />
-              </View>
-            </View>
-          ) : (
-            modeBanner && (
-              <View style={[styles.banner, modeBanner.tone]}>
-                {modeBanner.icon}
-                <Text style={styles.bannerText}>{modeBanner.text}</Text>
-              </View>
-            )
-          )}
-
-          {/* Recorder */}
-          <View style={styles.recordCard}>
-            <Text style={styles.statusText}>
-              {phase === 'starting'
-                ? 'Starting the microphone…'
-                : recording
-                ? speechMode
-                  ? 'Listening — speak naturally'
-                  : 'Recording'
-                : phase === 'stopping'
-                ? 'Finishing…'
-                : tempUri
-                ? 'Recording ready'
-                : 'Tap the mic and talk it through'}
-            </Text>
-            <Text style={styles.timerText}>{formatClock(seconds)}</Text>
-
-            <View style={styles.waveform} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {BAR_SHAPE.map((h, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.waveBar,
-                    {
-                      height: recording ? 6 + h * (8 + level * 52) : 6 + h * 6,
-                      backgroundColor: recording ? Theme.colors.primary : Theme.colors.cardBorder,
-                    },
-                  ]}
-                />
-              ))}
-            </View>
-
-            <Animated.View style={[styles.pulseHalo, recording && { transform: [{ scale: pulse }], backgroundColor: themed('rgba(201, 87, 140, 0.2)') }]}>
-              <Pressable
-                style={[styles.recordBtn, recording && styles.recordBtnActive, (needsModel || !support) && styles.recordBtnOff]}
-                onPress={recording ? () => void stop() : () => void start()}
-                disabled={!support || needsModel || phase === 'starting' || phase === 'stopping'}
-                accessibilityRole="button"
-                accessibilityLabel={recording ? 'Stop recording' : 'Start recording'}
-              >
-                {recording ? (
-                  <Square size={26} color={themed('#FFFFFF')} />
-                ) : (
-                  <Mic size={30} color={themed('#FFFFFF')} />
-                )}
-              </Pressable>
-            </Animated.View>
-
-            {recording && speechMode && (
-              <Text style={[styles.liveText, !live && styles.liveEmpty]}>{live || 'Your words will appear here…'}</Text>
-            )}
-
-            {tempUri && phase === 'idle' && (
-              <View style={styles.takeRow}>
-                <View style={{ flex: 1 }}>
-                  <JournalAudioPlayer uri={tempUri} />
-                </View>
-                <Button variant="secondary" size="sm" iconOnly onPress={discard} accessibilityLabel="Delete this recording" icon={<Trash2 size={20} color={Theme.colors.textSecondary} />} style={styles.iconBtn} />
-              </View>
-            )}
-            {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-          </View>
-
-          {/* Words */}
-          <View style={styles.section}>
-            <View style={styles.sectionRow}>
-              <PenLine size={17} color={Theme.colors.secondary} />
-              <Text style={styles.sectionTitle}>{transcribed ? 'Your words (edit if needed)' : 'Your reflection'}</Text>
-            </View>
-            <View style={styles.todayPrompt}>
-              <View style={styles.todayHead}>
-                <Sparkles size={13} color={Theme.colors.secondaryDark} />
-                <Text style={styles.todayLabel}>
-                  {pLang === 'hi' ? 'आज का सवाल' : 'TODAY’S PROMPT'} · {(pLang === 'hi' ? phaseInfo.titleHi : phaseInfo.title).toUpperCase()}
-                </Text>
-              </View>
-              <Text style={styles.todayText}>{featured}</Text>
-              <Text style={styles.todayNote}>{pLang === 'hi' ? phaseInfo.noteHi : phaseInfo.note}</Text>
-              <View style={styles.todayBtns}>
-                <Button
-                  variant="primary"
-                  title={pLang === 'hi' ? 'इस सवाल से लिखें' : 'Write about this'}
-                  onPress={() => setText((t) => (t ? `${t}\n\n${featured} ` : `${featured} `))}
-                />
-                <Button
-                  variant="link"
-                  title={pLang === 'hi' ? 'दूसरा' : 'Another'}
-                  onPress={() => setPromptShift((n) => n + 1)}
-                  accessibilityLabel="Show another prompt"
-                  icon={<RefreshCw size={20} color={Theme.colors.primaryDark} />}
-                />
-              </View>
-            </View>
-            <TextInput
-              style={styles.input}
-              multiline
-              value={text}
-              onChangeText={setText}
-              placeholder={speechMode ? 'What you say appears here — or type it.' : 'How does your body feel today? What is on your mind?'}
-              placeholderTextColor={Theme.colors.textTertiary}
-            />
-            <View style={styles.prompts}>
-              {morePrompts.map((q) => (
-                <Button key={q} variant="secondary" size="sm" title={`＋ ${q}`} onPress={() => setText((t) => (t ? `${t}\n\n${q} ` : `${q} `))} style={styles.prompt} />
-              ))}
-            </View>
-          </View>
-
-          <Button
-            size="lg"
-            fullWidth
-            title={saving ? 'Saving' : 'Save journal entry'}
-            loading={saving}
-            onPress={() => void handleSave()}
-            disabled={recording || phase !== 'idle'}
-            icon={<Check size={20} color={recording || phase !== 'idle' ? Theme.colors.textTertiary : Theme.colors.onPrimary} />}
-            style={styles.saveButton}
-          />
-
+          {recordPanel}
           <PastEntries />
         </ScrollView>
       </SafeAreaView>

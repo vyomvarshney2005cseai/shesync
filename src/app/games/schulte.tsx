@@ -57,7 +57,7 @@ export default function FocusGrid() {
   };
 
   return (
-    <Screen>
+    <Screen desktop="narrow">
       <ScreenHeader title="Focus Grid" subtitle={`Tap the numbers from 1 to ${total} in order, as calmly as you can.`} fallbackHref="/games" />
       <LevelPicker
         levels={[

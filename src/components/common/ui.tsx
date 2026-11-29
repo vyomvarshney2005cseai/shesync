@@ -27,6 +27,9 @@ export function SectionHeader({
   );
 }
 
+// Desktop <Screen>: a new section (kept together in the two-column layout) starts here.
+(SectionHeader as unknown as { isSectionStart: boolean }).isSectionStart = true;
+
 // One Card and one Chip for the whole app (see src/components/ds).
 export { Card, Chip } from '@/components/ds';
 

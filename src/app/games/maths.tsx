@@ -90,7 +90,7 @@ export default function MathsGame() {
   const timeLeft = endsAt ? Math.max(0, Math.ceil((endsAt - (now || endsAt)) / 1000)) : null;
 
   return (
-    <Screen>
+    <Screen desktop="narrow">
       <ScreenHeader title="Quick Maths" subtitle="Mental maths to clear brain fog. Mistakes are part of it." fallbackHref="/games" />
       {!running ? (
         <>

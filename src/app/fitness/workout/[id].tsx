@@ -24,7 +24,7 @@ export default function WorkoutPlayerScreen() {
   const workout = getLibraryWorkout(id);
   if (!workout) {
     return (
-      <Screen>
+      <Screen desktop="narrow">
         <ScreenHeader title="Workout not found" fallbackHref="/fitness" />
         <Button title="Back to Fitness" onPress={() => router.replace('/fitness')} fullWidth />
       </Screen>
@@ -86,7 +86,7 @@ function Player({ workout }: { workout: LibraryWorkout }) {
   const now = () => Date.now();
 
   return (
-    <Screen>
+    <Screen desktop="narrow">
       {(running || state.paused) && Platform.OS !== 'web' ? <KeepAwake /> : null}
       <ScreenHeader
         title={workout.title}

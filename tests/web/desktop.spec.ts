@@ -87,3 +87,14 @@ test('phones get an illustrated banner on each page', async ({ page }) => {
   await expect(page.getByText('Move with your cycle', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: /stretching/ }).first()).toBeVisible();
 });
+
+test('pages built on <Screen> become two-column desktop pages', async ({ page }) => {
+  await open(page, '/care', 1440);
+  await expect(page.getByRole('heading', { level: 1, name: 'Care Connect' })).toBeVisible();
+  await expect(page.getByText('Talk to a gynaecologist', { exact: true })).toBeVisible();
+  // The sections flow through two columns (CSS multi-column).
+  const twoColumns = await page.evaluate(() => [...document.querySelectorAll('div')].some((d) => getComputedStyle(d).columnCount === '2'));
+  expect(twoColumns).toBe(true);
+  await open(page, '/games/sudoku', 1440);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});

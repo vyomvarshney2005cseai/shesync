@@ -47,7 +47,7 @@ export default function SlidePuzzle() {
   };
 
   return (
-    <Screen>
+    <Screen desktop="narrow">
       <ScreenHeader title="Sliding Puzzle" subtitle="Slide the tiles into order 1, 2, 3… with the gap last." fallbackHref="/games" />
       <LevelPicker
         levels={[

@@ -78,7 +78,7 @@ export default function MiniSudoku() {
 
   const n = spec.size;
   return (
-    <Screen>
+    <Screen desktop="narrow">
       <ScreenHeader
         title="Mini Sudoku"
         subtitle={`Each row, column and box holds 1–${n} once.`}

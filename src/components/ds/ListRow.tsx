@@ -214,3 +214,6 @@ const styles = createStyles(() => ({
   },
   groupLabel: { fontSize: 18, lineHeight: 24, fontWeight: '800', color: Theme.colors.textPrimary },
 }));
+
+// Desktop <Screen>: a new section starts at each group label.
+(GroupLabel as unknown as { isSectionStart: boolean }).isSectionStart = true;

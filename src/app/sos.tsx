@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { HeartHandshake, MessageCircle, Phone, Siren, Sparkles, UserPlus, X } from 'lucide-react-native';
@@ -14,6 +14,8 @@ import { pauseAppLock } from '@/lib/appLock';
 import { ROUTES } from '@/lib/routes';
 import { isValidPhone, useSafetyStore } from '@/store/useSafetyStore';
 import { Button, Chip } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
 
 const HELP_TEXT = "Hey, I'm having a really hard time right now. Can you call me or come over?";
 /** A crisis call should not end at a lock screen: no app lock for 30 minutes. */
@@ -28,6 +30,7 @@ export default function SOSScreen() {
 }
 
 function SOS() {
+  const bp = useBreakpoint();
   const trusted = useSafetyStore((s) => s.trusted);
   const setTrusted = useSafetyStore((s) => s.setTrusted);
   const [tab, setTab] = useState<'breathe' | 'ground'>('breathe');
@@ -59,6 +62,179 @@ function SOS() {
 
   const showForm = editing || !trusted;
 
+  const people = (
+    <>
+      {/* ── One-tap people ───────────────────────── */}
+      <View style={[styles.card, reachOut && styles.cardReach]}>
+        {reachOut ? (
+          <Text style={styles.reachText}>Talking to someone helps. You don’t have to explain everything — just say you need them.</Text>
+        ) : null}
+
+        {trusted && !editing ? (
+          <>
+            <Button
+              size="lg"
+              fullWidth
+              title={`Call ${trusted.name}`}
+              onPress={() => call(trusted.phone, trusted.name)}
+              icon={<Phone size={20} color={Theme.colors.onPrimary} />}
+            />
+            <View style={styles.row}>
+              <Button
+                variant="secondary"
+                title={`Text ${trusted.name}`}
+                onPress={() => {
+                  pauseAppLock(CALL_GRACE_MS);
+                  void composeSms(HELP_TEXT, trusted.phone);
+                }}
+                icon={<MessageCircle size={18} color={Theme.colors.textPrimary} />}
+                style={{ flex: 1 }}
+              />
+              <Button variant="link" title="Change" onPress={() => setEditing(true)} style={styles.linkBtn} />
+            </View>
+          </>
+        ) : null}
+
+        {showForm ? (
+          <View style={styles.form}>
+            <View style={styles.formHead}>
+              <UserPlus size={16} color={Theme.colors.secondaryDark} />
+              <Text style={styles.formTitle}>Someone you trust</Text>
+            </View>
+            <Text style={styles.formSub}>A friend, sister, parent or partner — one tap calls them from here. Saved only on this phone.</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder="Name, e.g. Didi"
+              placeholderTextColor={Theme.colors.textTertiary}
+              style={styles.input}
+              accessibilityLabel="Trusted person's name"
+              maxLength={40}
+            />
+            <TextInput
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="Phone, e.g. +91 98765 43210"
+              placeholderTextColor={Theme.colors.textTertiary}
+              style={styles.input}
+              keyboardType="phone-pad"
+              accessibilityLabel="Trusted person's phone number"
+              maxLength={20}
+            />
+            {formError ? <Text style={styles.error}>{formError}</Text> : null}
+            <View style={styles.row}>
+              <Button title="Save" onPress={saveTrusted} size="sm" />
+              {editing ? (
+                <>
+                  <Button variant="link" title="Cancel" onPress={() => setEditing(false)} style={styles.linkBtn} />
+                  <Button
+                    variant="link"
+                    title="Remove"
+                    onPress={() => {
+                      setTrusted(null);
+                      setName('');
+                      setPhone('');
+                      setEditing(false);
+                    }}
+                    style={styles.linkBtn}
+                  />
+                </>
+              ) : null}
+            </View>
+          </View>
+        ) : null}
+
+        <Button
+          size="lg"
+          fullWidth
+          variant="secondary"
+          title={`Call Tele-MANAS ${CRISIS_LINES.teleManas.number} · free, 24×7`}
+          // Web: the visible text is the name (label in name).
+          accessibilityLabel={Platform.OS === 'web' ? undefined : 'Call Tele-MANAS 14416, free and open 24 hours, trained counsellors in your language'}
+          onPress={() => call(CRISIS_LINES.teleManas.number, CRISIS_LINES.teleManas.label)}
+          icon={<Phone size={20} color={Theme.colors.textPrimary} />}
+        />
+      </View>
+    </>
+  );
+  const calm = (
+    <>
+      {/* ── Calm the body ────────────────────────── */}
+      <View style={styles.tabs} role="tablist">
+        {(
+          [
+            ['breathe', 'Breathe'],
+            ['ground', '5-4-3-2-1'],
+          ] as const
+        ).map(([id, label]) => (
+          <Chip key={id} label={label} selected={tab === id} onPress={() => setTab(id)} accessibilityRole="tab" style={styles.tab} />
+        ))}
+      </View>
+      <View style={styles.card}>
+        {tab === 'breathe' ? (
+          <HapticBreathing />
+        ) : (
+          <Grounding
+            onFinished={(feel) => {
+              if (feel === 'same') {
+                setReachOut(true);
+                setCalmer(false);
+                scroller.current?.scrollTo({ y: 0, animated: !reduceMotionNow() });
+              } else {
+                setReachOut(false);
+                setCalmer(true);
+              }
+            }}
+          />
+        )}
+        {calmer && tab === 'ground' ? (
+          <Text style={styles.calmer}>That’s your nervous system settling. Stay here a minute, sip some water, and be gentle with yourself.</Text>
+        ) : null}
+      </View>
+    </>
+  );
+  const more = (
+    <>
+      {/* ── More ─────────────────────────────────── */}
+      <View style={styles.moreRow}>
+        <Button
+          variant="secondary"
+          title="Talk to YourGoGirl"
+          onPress={() => router.push(ROUTES.yourGoGirl)}
+          icon={<Sparkles size={20} color={Theme.colors.textPrimary} />}
+          style={styles.moreBtn}
+        />
+        <Button variant="secondary" title="Message a friend" onPress={() => void composeSms(HELP_TEXT)} icon={<MessageCircle size={20} color={Theme.colors.textPrimary} />} style={styles.moreBtn} />
+      </View>
+
+      <Button
+        variant="danger"
+        title={`In immediate danger? Call ${CRISIS_LINES.emergency.number}`}
+        accessibilityLabel={`In immediate danger? Call ${CRISIS_LINES.emergency.number}, India emergency`}
+        onPress={() => call(CRISIS_LINES.emergency.number, CRISIS_LINES.emergency.label)}
+        icon={<Siren size={18} color={Theme.colors.danger} />}
+        fullWidth
+        style={styles.emergency}
+      />
+    </>
+  );
+
+  // Desktop website: people and help on the left, the calming exercise on the right.
+  if (bp === 'desktop') {
+    return (
+      <DesktopSplitPage
+        eyebrow="SOS"
+        title="You’re not alone"
+        subtitle="This feeling is real, and it will pass. Pick one thing that helps right now."
+        art="tea"
+        tone="peach"
+        rightWidth={480}
+        left={<>{people}{more}</>}
+        right={calm}
+      />
+    );
+  }
+
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -72,151 +248,9 @@ function SOS() {
           <Text style={styles.title}>You’re not alone</Text>
           <Text style={styles.sub}>This feeling is real, and it will pass. Pick one thing that helps right now.</Text>
 
-          {/* ── One-tap people ───────────────────────── */}
-          <View style={[styles.card, reachOut && styles.cardReach]}>
-            {reachOut ? (
-              <Text style={styles.reachText}>Talking to someone helps. You don’t have to explain everything — just say you need them.</Text>
-            ) : null}
-
-            {trusted && !editing ? (
-              <>
-                <Button
-                  size="lg"
-                  fullWidth
-                  title={`Call ${trusted.name}`}
-                  onPress={() => call(trusted.phone, trusted.name)}
-                  icon={<Phone size={20} color={Theme.colors.onPrimary} />}
-                />
-                <View style={styles.row}>
-                  <Button
-                    variant="secondary"
-                    title={`Text ${trusted.name}`}
-                    onPress={() => {
-                      pauseAppLock(CALL_GRACE_MS);
-                      void composeSms(HELP_TEXT, trusted.phone);
-                    }}
-                    icon={<MessageCircle size={18} color={Theme.colors.textPrimary} />}
-                    style={{ flex: 1 }}
-                  />
-                  <Button variant="link" title="Change" onPress={() => setEditing(true)} style={styles.linkBtn} />
-                </View>
-              </>
-            ) : null}
-
-            {showForm ? (
-              <View style={styles.form}>
-                <View style={styles.formHead}>
-                  <UserPlus size={16} color={Theme.colors.secondaryDark} />
-                  <Text style={styles.formTitle}>Someone you trust</Text>
-                </View>
-                <Text style={styles.formSub}>A friend, sister, parent or partner — one tap calls them from here. Saved only on this phone.</Text>
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Name, e.g. Didi"
-                  placeholderTextColor={Theme.colors.textTertiary}
-                  style={styles.input}
-                  accessibilityLabel="Trusted person's name"
-                  maxLength={40}
-                />
-                <TextInput
-                  value={phone}
-                  onChangeText={setPhone}
-                  placeholder="Phone, e.g. +91 98765 43210"
-                  placeholderTextColor={Theme.colors.textTertiary}
-                  style={styles.input}
-                  keyboardType="phone-pad"
-                  accessibilityLabel="Trusted person's phone number"
-                  maxLength={20}
-                />
-                {formError ? <Text style={styles.error}>{formError}</Text> : null}
-                <View style={styles.row}>
-                  <Button title="Save" onPress={saveTrusted} size="sm" />
-                  {editing ? (
-                    <>
-                      <Button variant="link" title="Cancel" onPress={() => setEditing(false)} style={styles.linkBtn} />
-                      <Button
-                        variant="link"
-                        title="Remove"
-                        onPress={() => {
-                          setTrusted(null);
-                          setName('');
-                          setPhone('');
-                          setEditing(false);
-                        }}
-                        style={styles.linkBtn}
-                      />
-                    </>
-                  ) : null}
-                </View>
-              </View>
-            ) : null}
-
-            <Button
-              size="lg"
-              fullWidth
-              variant="secondary"
-              title={`Call Tele-MANAS ${CRISIS_LINES.teleManas.number} · free, 24×7`}
-              accessibilityLabel="Call Tele-MANAS 14416, free and open 24 hours, trained counsellors in your language"
-              onPress={() => call(CRISIS_LINES.teleManas.number, CRISIS_LINES.teleManas.label)}
-              icon={<Phone size={20} color={Theme.colors.textPrimary} />}
-            />
-          </View>
-
-          {/* ── Calm the body ────────────────────────── */}
-          <View style={styles.tabs}>
-            {(
-              [
-                ['breathe', 'Breathe'],
-                ['ground', '5-4-3-2-1'],
-              ] as const
-            ).map(([id, label]) => (
-              <Chip key={id} label={label} selected={tab === id} onPress={() => setTab(id)} accessibilityRole="tab" style={styles.tab} />
-            ))}
-          </View>
-          <View style={styles.card}>
-            {tab === 'breathe' ? (
-              <HapticBreathing />
-            ) : (
-              <Grounding
-                onFinished={(feel) => {
-                  if (feel === 'same') {
-                    setReachOut(true);
-                    setCalmer(false);
-                    scroller.current?.scrollTo({ y: 0, animated: !reduceMotionNow() });
-                  } else {
-                    setReachOut(false);
-                    setCalmer(true);
-                  }
-                }}
-              />
-            )}
-            {calmer && tab === 'ground' ? (
-              <Text style={styles.calmer}>That’s your nervous system settling. Stay here a minute, sip some water, and be gentle with yourself.</Text>
-            ) : null}
-          </View>
-
-          {/* ── More ─────────────────────────────────── */}
-          <View style={styles.moreRow}>
-            <Button
-              variant="secondary"
-              title="Talk to YourGoGirl"
-              onPress={() => router.push(ROUTES.yourGoGirl)}
-              icon={<Sparkles size={20} color={Theme.colors.textPrimary} />}
-              style={styles.moreBtn}
-            />
-            <Button variant="secondary" title="Message a friend" onPress={() => void composeSms(HELP_TEXT)} icon={<MessageCircle size={20} color={Theme.colors.textPrimary} />} style={styles.moreBtn} />
-          </View>
-
-          <Button
-            variant="danger"
-            title={`In immediate danger? Call ${CRISIS_LINES.emergency.number}`}
-            accessibilityLabel={`In immediate danger? Call ${CRISIS_LINES.emergency.number}, India emergency`}
-            onPress={() => call(CRISIS_LINES.emergency.number, CRISIS_LINES.emergency.label)}
-            icon={<Siren size={18} color={Theme.colors.danger} />}
-            fullWidth
-            style={styles.emergency}
-          />
+          {people}
+          {calm}
+          {more}
         </ScrollView>
       </SafeAreaView>
     </AdaptiveBackground>

@@ -354,3 +354,6 @@ const styles = createStyles(() => ({
   formRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   footnote: { fontSize: 12, color: Theme.colors.textTertiary, textAlign: 'center', marginTop: 20, lineHeight: 16 },
 }));
+
+// Desktop <Screen>: each titled block stays together.
+(SectionTitle as unknown as { isSectionStart: boolean }).isSectionStart = true;

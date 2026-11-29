@@ -116,7 +116,7 @@ export default function CalmBreathing() {
   };
 
   return (
-    <Screen>
+    <Screen desktop="narrow">
       {running && Platform.OS !== 'web' ? <KeepAwake /> : null}
       <ScreenHeader title="Calm Breathing" subtitle="Follow the circle. Breathe through your nose if you can." fallbackHref="/games" />
       {!running ? (
