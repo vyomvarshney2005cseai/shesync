@@ -267,7 +267,7 @@ const GENERAL: Intent[] = [
     ],
     examples: ['who are you', 'what can you do', 'are you a doctor', 'are you a real person'],
     reply: () => ({
-      text: `I'm **YourGoGirl** — SheSync's built-in guide. I can explain periods and cycle health (cramps, late or irregular periods, PCOS, heavy flow, discharge, hygiene), help with mood, anxiety, motivation and study focus, and walk you through calming exercises.\n\nI'm **not a doctor** and I don't diagnose. When something you describe needs a real doctor or counsellor, I'll say so clearly — and Care Connect has free helplines and ways to reach a gynaecologist.`,
+      text: `I'm **YourGoGirl** — Unnmegh's built-in guide. I can explain periods and cycle health (cramps, late or irregular periods, PCOS, heavy flow, discharge, hygiene), help with mood, anxiety, motivation and study focus, and walk you through calming exercises.\n\nI'm **not a doctor** and I don't diagnose. When something you describe needs a real doctor or counsellor, I'll say so clearly — and Care Connect has free helplines and ways to reach a gynaecologist.`,
       why: 'Your chat stays on this phone. I use your logged cycle day and symptoms to make answers more personal.',
       actions: [CARE],
     }),
@@ -283,7 +283,7 @@ const GENERAL: Intent[] = [
     ],
     examples: ['how do i log my period', 'how to use this app', 'how do i add my period dates', 'where is my doctor report'],
     reply: () => ({
-      text: `Here's where things live in SheSync:\n\n• **Period dates** — Home → Log Period (or the calendar). Tick the first and last day of each period.\n• **Pain, flow, mood** — Home → 10-second check-in (or the quick log buttons). Logging even 10 seconds a day makes predictions and advice much better.\n• **Doctor report** — the Report tab makes a PDF of your last 90 days to show a gynaecologist.\n• **Pad change reminders** — Home → Pad Care. Tap “I just changed” and it reminds you when it's time.\n• **Exams** — Home → Exam planner shows which exams fall on heavy or PMS days, with a prep plan. Study Focus also makes a polite leave note.\n• **SOS** — Mind tab → SOS: grounding, breathing and one-tap calls to someone you trust or Tele-MANAS 14416.\n• **Care Connect** — free helplines and ways to find a gynaecologist or counsellor.`,
+      text: `Here's where things live in Unnmegh:\n\n• **Period dates** — Home → Log Period (or the calendar). Tick the first and last day of each period.\n• **Pain, flow, mood** — Home → 10-second check-in (or the quick log buttons). Logging even 10 seconds a day makes predictions and advice much better.\n• **Doctor report** — the Report tab makes a PDF of your last 90 days to show a gynaecologist.\n• **Pad change reminders** — Home → Pad Care. Tap “I just changed” and it reminds you when it's time.\n• **Exams** — Home → Exam planner shows which exams fall on heavy or PMS days, with a prep plan. Study Focus also makes a polite leave note.\n• **SOS** — Mind tab → SOS: grounding, breathing and one-tap calls to someone you trust or Tele-MANAS 14416.\n• **Care Connect** — free helplines and ways to find a gynaecologist or counsellor.`,
       actions: [LOG_PERIOD, LOG_PAIN, CARE],
     }),
     followUps: ['When is my next period?', 'When should I see a gynaecologist?'],
@@ -813,7 +813,7 @@ const BODY: Intent[] = [
         'Keep sleep steady — same bed and wake time.',
         'Rest in a dark, quiet room; a cold pack on the forehead or neck can help.',
         'A simple painkiller early on (at the label dose) helps more than waiting.',
-        'Note in SheSync when headaches happen — a pattern helps the doctor.',
+        'Note in Unnmegh when headaches happen — a pattern helps the doctor.',
       ],
       doctor: 'See a doctor if headaches are new and severe, come with vision changes, weakness, numbness or confusion (urgent), or you need painkillers on more than about 10 days a month.',
     }),
@@ -916,7 +916,7 @@ const BODY: Intent[] = [
     ],
     examples: ['can i exercise during my period', 'is yoga good during periods', 'should i go to the gym on my period', 'best workout for my cycle'],
     reply: (c) => ({
-      text: `Yes — you can exercise during your period, and gentle movement often **reduces** cramps and lifts mood. Listen to your body: some days a walk or yoga is perfect; other days you'll feel strong enough for your normal workout.${c.hasCycleData ? `\n\n${phaseLine(c)} SheSync’s Fitness tab picks today’s workout for your phase.` : ''}`,
+      text: `Yes — you can exercise during your period, and gentle movement often **reduces** cramps and lifts mood. Listen to your body: some days a walk or yoga is perfect; other days you'll feel strong enough for your normal workout.${c.hasCycleData ? `\n\n${phaseLine(c)} Unnmegh’s Fitness tab picks today’s workout for your phase.` : ''}`,
       steps: [
         'Period days: walking, yoga, stretching, light strength — go harder if you feel good.',
         'After your period: energy rises, a great time for harder training.',
@@ -1310,7 +1310,7 @@ const MIND: Intent[] = [
     reply: (c) => ({
       text: `Brain fog is real${hi(c)} — many people notice slower thinking and worse focus just before or during a period, especially with poor sleep or pain.${c.hasCycleData ? ` ${phaseLine(c)}` : ''} Let's work *with* your energy instead of fighting it.`,
       steps: [
-        '**Short sprints**: 15–25 minutes on one small task, then a 5-minute break (SheSync’s Study timer suggests the right length for today).',
+        '**Short sprints**: 15–25 minutes on one small task, then a 5-minute break (Unnmegh’s Study timer suggests the right length for today).',
         '**Phone away** — in another room or in focus mode.',
         '**Write the 3 must-dos** on paper so your brain doesn’t have to hold them.',
         'Drink water, eat something with protein, and step into daylight between sessions.',
@@ -1463,7 +1463,7 @@ const MIND: Intent[] = [
         '**Same day/emergency**: severe sudden pain, fainting, heavy bleeding with dizziness, or fever with pelvic pain',
       ],
       why: 'A first visit is mostly talking: your periods, symptoms and history. An internal exam is not always needed, and you can ask questions or say no to anything you’re not comfortable with.',
-      doctor: 'Care Connect has eSanjeevani (free online government doctors) and a “find a gynaecologist near me” button. Take your SheSync report.',
+      doctor: 'Care Connect has eSanjeevani (free online government doctors) and a “find a gynaecologist near me” button. Take your Unnmegh report.',
       actions: [CARE],
     }),
     followUps: ['How do I know if my bleeding is too heavy?', 'Why are my periods irregular?'],

@@ -1,5 +1,5 @@
 /**
- * Confidence Booster content. Written for SheSync. "Glow" here means feeling
+ * Confidence Booster content. Written for Unnmegh. "Glow" here means feeling
  * good in your body and mind — never a beauty standard to meet.
  */
 import { daysBetweenKeys } from '@/lib/dates';

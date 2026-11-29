@@ -79,7 +79,7 @@ export const ClinicalExportCTA: React.FC<ClinicalExportCTAProps> = ({
 
       {/* Footer disclaimer */}
       <Text style={styles.disclaimer}>
-        Made from what you logged in SheSync. It supports — but does not replace — a doctor’s
+        Made from what you logged in Unnmegh. It supports — but does not replace — a doctor’s
         assessment.
       </Text>
     </View>

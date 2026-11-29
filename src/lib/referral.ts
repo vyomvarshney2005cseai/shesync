@@ -141,7 +141,7 @@ export function assessReferral(input: ReferralInput): ReferralResult {
       level: 'soon',
       specialist: 'gynaecologist',
       title: 'Heavy or long periods',
-      detail: `You told SheSync about ${heavySigns.join(', ')}. Heavy periods are treatable — ask the doctor about an iron (haemoglobin/ferritin) test too.`,
+      detail: `You told Unnmegh about ${heavySigns.join(', ')}. Heavy periods are treatable — ask the doctor about an iron (haemoglobin/ferritin) test too.`,
     });
   } else if (a.q2 === 'q2_opt3' || loggedHeavy) {
     add({

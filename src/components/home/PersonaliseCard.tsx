@@ -50,7 +50,7 @@ export function PersonaliseCard() {
       <View style={styles.head}>
         <IconBadge name="sparkle" tone="lilac" size={44} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Personalise SheSync</Text>
+          <Text style={styles.title}>Personalise Unnmegh</Text>
           <Text style={styles.sub}>
             You’re on sensible defaults (a typical 28-day cycle, no symptoms yet). A minute each makes it yours.
           </Text>

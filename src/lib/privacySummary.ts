@@ -1,5 +1,5 @@
 // ============================================================
-// What SheSync keeps, where, and when it was last backed up — for the
+// What Unnmegh keeps, where, and when it was last backed up — for the
 // privacy dashboard and Settings → Data. Pure functions over a snapshot of
 // the stores, so they are easy to test and always match the code paths in
 // src/lib/sync (backed up) and the on-device stores (phone only).
@@ -107,7 +107,7 @@ export function backedUpRows(x: InventoryInput): InventoryRow[] {
   ];
 }
 
-/** Things SheSync does not collect at all. */
+/** Things Unnmegh does not collect at all. */
 export const NEVER_ROWS: InventoryRow[] = [
   { id: 'location', label: 'Your location', value: 'Never' },
   { id: 'contacts', label: 'Your phone’s contacts list', value: 'Never' },

@@ -1,7 +1,7 @@
 // ============================================================
 // Local-date helpers.
 //
-// Dates in SheSync are stored as local calendar keys ("YYYY-MM-DD").
+// Dates in Unnmegh are stored as local calendar keys ("YYYY-MM-DD").
 // `toISOString()` must not be used for this: it converts to UTC, so in
 // India (UTC+5:30) anything logged between midnight and 5:30 AM was
 // filed under the previous day.

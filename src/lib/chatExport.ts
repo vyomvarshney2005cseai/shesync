@@ -14,7 +14,7 @@ function stamp(m: YourGoGirlMessage): string {
 export function chatToText(messages: YourGoGirlMessage[], userName: string, now = new Date()): string {
   const you = (userName || '').trim().split(' ')[0] || 'You';
   const lines: string[] = [
-    'SheSync — YourGoGirl chat',
+    'Unnmegh — YourGoGirl chat',
     `Exported ${now.toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
     'YourGoGirl is a built-in guide, not a doctor. In an emergency call 112; Tele-MANAS 14416 is free and 24×7.',
     '',
@@ -47,5 +47,5 @@ export function messageToText(m: YourGoGirlMessage): string {
 
 export function chatFileName(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `shesync-chat-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.txt`;
+  return `unnmegh-chat-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.txt`;
 }

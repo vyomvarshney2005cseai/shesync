@@ -78,7 +78,7 @@ export const CalibratedScorecard: React.FC = () => {
   }
   points.push({
     label: 'Strain',
-    text: `${biometrics.strainScore}/100 — a SheSync score from logged pain, flow, mood and sleep, not a lab reading.`,
+    text: `${biometrics.strainScore}/100 — an Unnmegh score from logged pain, flow, mood and sleep, not a lab reading.`,
   });
 
   return (

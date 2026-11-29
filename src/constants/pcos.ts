@@ -10,7 +10,7 @@
  * after other causes are ruled out. In teenagers both 1 and 2 are needed and
  * scans/AMH are not used (within 8 years of the first period).
  *
- * SheSync only helps her notice and record signs. It never diagnoses.
+ * Unnmegh only helps her notice and record signs. It never diagnoses.
  */
 import type { PastCycleRecord } from '@/types';
 import type { PcosCheckin, Told } from '@/store/usePcosStore';
@@ -44,7 +44,7 @@ export function summariseCriteria(cycles: PastCycleRecord[], latest: PcosCheckin
   const lengths = cycles.slice(0, 8).map((c) => c.lengthDays).filter((n) => n > 0);
   let cyc: CriteriaSummary['cycles'];
   if (lengths.length < 3) {
-    cyc = { status: 'unknown', detail: 'Save at least 3 periods so SheSync can see your pattern.' };
+    cyc = { status: 'unknown', detail: 'Save at least 3 periods so Unnmegh can see your pattern.' };
   } else {
     const off = lengths.filter(isIrregular).length;
     cyc =
@@ -117,7 +117,7 @@ export const DOCTOR_CHECKLIST: { group: string; items: { id: string; label: stri
   {
     group: 'Take with you',
     items: [
-      { id: 'report', label: 'Your SheSync doctor report (period dates and symptoms)' },
+      { id: 'report', label: 'Your Unnmegh doctor report (period dates and symptoms)' },
       { id: 'family', label: 'Family history: diabetes, PCOS, thyroid' },
       { id: 'medicines', label: 'List of medicines and supplements you take' },
     ],

@@ -305,7 +305,7 @@ const PREP_TEXT: Record<ChatLanguage, { intro: (generalOnly: boolean) => string;
         ? 'Here are 5 good questions to take to your gynaecologist. Log a few days of pain, flow and mood (or finish Details for Sync) and I’ll make them about you.'
         : 'Here are **5 questions** to take to your gynaecologist, picked from your own logs and health check. Write the answers down in the visit.',
     why: 'Doctors give better answers to specific questions. Each one shows which of your data it comes from — I don’t diagnose.',
-    doctor: 'Take your SheSync doctor report (Report tab → PDF) so the doctor can see your dates, pain and flow.',
+    doctor: 'Take your Unnmegh doctor report (Report tab → PDF) so the doctor can see your dates, pain and flow.',
   },
   hinglish: {
     intro: (g) =>
@@ -313,7 +313,7 @@ const PREP_TEXT: Record<ChatLanguage, { intro: (generalOnly: boolean) => string;
         ? 'Gynaecologist ke liye yeh 5 acche sawaal hain. Kuch din dard, flow aur mood log karo (ya Details for Sync poora karo), phir main inhe aapke hisaab se banaungi.'
         : 'Yeh rahe gynaecologist ke liye **5 sawaal**, aapke apne logs aur health check se chune hue. Visit mein jawab likh lena.',
     why: 'Specific sawaalon par doctor better jawab dete hain. Har sawaal batata hai ki woh aapke kis data se aaya — main diagnose nahi karti.',
-    doctor: 'Apni SheSync doctor report (Report tab → PDF) saath le jao taaki doctor aapki dates, dard aur flow dekh sakein.',
+    doctor: 'Apni Unnmegh doctor report (Report tab → PDF) saath le jao taaki doctor aapki dates, dard aur flow dekh sakein.',
   },
   hi: {
     intro: (g) =>
@@ -321,7 +321,7 @@ const PREP_TEXT: Record<ChatLanguage, { intro: (generalOnly: boolean) => string;
         ? 'स्त्री रोग विशेषज्ञ के लिए ये 5 अच्छे सवाल हैं। कुछ दिन दर्द, फ़्लो और मूड लॉग करें (या Details for Sync पूरा करें), फिर मैं इन्हें आपके हिसाब से बनाऊँगी।'
         : 'ये रहे स्त्री रोग विशेषज्ञ के लिए **5 सवाल**, आपके अपने लॉग और हेल्थ चेक से चुने हुए। मुलाक़ात में जवाब लिख लें।',
     why: 'ठीक-ठीक सवालों पर डॉक्टर बेहतर जवाब देते हैं। हर सवाल बताता है कि वह आपके किस डेटा से आया — मैं बीमारी तय नहीं करती।',
-    doctor: 'अपनी SheSync डॉक्टर रिपोर्ट (Report टैब → PDF) साथ ले जाएँ ताकि डॉक्टर आपकी तारीख़ें, दर्द और फ़्लो देख सकें।',
+    doctor: 'अपनी Unnmegh डॉक्टर रिपोर्ट (Report टैब → PDF) साथ ले जाएँ ताकि डॉक्टर आपकी तारीख़ें, दर्द और फ़्लो देख सकें।',
   },
 };
 

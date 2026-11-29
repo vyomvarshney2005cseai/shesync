@@ -13,14 +13,14 @@ export function MythBusterCard() {
   const [revealed, setRevealed] = useState(false);
 
   const share = async () => {
-    const message = `Myth: ${myth.myth}\nFact: ${myth.fact} ${myth.why}\n\nSource: ${myth.source.name} — via SheSync`;
+    const message = `Myth: ${myth.myth}\nFact: ${myth.fact} ${myth.why}\n\nSource: ${myth.source.name} — via Unnmegh`;
     try {
       if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'share' in navigator) {
         await (navigator as Navigator).share({ text: message });
       } else if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(message);
       } else {
-        pauseAppLock(); // the share sheet is not "leaving" SheSync
+        pauseAppLock(); // the share sheet is not "leaving" Unnmegh
         await Share.share({ message });
       }
     } catch {

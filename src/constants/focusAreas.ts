@@ -1,4 +1,4 @@
-/** What she wants SheSync to help with. Asked after she has seen the app, never at sign-up. */
+/** What she wants Unnmegh to help with. Asked after she has seen the app, never at sign-up. */
 export const FOCUS_AREAS = [
   'Cycle Syncing',
   'Period Pain',

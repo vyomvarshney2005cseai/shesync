@@ -1,7 +1,7 @@
 // ============================================================
 // "Reduce motion": follows the phone's accessibility setting
 // (iOS Reduce Motion, Android Remove animations, the browser's
-// prefers-reduced-motion). When it is on, SheSync stops pulsing,
+// prefers-reduced-motion). When it is on, Unnmegh stops pulsing,
 // sliding and wiggling: screens change without slides, skeletons
 // don't shimmer, breathing circles don't grow.
 // ============================================================

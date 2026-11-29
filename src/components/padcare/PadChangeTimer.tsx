@@ -98,7 +98,7 @@ export function PadChangeTimer({ flow }: { flow: FlowIntensity | null }) {
       setRemindersOn(true);
       syncPadReminders();
     } else if (result === 'denied') {
-      setPermissionNote('Notifications are off for SheSync. Turn them on in your phone settings, then try again.');
+      setPermissionNote('Notifications are off for Unnmegh. Turn them on in your phone settings, then try again.');
     }
   };
 

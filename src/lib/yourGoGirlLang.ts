@@ -315,7 +315,7 @@ export const TOPIC_NAMES: Record<ChatLanguage, Record<string, string>> = {
     focus: 'focus & studying',
     motivation: 'motivation',
     body: 'your body',
-    general: 'SheSync',
+    general: 'Unnmegh',
     safety: 'your safety',
   },
   hinglish: {
@@ -325,7 +325,7 @@ export const TOPIC_NAMES: Record<ChatLanguage, Record<string, string>> = {
     focus: 'focus aur padhai',
     motivation: 'motivation',
     body: 'aapki body',
-    general: 'SheSync',
+    general: 'Unnmegh',
     safety: 'aapki safety',
   },
   hi: {
@@ -335,7 +335,7 @@ export const TOPIC_NAMES: Record<ChatLanguage, Record<string, string>> = {
     focus: 'फ़ोकस और पढ़ाई',
     motivation: 'मोटिवेशन',
     body: 'आपका शरीर',
-    general: 'SheSync',
+    general: 'Unnmegh',
     safety: 'आपकी सुरक्षा',
   },
 };

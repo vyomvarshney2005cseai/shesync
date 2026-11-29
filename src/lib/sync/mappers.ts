@@ -1,5 +1,5 @@
 /**
- * Pure mapping between SheSync's on-device state and the Supabase tables in
+ * Pure mapping between Unnmegh's on-device state and the Supabase tables in
  * supabase/migrations/20261109000000_shesync_backend.sql. No React Native or
  * network imports here, so it can be unit-tested in Node.
  */
@@ -27,7 +27,7 @@ export interface LocalProfile {
   rememberedCyclesCount: number;
 }
 
-/** Everything SheSync backs up for one user. */
+/** Everything Unnmegh backs up for one user. */
 export interface LocalSnapshot {
   profile: LocalProfile;
   cycles: PastCycleRecord[];

@@ -10,7 +10,7 @@ export interface Strength {
 const COMMON = new Set([
   'password', 'password1', 'password123', '123456', '1234567', '12345678', '123456789', '1234567890', '111111', '000000',
   '123123', 'abc123', 'qwerty', 'qwerty123', 'qwertyuiop', 'iloveyou', 'admin', 'welcome', 'letmein', 'monkey', 'dragon',
-  'sunshine', 'princess', 'football', 'india123', 'india@123', 'krishna', 'sairam', 'omsairam', 'shesync', 'asdfgh', 'zxcvbn',
+  'sunshine', 'princess', 'football', 'india123', 'india@123', 'krishna', 'sairam', 'omsairam', 'unnmegh', 'shesync', 'asdfgh', 'zxcvbn',
 ]);
 
 const SEQUENCES = ['0123456789', 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];

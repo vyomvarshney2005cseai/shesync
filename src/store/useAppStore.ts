@@ -51,7 +51,7 @@ const DEFAULT_SETTINGS: FineTuningSettings = {
   archetypeId: 'empowered_cycle_optimizer',
   archetypeName: 'Cycle in Sync',
   archetypeTagline: 'Energy that follows your cycle',
-  archetypeDescription: 'Answer the 10 questions to personalise SheSync.',
+  archetypeDescription: 'Answer the 10 questions to personalise Unnmegh.',
   strainSensitivity: 'balanced',
   preferredTherapy: 'somatic',
   autoCortisolOverride: true,
@@ -961,7 +961,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'shesync.app',
-      version: 3,
+      version: 4,
       // v2 adds the "Details for Sync" setup. Anyone who finished the old
       // onboarding (questionnaire + period dates) keeps their full dashboard.
       migrate: (persisted, fromVersion) => {
@@ -989,6 +989,13 @@ export const useAppStore = create<AppState>()(
             archetypeDescription: a.description,
             primaryCondition: a.primaryCondition,
           };
+        }
+        if (fromVersion < 4 && s.fineTuningSettings) {
+          // v4: the app was renamed from SheSync to Unnmegh; update saved profile texts.
+          const f = { ...s.fineTuningSettings };
+          for (const k of ['archetypeName', 'archetypeTagline', 'archetypeDescription'])
+            if (typeof f[k] === 'string') f[k] = f[k].replace(/SheSync/g, 'Unnmegh');
+          s.fineTuningSettings = f;
         }
         return s as any;
       },

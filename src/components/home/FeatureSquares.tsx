@@ -24,7 +24,7 @@ interface Square {
   tone: BadgeTone;
 }
 
-/** Square "experience boxes" for SheSync's features, shown on Home. */
+/** Square "experience boxes" for Unnmegh's features, shown on Home. */
 export function FeatureSquares() {
   const sessions = useFitnessStore((s) => s.sessions);
   const focusSessions = useStudyStore((s) => s.sessions);

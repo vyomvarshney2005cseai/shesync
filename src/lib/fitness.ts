@@ -122,7 +122,7 @@ export function energyPlan(p: BodyProfile): EnergyPlan {
         proteinGrams,
         waterLitres,
         message:
-          'Your BMI is below 18.5, so SheSync will not set a weight-loss target. Eat to maintain, build strength, and talk to a doctor if your weight keeps dropping.',
+          'Your BMI is below 18.5, so Unnmegh will not set a weight-loss target. Eat to maintain, build strength, and talk to a doctor if your weight keeps dropping.',
       };
     }
     const floor = Math.max(1200, base);
@@ -258,7 +258,7 @@ export function recommendWorkout(input: PlanInput): TodayPlan {
   const isOverride = workout.id !== planned.id && INTENSE.has(planned.intensity);
 
   const reason = isOverride
-    ? `Today ${reasonParts.join(' and ')}. A hard session on a day like this can leave you more drained, so SheSync swapped “${planned.title}” for a gentler routine. Light movement and stretching help many people with cramps and low energy — and rest is fine too.`
+    ? `Today ${reasonParts.join(' and ')}. A hard session on a day like this can leave you more drained, so Unnmegh swapped “${planned.title}” for a gentler routine. Light movement and stretching help many people with cramps and low energy — and rest is fine too.`
     : PHASE_NOTES[key];
 
   const categoryLabel: Record<WorkoutCategory, string> = { gym: 'Gym session', home: 'Home workout', yoga: 'Yoga' };

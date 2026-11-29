@@ -34,7 +34,7 @@ export async function shareText(text: string, title?: string): Promise<'shared' 
       }
       return (await copyText(text)) ? 'copied' : 'failed';
     }
-    pauseAppLock(); // the share sheet is not "leaving" SheSync
+    pauseAppLock(); // the share sheet is not "leaving" Unnmegh
     await Share.share({ message: text, title });
     return 'shared';
   } catch {

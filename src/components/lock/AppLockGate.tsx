@@ -137,7 +137,7 @@ function LockScreen() {
     const title = 'Forgot your PIN?';
     const backedUp = !useAppStore.getState().isOfflineAccount;
     const msg =
-      'To keep your data private, the only way past a forgotten PIN is to sign out. This removes SheSync data from this phone and turns the lock off.' +
+      'To keep your data private, the only way past a forgotten PIN is to sign out. This removes Unnmegh data from this phone and turns the lock off.' +
       (backedUp ? ' If your account is backed up, everything comes back when you sign in again.' : '');
     const go = async () => {
       const { signOutAndClear } = await import('@/lib/sync');
@@ -159,7 +159,7 @@ function LockScreen() {
         <View style={styles.iconRing}>
           <LockKeyhole size={26} color={Theme.colors.primary} />
         </View>
-        <Text style={styles.title}>SheSync is locked</Text>
+        <Text style={styles.title}>Unnmegh is locked</Text>
         <Text style={styles.sub}>
           {waitSecs > 0
             ? `Too many tries. Try again in ${waitSecs >= 60 ? `${Math.ceil(waitSecs / 60)} min` : `${waitSecs} s`}.`

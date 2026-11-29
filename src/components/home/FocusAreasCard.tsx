@@ -8,7 +8,7 @@ import { FOCUS_AREAS } from '@/constants/focusAreas';
 import { useAppStore } from '@/store/useAppStore';
 import { todayKey } from '@/lib/dates';
 
-/** Pick the areas SheSync should focus on. `mode="home"` shows it once, after setup. */
+/** Pick the areas Unnmegh should focus on. `mode="home"` shows it once, after setup. */
 export function FocusAreasCard({ mode = 'home' }: { mode?: 'home' | 'profile' }) {
   const focusAreas = useAppStore((s) => s.focusAreas);
   const snoozedUntil = useAppStore((s) => s.focusPromptSnoozedUntil);
@@ -29,7 +29,7 @@ export function FocusAreasCard({ mode = 'home' }: { mode?: 'home' | 'profile' })
     <Card tone={mode === 'home' ? 'lilac' : 'default'} style={mode === 'home' ? styles.home : undefined}>
       <View style={[uiStyles.row, { gap: Theme.space.sm }]}>
         <IconBadge name="sparkle" tone="lilac" size={36} />
-        <Text style={styles.title}>{mode === 'home' ? 'What should SheSync help you with most?' : 'What you want help with'}</Text>
+        <Text style={styles.title}>{mode === 'home' ? 'What should Unnmegh help you with most?' : 'What you want help with'}</Text>
       </View>
       <Text style={[uiStyles.muted, { marginTop: 4 }]}>
         {mode === 'home' ? 'Pick any — your tips and doctor report focus on these. You can change them in Profile.' : 'Your tips and doctor report focus on these.'}

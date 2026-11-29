@@ -10,7 +10,7 @@ const STROKE_PX = 1.75;
 const ACCENT_OPACITY = 0.18;
 
 /**
- * One of SheSync's own duotone icons.
+ * One of Unnmegh's own duotone icons.
  *   <BrandIcon name="padCare" color={Theme.colors.primary} />
  * `color` is the outline (currentColor), `accent` the soft fill (defaults to `color`).
  * With `label` it is announced as an image; without, screen readers skip it.

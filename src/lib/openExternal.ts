@@ -14,7 +14,7 @@ function notify(title: string, message: string) {
   }
 }
 
-/** Link types SheSync opens. Anything else (javascript:, file:, intent:, data: …) is refused. */
+/** Link types Unnmegh opens. Anything else (javascript:, file:, intent:, data: …) is refused. */
 const SAFE_SCHEMES = new Set(['https:', 'http:', 'tel:', 'sms:', 'mailto:']);
 
 export function isSafeExternalUrl(url: string): boolean {

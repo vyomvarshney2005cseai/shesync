@@ -1,4 +1,4 @@
-// SheSync design system: one Card, one Button, one Chip, rows, skeletons and
+// Unnmegh design system: one Card, one Button, one Chip, rows, skeletons and
 // icon badges, all built on the tokens in src/constants/theme.ts.
 export { Card, type CardTone, type CardPadding } from './Card';
 export { Button, type ButtonVariant, type ButtonSize } from './Button';

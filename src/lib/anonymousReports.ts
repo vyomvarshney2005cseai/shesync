@@ -1,5 +1,5 @@
 // ============================================================
-// Anonymous reports to SheSync's own server (the same Supabase
+// Anonymous reports to Unnmegh's own server (the same Supabase
 // project as backup): crash reports and 👍/👎 on YourGoGirl answers.
 //
 // No account id, device id, name or email is sent. Reports wait in a

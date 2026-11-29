@@ -26,7 +26,7 @@ export async function saveTextFile(name: string, text: string, mimeType: string)
   await clearExportCache();
   const dir = new Directory(Paths.cache, EXPORT_DIR);
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
-  pauseAppLock(); // the share sheet is not "leaving" SheSync
+  pauseAppLock(); // the share sheet is not "leaving" Unnmegh
   const file = new File(dir, safeFileName(name));
   file.create();
   await file.write(text);
@@ -90,7 +90,7 @@ export async function pickTextFile(): Promise<PickedFile | null> {
     });
   }
   const { File } = await import('expo-file-system');
-  pauseAppLock(); // the file picker is not "leaving" SheSync
+  pauseAppLock(); // the file picker is not "leaving" Unnmegh
   const picked = await File.pickFileAsync({ mimeTypes: ['application/json', 'text/*', 'application/octet-stream'] });
   if (picked.canceled || !picked.result) return null;
   const file = picked.result;

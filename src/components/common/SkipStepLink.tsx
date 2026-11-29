@@ -7,8 +7,8 @@ import { nextSyncHref, type SyncStepId } from '@/lib/syncDetails';
 import { Button } from '@/components/ds';
 
 /**
- * "Skip for now" on a setup step: SheSync uses sensible defaults for it and
- * moves on. Home's "Personalise SheSync" card brings the step back later.
+ * "Skip for now" on a setup step: Unnmegh uses sensible defaults for it and
+ * moves on. Home's "Personalise Unnmegh" card brings the step back later.
  */
 export function SkipStepLink({ step, label = 'Skip for now' }: { step: SyncStepId; label?: string }) {
   const skipSyncStep = useAppStore((s) => s.skipSyncStep);

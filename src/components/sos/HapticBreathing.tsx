@@ -7,7 +7,7 @@ import { Theme, createStyles, themed } from '@/constants/theme';
 import { BREATH, breathAt, hapticSlot } from '@/lib/breathing';
 import { Button, SwitchRow } from '@/components/ds';
 
-const KEEP_AWAKE_TAG = 'shesync-sos-breathe';
+const KEEP_AWAKE_TAG = 'unnmegh-sos-breathe';
 const canVibrate = Platform.OS === 'ios' || Platform.OS === 'android';
 
 /** A breathing circle with matching vibrations, so it works with eyes closed. */

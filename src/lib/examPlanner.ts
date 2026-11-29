@@ -108,7 +108,7 @@ export function heavyDaysFromLogs(logs: SymptomLog[], cycles: PastCycleRecord[])
 /** What her cycle is likely doing on an exam date. */
 export function forecastExam(date: string, outlook: CycleOutlook | null, today: string): ExamForecast {
   if (!outlook) {
-    return { risk: 'unknown', label: 'Add your period dates', detail: 'Save your last period so SheSync can check this date.', margin: 0 };
+    return { risk: 'unknown', label: 'Add your period dates', detail: 'Save your last period so Unnmegh can check this date.', margin: 0 };
   }
   const { starts, periodLength, heavyDays, cycleLength } = outlook;
   // The period start at or before the exam, and the next one after it.

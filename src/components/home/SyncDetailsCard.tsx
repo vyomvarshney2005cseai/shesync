@@ -10,7 +10,7 @@ import { nextSyncHref, syncProgress } from '@/lib/syncDetails';
 
 /**
  * The main rectangle on Home until setup is finished: every form and log
- * SheSync needs, with live ticks, and one button that walks through the rest.
+ * Unnmegh needs, with live ticks, and one button that walks through the rest.
  */
 export function SyncDetailsCard() {
   const isAssessmentCompleted = useAppStore((s) => s.isAssessmentCompleted);
@@ -45,7 +45,7 @@ export function SyncDetailsCard() {
           <Text style={styles.title} accessibilityRole="header">
             Details for Sync
           </Text>
-          <Text style={styles.subtitle}>Fill these once to personalise SheSync.</Text>
+          <Text style={styles.subtitle}>Fill these once to personalise Unnmegh.</Text>
         </View>
         <View style={styles.countPill}>
           <Text style={styles.countText}>
@@ -94,7 +94,7 @@ export function SyncDetailsCard() {
         title="Skip for now — use sensible defaults"
         onPress={skipSetup}
         testID="skip-setup"
-        accessibilityHint="Uses sensible defaults now. You can personalise SheSync later from Home or Profile."
+        accessibilityHint="Uses sensible defaults now. You can personalise Unnmegh later from Home or Profile."
         style={styles.skip}
       />
       <Text style={styles.footnote}>

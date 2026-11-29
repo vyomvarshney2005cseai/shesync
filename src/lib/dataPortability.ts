@@ -3,7 +3,7 @@
  * can be tested in Node; file picking and saving live in ./files.ts.
  *
  * Export:  full backup (JSON), daily logs (CSV), periods (CSV).
- * Import:  a SheSync backup, or another tracker's export (Flo, Clue, or any
+ * Import:  an Unnmegh backup, or another tracker's export (Flo, Clue, or any
  *          JSON/CSV). Other apps do not publish a fixed file layout and change
  *          it between versions, so the reader looks for period dates by
  *          meaning (start/end dates, or days marked as period) instead of
@@ -17,7 +17,8 @@ import { sanitizeBackupData } from '@/lib/importValidation';
 export const BACKUP_FORMAT = 1;
 
 export interface BackupFile {
-  app: 'SheSync';
+  /** 'SheSync' in backups made before the app was renamed. */
+  app: 'Unnmegh' | 'SheSync';
   formatVersion: number;
   exportedAt: string;
   data: LocalSnapshot;
@@ -37,7 +38,7 @@ export interface ImportedDay {
 
 export interface ImportResult {
   source: ImportSource;
-  /** Present only for a SheSync backup. */
+  /** Present only for an Unnmegh backup. */
   backup?: LocalSnapshot;
   periods: ImportedPeriod[]; // newest first
   days: ImportedDay[];
@@ -46,7 +47,7 @@ export interface ImportResult {
 
 // ─── Export ─────────────────────────────────────────────────
 export function buildBackup(data: LocalSnapshot, now = new Date()): BackupFile {
-  return { app: 'SheSync', formatVersion: BACKUP_FORMAT, exportedAt: now.toISOString(), data };
+  return { app: 'Unnmegh', formatVersion: BACKUP_FORMAT, exportedAt: now.toISOString(), data };
 }
 
 const csvCell = (v: unknown): string => {
@@ -276,7 +277,7 @@ function tidyPeriods(list: ImportedPeriod[], today: string): ImportedPeriod[] {
 
 function looksLikeBackup(x: unknown): x is BackupFile {
   const b = x as BackupFile | null;
-  return !!b && typeof b === 'object' && b.app === 'SheSync' && !!b.data && Array.isArray(b.data.cycles) && Array.isArray(b.data.logs);
+  return !!b && typeof b === 'object' && (b.app === 'Unnmegh' || b.app === 'SheSync') && !!b.data && Array.isArray(b.data.cycles) && Array.isArray(b.data.logs);
 }
 
 /** Reads the text of a picked file and works out what it contains. */
@@ -303,7 +304,7 @@ export function parseImport(text: string, fileName = '', now = new Date()): Impo
   }
 
   if (isJson && looksLikeBackup(json)) {
-    if (json.formatVersion > BACKUP_FORMAT) notes.push('This backup was made by a newer SheSync. Update the app if something is missing.');
+    if (json.formatVersion > BACKUP_FORMAT) notes.push('This backup was made by a newer Unnmegh. Update the app if something is missing.');
     // The file may have been edited: keep only well-formed records.
     return { source: 'unnmegh', backup: sanitizeBackupData(json.data), periods: [], days: [], notes };
   }
@@ -340,13 +341,13 @@ export function parseImport(text: string, fileName = '', now = new Date()): Impo
   return { source, periods, days, notes };
 }
 
-// ─── Turning what was found into SheSync data ───────────────
+// ─── Turning what was found into Unnmegh data ───────────────
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[Math.floor((s.length - 1) / 2)] : 0;
 };
 
-/** Imported periods -> SheSync cycle records (cycle length = days until the next period). */
+/** Imported periods -> Unnmegh cycle records (cycle length = days until the next period). */
 export function periodsToCycles(periods: ImportedPeriod[]): PastCycleRecord[] {
   const asc = [...periods].sort((a, b) => (a.start < b.start ? -1 : 1));
   const gaps = asc.slice(1).map((p, i) => dayDiff(asc[i].start, p.start)).filter((g) => g >= 15 && g <= 90);

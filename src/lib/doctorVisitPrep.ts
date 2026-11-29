@@ -292,7 +292,7 @@ export function buildDoctorQuestions(input: DoctorPrepInput, lang: L): DoctorPre
         'Meri period dates dekh kar, kya mera cycle meri umar ke hisaab se normal hai?',
         'मेरी पीरियड की तारीख़ें देखकर, क्या मेरा साइकिल मेरी उम्र के हिसाब से सामान्य है?'
       ),
-      because: t('Show the doctor your SheSync report.', 'Doctor ko apni SheSync report dikhao.', 'डॉक्टर को अपनी SheSync रिपोर्ट दिखाएँ।'),
+      because: t('Show the doctor your Unnmegh report.', 'Doctor ko apni Unnmegh report dikhao.', 'डॉक्टर को अपनी Unnmegh रिपोर्ट दिखाएँ।'),
     },
     {
       id: 'warning',
@@ -332,7 +332,7 @@ export function buildDoctorQuestions(input: DoctorPrepInput, lang: L): DoctorPre
         'Follow-up ke liye kab aana chahiye, aur tab tak kya track karna chahiye?',
         'फ़ॉलो-अप के लिए कब आना चाहिए, और तब तक क्या ट्रैक करना चाहिए?'
       ),
-      because: t('SheSync can keep tracking it for you.', 'SheSync aapke liye track karta rahega.', 'SheSync आपके लिए ट्रैक करता रहेगा।'),
+      because: t('Unnmegh can keep tracking it for you.', 'Unnmegh aapke liye track karta rahega.', 'Unnmegh आपके लिए ट्रैक करता रहेगा।'),
     }
   );
 
@@ -348,9 +348,9 @@ export function buildDoctorQuestions(input: DoctorPrepInput, lang: L): DoctorPre
 export function doctorQuestionsText(prep: DoctorPrep, lang: L): string {
   const head =
     lang === 'en'
-      ? 'Questions for my gynaecologist (from SheSync)'
+      ? 'Questions for my gynaecologist (from Unnmegh)'
       : lang === 'hinglish'
-      ? 'Gynaecologist ke liye mere sawaal (SheSync se)'
-      : 'स्त्री रोग विशेषज्ञ के लिए मेरे सवाल (SheSync से)';
+      ? 'Gynaecologist ke liye mere sawaal (Unnmegh se)'
+      : 'स्त्री रोग विशेषज्ञ के लिए मेरे सवाल (Unnmegh से)';
   return `${head}\n\n${prep.questions.map((q, i) => `${i + 1}. ${q.question}`).join('\n')}`;
 }

@@ -11,7 +11,7 @@ import { useSettingsStore, type FocusSound } from '@/store/useSettingsStore';
 import { StepSlider } from '@/components/common/StepSlider';
 import { formatClock } from '@/lib/dates';
 
-/** Bundled loops (made for SheSync), so they work offline. */
+/** Bundled loops (made for Unnmegh), so they work offline. */
 const SOUND_FILES = {
   rain: require('@/../assets/sounds/rain.mp3'),
   cafe: require('@/../assets/sounds/cafe.mp3'),

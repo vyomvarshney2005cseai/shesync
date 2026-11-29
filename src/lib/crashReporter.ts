@@ -3,7 +3,7 @@
 //
 // Uncaught errors, unhandled promise rejections and errors caught by the
 // friendly error screens are sent — scrubbed of emails and numbers, with no
-// account or device id — to SheSync's own server (table `crash_reports`).
+// account or device id — to Unnmegh's own server (table `crash_reports`).
 // She can turn this off in Profile → Settings. Nothing is sent in development.
 // ============================================================
 import { AppState, Platform } from 'react-native';

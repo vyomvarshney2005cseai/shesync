@@ -101,7 +101,7 @@ export const FORECASTS: Record<string, FocusForecast> = {
       'High energy → new or difficult topics',
       'Medium energy → practice questions',
       'Low energy → review, flashcards, planning',
-      'Log your mood so SheSync learns your pattern',
+      'Log your mood so Unnmegh learns your pattern',
     ],
     avoid: ['Waiting to “feel motivated” before starting'],
   },
@@ -136,7 +136,7 @@ export function getFocusForecast(input: ForecastInput): { forecast: FocusForecas
   return { forecast: FORECASTS[key], reasons };
 }
 
-// Written for SheSync.
+// Written for Unnmegh.
 export const AFFIRMATIONS = [
   'My worth is not measured by how productive I am today.',
   'Rest is part of the work. I can begin again after a break.',

@@ -65,7 +65,7 @@ async function doSync(): Promise<void> {
     await Notifications.scheduleNotificationAsync({
       identifier: PERIOD_ID,
       // Discreet: nothing on the lock screen says what it is about.
-      content: { title: 'A gentle heads-up from SheSync', body: 'Something to plan for in the next few days — tap to see.', data: { url: PERIOD_URL } },
+      content: { title: 'A gentle heads-up from Unnmegh', body: 'Something to plan for in the next few days — tap to see.', data: { url: PERIOD_URL } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
     });
   }

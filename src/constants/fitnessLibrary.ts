@@ -1,5 +1,5 @@
 // ============================================================
-// SheSync Fitness Library — gym, home exercise and yoga sessions.
+// Unnmegh Fitness Library — gym, home exercise and yoga sessions.
 //
 // Every session is a list of steps the in-app workout player walks
 // through. A step is either rep-based (sets × reps, then a rest timer)

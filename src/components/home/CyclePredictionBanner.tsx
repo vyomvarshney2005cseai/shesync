@@ -25,7 +25,7 @@ export const CyclePredictionBanner: React.FC = () => {
             </View>
           </View>
           <Text style={styles.emptyText}>
-            Add the first day of your last period — even roughly — and SheSync predicts your next one.
+            Add the first day of your last period — even roughly — and Unnmegh predicts your next one.
           </Text>
         </Card>
       </View>

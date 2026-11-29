@@ -82,11 +82,11 @@ export const HINGLISH: Record<string, T> = {
   }),
   bye: (c) => ({ text: `Apna khayal rakhna${hi(c)} 💜 Aaram karo, paani piyo, aur aaj khud se pyaar se pesh aao.` }),
   about_bot: () => ({
-    text: `Main **YourGoGirl** hoon — SheSync ki built-in guide. Main periods aur cycle health samjha sakti hoon (cramps, late ya irregular periods, PCOS, heavy flow, discharge, hygiene), mood, anxiety, motivation aur padhai ke focus mein help kar sakti hoon, aur calming exercises karwa sakti hoon.\n\nMain **doctor nahi hoon** aur diagnose nahi karti. Jab aapki baat ke liye real doctor ya counsellor chahiye hoga, main saaf bataungi — aur Care Connect mein free helplines aur gynaecologist tak pahunchne ke tareeke hain.`,
+    text: `Main **YourGoGirl** hoon — Unnmegh ki built-in guide. Main periods aur cycle health samjha sakti hoon (cramps, late ya irregular periods, PCOS, heavy flow, discharge, hygiene), mood, anxiety, motivation aur padhai ke focus mein help kar sakti hoon, aur calming exercises karwa sakti hoon.\n\nMain **doctor nahi hoon** aur diagnose nahi karti. Jab aapki baat ke liye real doctor ya counsellor chahiye hoga, main saaf bataungi — aur Care Connect mein free helplines aur gynaecologist tak pahunchne ke tareeke hain.`,
     why: 'Aapki chat isi phone par rehti hai. Main aapke logged cycle day aur symptoms se answers ko personal banati hoon.',
   }),
   app_help: () => ({
-    text: `SheSync mein cheezein yahan milengi:\n\n• **Period dates** — Home → Log Period (ya calendar). Har period ka pehla aur aakhri din tick karo.\n• **Pain, flow, mood** — Home → 10-second check-in ya quick log buttons. Roz 10 second bhi log karne se predictions aur advice kaafi better ho jaati hai.\n• **Doctor report** — Report tab aapke last 90 din ka PDF banata hai, gynaecologist ko dikhane ke liye.\n• **Pad change reminder** — Home → Pad Care. “I just changed” tap karo, time hone par yaad dila dega.\n• **Exams** — Home → Exam planner batata hai kaunse exam heavy ya PMS din par padenge, prep plan ke saath. Study Focus mein leave note bhi ban jaata hai.\n• **SOS** — Mind tab → SOS: grounding, breathing aur trusted person ya Tele-MANAS 14416 ko ek tap mein call.\n• **Care Connect** — free helplines aur gynaecologist ya counsellor dhoondhne ke tareeke.`,
+    text: `Unnmegh mein cheezein yahan milengi:\n\n• **Period dates** — Home → Log Period (ya calendar). Har period ka pehla aur aakhri din tick karo.\n• **Pain, flow, mood** — Home → 10-second check-in ya quick log buttons. Roz 10 second bhi log karne se predictions aur advice kaafi better ho jaati hai.\n• **Doctor report** — Report tab aapke last 90 din ka PDF banata hai, gynaecologist ko dikhane ke liye.\n• **Pad change reminder** — Home → Pad Care. “I just changed” tap karo, time hone par yaad dila dega.\n• **Exams** — Home → Exam planner batata hai kaunse exam heavy ya PMS din par padenge, prep plan ke saath. Study Focus mein leave note bhi ban jaata hai.\n• **SOS** — Mind tab → SOS: grounding, breathing aur trusted person ya Tele-MANAS 14416 ko ek tap mein call.\n• **Care Connect** — free helplines aur gynaecologist ya counsellor dhoondhne ke tareeke.`,
   }),
 
   // ─── Cycle & periods ─────────────────────────────────────
@@ -321,7 +321,7 @@ export const HINGLISH: Record<string, T> = {
       'Neend steady rakho — sone aur uthne ka same time.',
       'Andhere, shaant kamre mein aaram karo; maathe ya gardan par thandi pack help kar sakti hai.',
       'Shuruaat mein hi simple painkiller (label wali dose) wait karne se zyada help karti hai.',
-      'SheSync mein note karo sir dard kab hota hai — pattern doctor ki help karta hai.',
+      'Unnmegh mein note karo sir dard kab hota hai — pattern doctor ki help karta hai.',
     ],
     doctor: 'Doctor ko dikhao agar sir dard naya aur bahut tez ho, saath mein nazar mein badlaav, kamzori, sunn hona ya confusion ho (urgent), ya mahine mein lagbhag 10 din se zyada painkiller leni padti hai.',
   }),
@@ -369,7 +369,7 @@ export const HINGLISH: Record<string, T> = {
     ],
   }),
   exercise_period: (c) => ({
-    text: `Haan — period mein exercise kar sakti ho, aur halki movement aksar cramps **kam** karti hai aur mood better karti hai. Body ki suno: kisi din walk ya yoga perfect hai; kisi din normal workout ke liye strong feel karogi.${c.hasCycleData ? `\n\n${phaseLineHinglish(c)} SheSync ka Fitness tab aapke phase ke hisaab se aaj ka workout chunta hai.` : ''}`,
+    text: `Haan — period mein exercise kar sakti ho, aur halki movement aksar cramps **kam** karti hai aur mood better karti hai. Body ki suno: kisi din walk ya yoga perfect hai; kisi din normal workout ke liye strong feel karogi.${c.hasCycleData ? `\n\n${phaseLineHinglish(c)} Unnmegh ka Fitness tab aapke phase ke hisaab se aaj ka workout chunta hai.` : ''}`,
     steps: [
       'Period ke din: walk, yoga, stretching, halki strength — accha lage toh zyada bhi.',
       'Period ke baad: energy badhti hai, tough training ka great time.',
@@ -565,7 +565,7 @@ export const HINGLISH: Record<string, T> = {
   focus: (c) => ({
     text: `Brain fog real hai${hi(c)} — kai log period se theek pehle ya dauraan dheema sochna aur kam focus notice karte hain, khaas kar kam neend ya dard ke saath.${c.hasCycleData ? ` ${phaseLineHinglish(c)}` : ''} Chalo energy ke *saath* kaam karte hain, usse ladne ki jagah.`,
     steps: [
-      '**Chhote sprints**: ek chhote kaam par 15–25 minute, phir 5 minute break (SheSync ka Study timer aaj ke liye sahi length suggest karta hai).',
+      '**Chhote sprints**: ek chhote kaam par 15–25 minute, phir 5 minute break (Unnmegh ka Study timer aaj ke liye sahi length suggest karta hai).',
       '**Phone door** — dusre kamre mein ya focus mode mein.',
       '**3 zaroori kaam kaagaz par likho** taaki dimaag ko yaad na rakhna pade.',
       'Sessions ke beech paani piyo, protein wala kuch khao, aur dhoop mein jao.',
@@ -643,7 +643,7 @@ export const HINGLISH: Record<string, T> = {
       '**Same day/emergency**: achanak tez dard, behoshi, chakkar ke saath heavy bleeding, ya pelvic dard ke saath bukhaar',
     ],
     why: 'Pehli visit mein zyaadatar baat hoti hai: periods, symptoms aur history. Internal exam hamesha zaroori nahi hota, aur aap sawaal puch sakti ho ya jis cheez mein comfortable nahi ho use mana kar sakti ho.',
-    doctor: 'Care Connect mein eSanjeevani (free online sarkaari doctors) aur “mere paas gynaecologist” button hai. Apni SheSync report saath le jao.',
+    doctor: 'Care Connect mein eSanjeevani (free online sarkaari doctors) aur “mere paas gynaecologist” button hai. Apni Unnmegh report saath le jao.',
   }),
 };
 

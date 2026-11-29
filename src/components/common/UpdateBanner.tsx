@@ -37,7 +37,7 @@ function PendingUpdate() {
     <View style={styles.wrap} pointerEvents="box-none">
       <View style={styles.banner} accessibilityRole="alert">
         <Sparkles size={16} color={themed('#FFFFFF')} />
-        <Text style={styles.text}>A small fix for SheSync is ready.</Text>
+        <Text style={styles.text}>A small fix for Unnmegh is ready.</Text>
         <Button variant="link" title="Later" onPress={() => setLater(true)} />
         <Button variant="primary" title="Restart" onPress={() => void Updates.reloadAsync().catch(() => {})} />
       </View>

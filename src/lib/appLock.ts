@@ -119,7 +119,7 @@ export async function getBiometricInfo(): Promise<BiometricInfo> {
 }
 
 /** Shows the system fingerprint / Face ID prompt. Never falls back to the phone passcode. */
-export async function authenticateWithBiometrics(promptMessage = 'Unlock SheSync'): Promise<boolean> {
+export async function authenticateWithBiometrics(promptMessage = 'Unlock Unnmegh'): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   try {
     const LA = await import('expo-local-authentication');
@@ -140,7 +140,7 @@ export async function authenticateWithBiometrics(promptMessage = 'Unlock SheSync
 let pausedUntil = 0;
 
 /**
- * Pickers, the share sheet and permission prompts briefly put SheSync in the
+ * Pickers, the share sheet and permission prompts briefly put Unnmegh in the
  * background. Call this just before opening one so it does not count as
  * leaving the app.
  */
@@ -160,7 +160,7 @@ export function isAppLockPaused(now = Date.now()): boolean {
 // The app went to the background while a picker / share sheet was open.
 let leftWhilePausedAt = 0;
 
-/** Called when SheSync goes to the background during a pause. */
+/** Called when Unnmegh goes to the background during a pause. */
 export function noteLeftWhilePaused(now = Date.now()): void {
   if (!leftWhilePausedAt) leftWhilePausedAt = now;
 }

@@ -1,7 +1,7 @@
 // ============================================================
 // 👍 / 👎 on YourGoGirl answers, to find gaps in the knowledge base.
 //
-// Sent anonymously to SheSync's own server (table `answer_feedback`):
+// Sent anonymously to Unnmegh's own server (table `answer_feedback`):
 // which answer (intent id), the rating, an optional reason and the reply
 // language. Her question is sent only if she ticks "Include my question",
 // and even then emails and phone numbers are removed first.

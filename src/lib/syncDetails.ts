@@ -74,7 +74,7 @@ export function syncProgress(s: SyncInput) {
     /** The setup counts as finished once she has seen her result (or skipped it). */
     isComplete: !!s.syncCompletedAt,
     next: steps.find((x) => !x.done && !x.skipped) ?? null,
-    /** Steps still worth doing to personalise SheSync. */
+    /** Steps still worth doing to personalise Unnmegh. */
     toPersonalise: steps.filter((x) => !x.done),
   };
 }

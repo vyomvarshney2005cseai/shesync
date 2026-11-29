@@ -16,7 +16,7 @@ export function GuestBackupCard() {
       <View style={styles.row}>
         <IconBadge name="cloud" tone="lilac" size={44} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{logged ? 'Keep what you’ve logged' : 'Using SheSync without an account'}</Text>
+          <Text style={styles.title}>{logged ? 'Keep what you’ve logged' : 'Using Unnmegh without an account'}</Text>
           <Text style={styles.sub}>
             Everything is on this phone only. Create a free account to back it up — nothing you logged is lost.
           </Text>

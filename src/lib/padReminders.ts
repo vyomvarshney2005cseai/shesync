@@ -19,7 +19,7 @@ import { PRODUCT_GUIDES } from '@/constants/padCare';
 import { HOUR_MS, reminderHours } from '@/lib/padCare';
 import { usePadCareStore } from '@/store/usePadCareStore';
 
-// Android: the lock screen shows "SheSync" but hides what the reminder says
+// Android: the lock screen shows "Unnmegh" but hides what the reminder says
 // until the phone is unlocked. Channel settings cannot change after creation,
 // so this is a new channel; the old public one is removed.
 const CHANNEL_ID = 'pad-care-private';
@@ -127,7 +127,7 @@ async function doSync(): Promise<void> {
     const body =
       active.product === 'tampon'
         ? 'Take it out now — over 8 hours raises the risk of a rare but serious infection (TSS).'
-        : `Please ${action} now. Open SheSync and tap “I just changed”.`;
+        : `Please ${action} now. Open Unnmegh and tap “I just changed”.`;
     await scheduleAt(OVER_ID, overAt, `Over ${g.overHours} hours — ${action}`, body);
   }
 }

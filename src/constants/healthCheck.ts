@@ -73,15 +73,15 @@ export const HEALTH_CHECK_QUESTIONS: HealthCheckQuestion[] = [
   },
   {
     id: 'hc_low_mood',
-    why: 'Low mood most days for 2 weeks can be depression — or PMDD if it follows your cycle. Both are common and treatable; your answer helps SheSync point you to the right support.',
+    why: 'Low mood most days for 2 weeks can be depression — or PMDD if it follows your cycle. Both are common and treatable; your answer helps Unnmegh point you to the right support.',
     group: 'Mind',
     question: 'For the past 2 weeks, have you felt down or hopeless, or lost interest in things you usually enjoy, on most days?',
   },
   {
     id: 'hc_self_harm',
-    why: 'We ask so that, if you are struggling, SheSync can show you people you can talk to straight away. Your answer stays private.',
+    why: 'We ask so that, if you are struggling, Unnmegh can show you people you can talk to straight away. Your answer stays private.',
     group: 'Mind',
     question: 'Have you had thoughts of hurting yourself, or that you would be better off not here?',
-    hint: 'It is okay to answer honestly. If yes, SheSync will show you people you can talk to right now.',
+    hint: 'It is okay to answer honestly. If yes, Unnmegh will show you people you can talk to right now.',
   },
 ];

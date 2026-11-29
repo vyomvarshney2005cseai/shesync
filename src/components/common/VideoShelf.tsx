@@ -73,7 +73,7 @@ export function VideoShelf({ videos, categories, initialCategory = 'all' }: Vide
           <ExternalLink size={15} color={Theme.colors.primary} />
         </Card>
       ))}
-      <Text style={styles.footnote}>Videos open on YouTube. SheSync is not affiliated with these creators.</Text>
+      <Text style={styles.footnote}>Videos open on YouTube. Unnmegh is not affiliated with these creators.</Text>
     </View>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Checks a SheSync backup file before it is merged into the phone's data.
+ * Checks an Unnmegh backup file before it is merged into the phone's data.
  *
  * A backup is a file anyone could have edited, so nothing in it is trusted:
  * only known fields with the expected type are kept, text is shortened to
@@ -161,7 +161,7 @@ function list<T>(x: unknown, max: number, read: (v: unknown, i: number) => T | n
   return out;
 }
 
-/** Returns only what SheSync can safely use from a backup file's `data`. */
+/** Returns only what Unnmegh can safely use from a backup file's `data`. */
 export function sanitizeBackupData(data: unknown): LocalSnapshot {
   const d = isObj(data) ? data : {};
   const p = isObj(d.profile) ? d.profile : {};

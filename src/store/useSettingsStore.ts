@@ -14,7 +14,7 @@ export const DEFAULT_NIGHT_MODE: NightMode = 'off';
 
 /**
  * Saved settings from older versions. Version 1 defaulted to "Match phone",
- * which turned SheSync dark on phones in dark mode although she never chose
+ * which turned Unnmegh dark on phones in dark mode although she never chose
  * dark; those phones now start in light. Light/Dark/Dark at night are kept.
  */
 export function migrateSettings(persisted: unknown, version: number): Record<string, unknown> {
@@ -61,7 +61,7 @@ interface SettingsState {
   /** The 3 welcome slides were seen (or skipped) on this phone. */
   welcomeSeen: boolean;
   setWelcomeSeen: (seen: boolean) => void;
-  /** Send anonymous crash reports to SheSync's own server (no account or device id). */
+  /** Send anonymous crash reports to Unnmegh's own server (no account or device id). */
   crashReports: boolean;
   setCrashReports: (on: boolean) => void;
   /** Daily check-in reminder (local notification) and its hour, 0–23. */

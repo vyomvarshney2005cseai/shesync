@@ -1,5 +1,5 @@
 // ============================================================
-// SheSync's own icons — "warm, rounded and gently empowering".
+// Unnmegh's own icons — "warm, rounded and gently empowering".
 //
 // One visual language for every icon:
 //   - 24 × 24 viewBox, drawn on a 2px inner margin

@@ -5,6 +5,10 @@ import type { PersistStorage, StorageValue } from 'zustand/middleware';
 /**
  * Batched device storage for the persisted stores.
  *
+ * The saved-data keys still start with "shesync." (the app's name before it
+ * became Unnmegh). Keep them: renaming a key would make the app forget
+ * everything already saved on people's phones.
+ *
  * zustand's default JSON storage serialises and writes the whole store on
  * every change; with a few hundred logs that is several hundred KB per tap
  * (logging pain, for example, changes state twice). Here changes are kept in
