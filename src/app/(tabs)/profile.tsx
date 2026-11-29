@@ -18,7 +18,10 @@ import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { Stepper } from '@/components/common/ui';
 import { BrandIcon } from '@/components/icons/BrandIcon';
 import { Button, Card, Chip, GroupLabel, ListGroup, ListRow, SwitchRow } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopProfilePage } from '@/components/desktop/DesktopProfilePage';
 import type { SettingsSection } from '@/app/settings';
+import { PageArt } from '@/components/art/PageArt';
 
 const APPEARANCE: { id: NightMode; label: string }[] = [
   { id: 'off', label: 'Light' },
@@ -52,7 +55,8 @@ export default function ProfileScreen() {
   const sync = useSyncStatus();
 
   const answeredCount = Object.keys(assessmentAnswers).length;
-  const initial = (userName || 'S').charAt(0).toUpperCase();
+  const initial = (userName || 'U').trim().charAt(0).toUpperCase();
+  const bp = useBreakpoint();
   const backup = backupSummary({ guest: isGuest, onDevice: isOfflineAccount || !isSupabaseConfigured, state: sync.state, lastSyncedAt: sync.lastSyncedAt });
 
   const handlePickImage = async () => {
@@ -63,6 +67,189 @@ export default function ProfileScreen() {
 
   const openSettings = (section?: SettingsSection) =>
     router.push((section ? { pathname: '/settings', params: { section } } : '/settings') as Href);
+
+
+  const avatar = (big = false) => (
+    <Pressable
+      onPress={handlePickImage}
+      accessibilityRole="button"
+      accessibilityLabel="Change profile photo"
+      style={({ pressed }) => [styles.avatar, big && styles.avatarBig, pressed && { opacity: 0.85 }]}
+    >
+      {userPhoto ? <Image source={{ uri: userPhoto }} style={[styles.avatarImage, big && styles.avatarBig]} /> : <Text style={[styles.avatarText, big && styles.avatarTextBig]}>{initial}</Text>}
+    </Pressable>
+  );
+  const displayName = userName || (isGuest ? 'Trying Unnmegh' : 'You');
+  const subtitle = isGuest ? 'No account · everything stays on this phone' : userEmail || 'On this phone';
+  const backupPill = (
+    <Pressable
+      onPress={() => openSettings('data')}
+      accessibilityRole="button"
+      accessibilityLabel={`${backup.title}. ${backup.detail}`}
+      style={({ pressed }) => [styles.backupPill, !backup.ok && styles.backupPillOff, pressed && { opacity: 0.85 }]}
+    >
+      <BrandIcon name={backup.ok ? 'cloud' : 'cloudOff'} size={20} color={backup.ok ? Theme.colors.strainOptimal : Theme.colors.textSecondary} />
+      <Text style={[styles.backupText, !backup.ok && styles.backupTextOff]} numberOfLines={1}>
+        {backup.title}
+      </Text>
+    </Pressable>
+  );
+
+  // Her result, assessment, SOS, doctor report and focus areas.
+  const yourUnnmegh = (
+    <>
+      <Card tone="lilac">
+        <Text style={styles.eyebrow}>YOUR RESULT</Text>
+        <Text style={styles.archetypeName}>{fineTuningSettings.archetypeName}</Text>
+        <Text style={styles.archetypeDesc}>{fineTuningSettings.archetypeDescription}</Text>
+      </Card>
+      <ListGroup style={{ marginTop: Theme.space.sm }}>
+        <ListRow
+          icon="report"
+          tone="rose"
+          title="Health assessment"
+          subtitle={answeredCount > 0 ? `${answeredCount}/${ASSESSMENT_QUESTIONS.length} questions answered` : `${ASSESSMENT_QUESTIONS.length} quick questions`}
+          value={answeredCount > 0 ? 'Review' : 'Start'}
+          onPress={() => router.push('/assessment' as Href)}
+        />
+        <ListRow
+          icon="sos"
+          tone="danger"
+          title="SOS"
+          subtitle={trusted ? `One-tap call: ${trusted.name} or Tele-MANAS 14416` : 'Add someone you trust for one-tap calls'}
+          onPress={() => router.push(ROUTES.sos)}
+        />
+        <ListRow
+          icon="report"
+          tone="lilac"
+          title="Doctor report (PDF)"
+          subtitle="Your last 90 days for your gynaecologist"
+          onPress={() => {
+            generateClinicalPDF();
+            router.push('/(tabs)/report' as Href);
+          }}
+        />
+      </ListGroup>
+      <View style={{ height: Theme.space.sm }} />
+      <FocusAreasCard mode="profile" />
+    </>
+  );
+
+  // Appearance, workouts, calming practice, sleep goal.
+  const preferences = (
+    <>
+      <Card>
+        <Text style={styles.prefLabel}>Appearance</Text>
+        <Text style={styles.prefHelp}>Dark is a calm slate screen. “Dark at night” switches from 9 pm to 6 am.</Text>
+        <View style={styles.chips}>
+          {APPEARANCE.map((o) => (
+            <Chip key={o.id} label={o.label} selected={nightMode === o.id} onPress={() => setNightMode(o.id)} accessibilityRole="radio" small />
+          ))}
+        </View>
+
+        <Text style={[styles.prefLabel, styles.prefGap]}>Workout intensity</Text>
+        <View style={styles.chips}>
+          {(['gentle', 'balanced', 'dynamic'] as const).map((level) => (
+            <Chip
+              key={level}
+              label={level.charAt(0).toUpperCase() + level.slice(1)}
+              selected={fineTuningSettings.strainSensitivity === level}
+              onPress={() => updateFineTuningSettings({ strainSensitivity: level })}
+              accessibilityRole="radio"
+              small
+            />
+          ))}
+        </View>
+
+        <Text style={[styles.prefLabel, styles.prefGap]}>Calming practice</Text>
+        <View style={styles.chips}>
+          {(
+            [
+              ['somatic', 'Body calm'],
+              ['cbt', 'Reframing'],
+              ['breathwork', 'Breathing'],
+            ] as const
+          ).map(([mode, label]) => (
+            <Chip
+              key={mode}
+              label={label}
+              selected={fineTuningSettings.preferredTherapy === mode}
+              onPress={() => updateFineTuningSettings({ preferredTherapy: mode })}
+              accessibilityRole="radio"
+              small
+            />
+          ))}
+        </View>
+
+        <View style={[styles.sleepRow, styles.prefGap]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.prefLabel}>Sleep goal</Text>
+            <Text style={styles.prefHelp}>Used for the sleep card and your strain score.</Text>
+          </View>
+          <Stepper
+            label="Sleep goal"
+            value={fineTuningSettings.dailySleepTargetHours}
+            onChange={(v) => updateFineTuningSettings({ dailySleepTargetHours: v })}
+            min={6}
+            max={10}
+            step={0.5}
+            format={(v) => `${v}h`}
+          />
+        </View>
+      </Card>
+      <ListGroup style={{ marginTop: Theme.space.sm }}>
+        <SwitchRow
+          icon="fitness"
+          tone="mint"
+          title="Gentler workouts on hard days"
+          subtitle="Swaps intense sessions for gentle ones when your strain is high"
+          value={fineTuningSettings.autoCortisolOverride}
+          onValueChange={(val) => updateFineTuningSettings({ autoCortisolOverride: val })}
+        />
+      </ListGroup>
+    </>
+  );
+
+  // Shortcuts into Settings.
+  const settingsRows = (
+    <>
+      <ListGroup>
+        {SETTINGS_ROWS.map((r) => (
+          <ListRow key={r.id} icon={r.icon} tone={r.tone} title={r.title} subtitle={r.subtitle} onPress={() => openSettings(r.id)} testID={`profile-settings-${r.id}`} />
+        ))}
+      </ListGroup>
+    </>
+  );
+
+  // Desktop website: hero with her photo + two columns.
+  if (bp === 'desktop') {
+    return (
+      <DesktopProfilePage
+        name={displayName}
+        subtitle={subtitle}
+        avatar={avatar(true)}
+        actions={
+          <>
+            {backupPill}
+            <View style={styles.heroButtons}>
+              {isGuest ? <Button title="Create an account" onPress={() => router.push('/signup')} /> : null}
+              <Button
+                variant="secondary"
+                title="Settings"
+                icon={<BrandIcon name="settings" size={20} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
+                onPress={() => openSettings()}
+              />
+            </View>
+          </>
+        }
+        left={[{ id: 'unnmegh', eyebrow: 'Made for you', title: 'Your Unnmegh', node: yourUnnmegh }]}
+        right={[
+          { id: 'prefs', eyebrow: 'How it feels', title: 'Preferences', node: preferences },
+          { id: 'settings', eyebrow: 'Account & data', title: 'Settings', node: settingsRows },
+        ]}
+      />
+    );
+  }
 
   return (
     <AdaptiveBackground>
@@ -85,155 +272,35 @@ export default function ProfileScreen() {
               />
             </View>
 
+            <PageArt />
+
             {/* Who she is + backup at a glance */}
             <Card padding="lg">
               <View style={styles.identityRow}>
-                <Pressable
-                  onPress={handlePickImage}
-                  accessibilityRole="button"
-                  accessibilityLabel="Change profile photo"
-                  style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.85 }]}
-                >
-                  {userPhoto ? <Image source={{ uri: userPhoto }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{initial}</Text>}
-                </Pressable>
+                {avatar()}
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{userName || (isGuest ? 'Trying Unnmegh' : 'You')}</Text>
-                  <Text style={styles.email}>{isGuest ? 'No account · everything stays on this phone' : userEmail || 'On this phone'}</Text>
+                  <Text style={styles.name}>{displayName}</Text>
+                  <Text style={styles.email}>{subtitle}</Text>
                 </View>
               </View>
-              <Pressable
-                onPress={() => openSettings('data')}
-                accessibilityRole="button"
-                accessibilityLabel={`${backup.title}. ${backup.detail}`}
-                style={({ pressed }) => [styles.backupPill, !backup.ok && styles.backupPillOff, pressed && { opacity: 0.85 }]}
-              >
-                <BrandIcon name={backup.ok ? 'cloud' : 'cloudOff'} size={20} color={backup.ok ? Theme.colors.strainOptimal : Theme.colors.textSecondary} />
-                <Text style={[styles.backupText, !backup.ok && styles.backupTextOff]} numberOfLines={1}>
-                  {backup.title}
-                </Text>
-              </Pressable>
+              {backupPill}
               {isGuest ? <Button title="Create an account" onPress={() => router.push('/signup')} fullWidth style={{ marginTop: Theme.space.sm }} /> : null}
             </Card>
 
             <GroupLabel icon="sparkle" tone="lilac">
               Your Unnmegh
             </GroupLabel>
-            <Card tone="lilac">
-              <Text style={styles.eyebrow}>YOUR RESULT</Text>
-              <Text style={styles.archetypeName}>{fineTuningSettings.archetypeName}</Text>
-              <Text style={styles.archetypeDesc}>{fineTuningSettings.archetypeDescription}</Text>
-            </Card>
-            <ListGroup style={{ marginTop: Theme.space.sm }}>
-              <ListRow
-                icon="report"
-                tone="rose"
-                title="Health assessment"
-                subtitle={answeredCount > 0 ? `${answeredCount}/${ASSESSMENT_QUESTIONS.length} questions answered` : `${ASSESSMENT_QUESTIONS.length} quick questions`}
-                value={answeredCount > 0 ? 'Review' : 'Start'}
-                onPress={() => router.push('/assessment' as Href)}
-              />
-              <ListRow
-                icon="sos"
-                tone="danger"
-                title="SOS"
-                subtitle={trusted ? `One-tap call: ${trusted.name} or Tele-MANAS 14416` : 'Add someone you trust for one-tap calls'}
-                onPress={() => router.push(ROUTES.sos)}
-              />
-              <ListRow
-                icon="report"
-                tone="lilac"
-                title="Doctor report (PDF)"
-                subtitle="Your last 90 days for your gynaecologist"
-                onPress={() => {
-                  generateClinicalPDF();
-                  router.push('/(tabs)/report' as Href);
-                }}
-              />
-            </ListGroup>
-            <View style={{ height: Theme.space.sm }} />
-            <FocusAreasCard mode="profile" />
+            {yourUnnmegh}
 
             <GroupLabel icon="appearance" tone="amber">
               Preferences
             </GroupLabel>
-            <Card>
-              <Text style={styles.prefLabel}>Appearance</Text>
-              <Text style={styles.prefHelp}>Dark is a calm slate screen. “Dark at night” switches from 9 pm to 6 am.</Text>
-              <View style={styles.chips}>
-                {APPEARANCE.map((o) => (
-                  <Chip key={o.id} label={o.label} selected={nightMode === o.id} onPress={() => setNightMode(o.id)} accessibilityRole="radio" small />
-                ))}
-              </View>
-
-              <Text style={[styles.prefLabel, styles.prefGap]}>Workout intensity</Text>
-              <View style={styles.chips}>
-                {(['gentle', 'balanced', 'dynamic'] as const).map((level) => (
-                  <Chip
-                    key={level}
-                    label={level.charAt(0).toUpperCase() + level.slice(1)}
-                    selected={fineTuningSettings.strainSensitivity === level}
-                    onPress={() => updateFineTuningSettings({ strainSensitivity: level })}
-                    accessibilityRole="radio"
-                    small
-                  />
-                ))}
-              </View>
-
-              <Text style={[styles.prefLabel, styles.prefGap]}>Calming practice</Text>
-              <View style={styles.chips}>
-                {(
-                  [
-                    ['somatic', 'Body calm'],
-                    ['cbt', 'Reframing'],
-                    ['breathwork', 'Breathing'],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <Chip
-                    key={mode}
-                    label={label}
-                    selected={fineTuningSettings.preferredTherapy === mode}
-                    onPress={() => updateFineTuningSettings({ preferredTherapy: mode })}
-                    accessibilityRole="radio"
-                    small
-                  />
-                ))}
-              </View>
-
-              <View style={[styles.sleepRow, styles.prefGap]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.prefLabel}>Sleep goal</Text>
-                  <Text style={styles.prefHelp}>Used for the sleep card and your strain score.</Text>
-                </View>
-                <Stepper
-                  label="Sleep goal"
-                  value={fineTuningSettings.dailySleepTargetHours}
-                  onChange={(v) => updateFineTuningSettings({ dailySleepTargetHours: v })}
-                  min={6}
-                  max={10}
-                  step={0.5}
-                  format={(v) => `${v}h`}
-                />
-              </View>
-            </Card>
-            <ListGroup style={{ marginTop: Theme.space.sm }}>
-              <SwitchRow
-                icon="fitness"
-                tone="mint"
-                title="Gentler workouts on hard days"
-                subtitle="Swaps intense sessions for gentle ones when your strain is high"
-                value={fineTuningSettings.autoCortisolOverride}
-                onValueChange={(val) => updateFineTuningSettings({ autoCortisolOverride: val })}
-              />
-            </ListGroup>
+            {preferences}
 
             <GroupLabel icon="settings" tone="neutral">
               Settings
             </GroupLabel>
-            <ListGroup>
-              {SETTINGS_ROWS.map((r) => (
-                <ListRow key={r.id} icon={r.icon} tone={r.tone} title={r.title} subtitle={r.subtitle} onPress={() => openSettings(r.id)} testID={`profile-settings-${r.id}`} />
-              ))}
-            </ListGroup>
+            {settingsRows}
             <View style={{ height: Theme.space.xxxl }} />
           </View>
         </ScrollView>
@@ -260,6 +327,9 @@ const styles = createStyles(() => ({
     overflow: 'hidden',
   },
   avatarImage: { width: 64, height: 64 },
+  avatarBig: { width: 112, height: 112, borderRadius: 56 },
+  avatarTextBig: { fontSize: 44, lineHeight: 52 },
+  heroButtons: { flexDirection: 'row', gap: Theme.space.sm, flexWrap: 'wrap' },
   avatarText: { ...Theme.type.h2, color: Theme.colors.onPrimary },
   name: { ...Theme.type.h3, color: Theme.colors.textPrimary },
   email: { ...Theme.type.bodySm, color: Theme.colors.textSecondary, marginTop: 2 },

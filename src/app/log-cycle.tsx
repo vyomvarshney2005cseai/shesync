@@ -23,6 +23,7 @@ import type { PastCycleRecord } from '@/types';
 import { Button, Card } from '@/components/ds';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
+import { PageArt } from '@/components/art/PageArt';
 
 
 export default function LogCycleScreen() {
@@ -313,6 +314,8 @@ export default function LogCycleScreen() {
     return (
       <DesktopSplitPage
         eyebrow={isOnboarding ? syncStepBadge('period') : 'Period calendar'}
+        art="journal"
+        tone="pink"
         title={isOnboarding ? 'Your period dates' : 'Your cycle calendar'}
         subtitle="Tap the first and last day of a period on the calendar. Your predictions update as you go."
         left={
@@ -355,6 +358,7 @@ export default function LogCycleScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {isOnboarding ? null : <PageArt />}
           {onboardingBanner}
           {calendar}
           {lengthCard}

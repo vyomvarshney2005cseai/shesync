@@ -88,6 +88,15 @@ const PAIRS: [T, T][] = [
   ['onPlum', 'plum'], // plum band and footer
   ['plumAccent', 'plum'], // plum band titles, footer headings
   ['textPrimary', 'blush'], // hovered nav items
+  // Page banners and the privacy strip: text on the arch colours.
+  ['primaryDark', 'archPink'],
+  ['primaryDark', 'archPeach'],
+  ['primaryDark', 'archLilac'],
+  ['primaryDark', 'archSage'],
+  ['textPrimary', 'archPink'],
+  ['textPrimary', 'archPeach'],
+  ['textPrimary', 'archLilac'],
+  ['textPrimary', 'archSage'],
 ];
 
 test(`desktop tokens: ${PAIRS.length} text pairs are at least 4.5:1 in light and dark`, () => {
@@ -142,13 +151,41 @@ test('shared screens import desktop pages only through their stand-ins', () => {
   }
 });
 
+// ── Illustrated women on every page ──
+test('page art: every page banner uses an illustration that exists, on phones and the website', () => {
+  const images = fs.readFileSync(path.join(root, 'src/components/art/images.ts'), 'utf8');
+  const pageArt = fs.readFileSync(path.join(root, 'src/components/art/PageArt.tsx'), 'utf8');
+  const used = [...pageArt.matchAll(/art: '([a-z]+)'/g)].map((m) => m[1]);
+  assert.ok(used.length >= 20, `${used.length} pages have a banner`);
+  for (const a of new Set(used)) assert.match(images, new RegExp(`\\b${a}: require\\('@/../assets/images/web/girl-${a}\\.webp'\\)`), a);
+  for (const r of ['/', '/move', '/mind', '/report', '/profile', '/settings', '/privacy', '/privacy-dashboard', '/pad-care']) {
+    assert.ok(pageArt.includes(`'${r}': {`), `${r} has a banner`);
+  }
+});
+
+test('page art: motion stops when less motion is asked for (phones and web)', () => {
+  const m = fs.readFileSync(path.join(root, 'src/components/art/Motion.tsx'), 'utf8');
+  assert.match(m, /useReduceMotion\(\)/);
+  const css = fs.readFileSync(path.join(root, 'src/global.css'), 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-iteration-count: 1 !important/);
+  for (const a of ['float', 'twinkle', 'sway', 'rise', 'beat']) assert.ok(css.includes(`[data-anim="${a}"]`), a);
+});
+
+test('privacy is in the top navigation and on the front page', () => {
+  const nav = fs.readFileSync(path.join(root, 'src/components/desktop/DesktopTopNav.web.tsx'), 'utf8');
+  assert.match(nav, /href: '\/privacy' as Href, label: 'Privacy'/);
+  const home = fs.readFileSync(path.join(root, 'src/components/desktop/home/DesktopHome.web.tsx'), 'utf8');
+  assert.ok(home.indexOf('<PrivacyStrip />') > home.indexOf('<Hero'), 'privacy strip right under the hero');
+  assert.ok(home.indexOf('<PrivacyStrip />') < home.indexOf('<Welcome'), 'before the rest of the page');
+});
+
 // ── Original artwork and the display font ──
 test('artwork: the illustrations are our own, small WebP files', () => {
   const readme = fs.readFileSync(path.join(root, 'assets/illustrations/README.md'), 'utf8');
   assert.match(readme, /Original artwork/i);
   assert.match(readme, /not taken from any website/i);
   const web = path.join(root, 'assets/images/web');
-  for (const n of ['girl-journal', 'girl-tea', 'girl-phone', 'girl-stretch', 'girl-meditate', 'girl-study', 'botanical', 'sparkles', 'tape']) {
+  for (const n of ['girl-journal', 'girl-tea', 'girl-phone', 'girl-stretch', 'girl-meditate', 'girl-study', 'girl-shield', 'botanical', 'sparkles', 'tape']) {
     const f = path.join(web, `${n}.webp`);
     assert.ok(fs.existsSync(f), `${n}.webp`);
     assert.ok(fs.statSync(f).size < 60_000, `${n}.webp is ${fs.statSync(f).size} bytes`);

@@ -74,6 +74,8 @@ function SettingsScreenContent() {
     return (
       <DesktopSidebarPage
         eyebrow="Your preferences"
+        art="tea"
+        tone="peach"
         title="Settings"
         subtitle="Account, privacy, reminders, your data and about Unnmegh."
         initial={section}

@@ -50,6 +50,7 @@ export default function CheckInScreen() {
 function CheckInSheet() {
   const insets = useSafeAreaInsets();
   const saveCheckIn = useAppStore((s) => s.saveCheckIn);
+  const isGuest = useAppStore((s) => s.isGuest);
   const sleepTarget = useAppStore((s) => s.fineTuningSettings.dailySleepTargetHours || 8);
 
   // Opening it again today shows what she already saved.
@@ -214,6 +215,13 @@ function CheckInSheet() {
             title={count ? `Save check-in (${count})` : 'Move a slider to start'}
             icon={<Check size={20} color={count ? Theme.colors.onPrimary : Theme.colors.textTertiary} />}
           />
+          {/* Guests: the check-in stays on this device; an account is optional. */}
+          {isGuest ? (
+            <View style={styles.guestNote}>
+              <Text style={styles.guestText}>Saved on this device only.</Text>
+              <Button variant="link" size="sm" title="Create a free account to back it up" onPress={() => router.push('/signup')} />
+            </View>
+          ) : null}
         </>
       )}
     </>
@@ -318,6 +326,8 @@ const styles = createStyles(() => ({
   subtitle: { fontSize: 14, color: Theme.colors.textSecondary, marginTop: 4 },
   closeBtn: { width: 34 },
   body: { flexGrow: 0 },
+  guestNote: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 4, marginTop: 6 },
+  guestText: { fontSize: 14, color: Theme.colors.textSecondary },
   bodyDialog: { flexShrink: 1 },
   bodyContent: { paddingVertical: 8, gap: 8 },
   row: {

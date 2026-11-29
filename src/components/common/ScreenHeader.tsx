@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds/Button';
+import { PageArt } from '@/components/art/PageArt';
 
 interface ScreenHeaderProps {
   title: string;
@@ -21,6 +22,7 @@ export function ScreenHeader({ title, subtitle, badge, fallbackHref = '/(tabs)',
   };
 
   return (
+    <>
     <View style={styles.container}>
       <Button
         variant="secondary"
@@ -42,6 +44,9 @@ export function ScreenHeader({ title, subtitle, badge, fallbackHref = '/(tabs)',
       </View>
       {right}
     </View>
+    {/* An illustrated banner for this page (when it has one). */}
+    <PageArt />
+    </>
   );
 }
 

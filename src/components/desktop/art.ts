@@ -7,6 +7,7 @@ export const ART = {
   stretch: require('@/../assets/images/web/girl-stretch.webp'),
   meditate: require('@/../assets/images/web/girl-meditate.webp'),
   study: require('@/../assets/images/web/girl-study.webp'),
+  shield: require('@/../assets/images/web/girl-shield.webp'),
   botanical: require('@/../assets/images/web/botanical.webp'),
   sparkles: require('@/../assets/images/web/sparkles.webp'),
   tape: require('@/../assets/images/web/tape.webp'),

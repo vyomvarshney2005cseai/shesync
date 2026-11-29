@@ -12,11 +12,63 @@ import { useAppStore } from '@/store/useAppStore';
 import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { WellnessHub } from '@/components/common/WellnessHub';
 import { ROUTES } from '@/lib/routes';
+import { Button } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
 
 export default function MindScreen() {
   const cbtPrompt = useAppStore((s) => s.cbtPrompt);
   const submitCBTResponse = useAppStore((s) => s.submitCBTResponse);
   const biometrics = useAppStore((s) => s.biometrics);
+  const bp = useBreakpoint();
+
+  // A gentle note on a heavy day.
+  const heavyDay =
+    biometrics.strainLevel === 'high' || biometrics.strainLevel === 'severe' ? (
+      <View style={styles.introCard}>
+        <Text style={styles.introTitle}>A heavy day</Text>
+        <Text style={styles.introDesc}>
+          Your strain is {biometrics.strainScore}/100 from today’s logs. Try a short calming video below — even five
+          minutes helps.
+        </Text>
+      </View>
+    ) : null;
+
+  // Desktop website: an illustrated header, calming videos on the left,
+  // YourGoGirl, focus and games on the right.
+  if (bp === 'desktop') {
+    return (
+      <>
+        <DesktopSplitPage
+          eyebrow="Mind"
+          title="Calm your body and mind"
+          subtitle="Breathing, calming videos, gentle games and someone to talk to — whenever you need them."
+          art="meditate"
+          tone="lilac"
+          actions={
+            <>
+              <Button title="Talk to YourGoGirl" onPress={() => router.push(ROUTES.yourGoGirl)} />
+              <Button variant="secondary" title="Get help now (SOS)" onPress={() => router.push(ROUTES.sos)} />
+            </>
+          }
+          left={
+            <>
+              <SomaticVideoLibrary />
+              <CBTReframeCard prompt={cbtPrompt} onSubmit={submitCBTResponse} />
+            </>
+          }
+          right={
+            <>
+              <YourGoGirlHomeCard />
+              {heavyDay}
+              <WellnessHub only={['games', 'study']} title="Focus & games" />
+            </>
+          }
+        />
+        <SOSFab onPress={() => router.push(ROUTES.sos)} />
+      </>
+    );
+  }
 
   return (
     <AdaptiveBackground>
@@ -34,15 +86,7 @@ export default function MindScreen() {
 
             <YourGoGirlHomeCard />
 
-            {biometrics.strainLevel === 'high' || biometrics.strainLevel === 'severe' ? (
-              <View style={styles.introCard}>
-                <Text style={styles.introTitle}>A heavy day</Text>
-                <Text style={styles.introDesc}>
-                  Your strain is {biometrics.strainScore}/100 from today’s logs. Try a short calming video below — even five
-                  minutes helps.
-                </Text>
-              </View>
-            ) : null}
+            {heavyDay}
 
             <WellnessHub only={['games', 'study']} title="Focus & games" />
 

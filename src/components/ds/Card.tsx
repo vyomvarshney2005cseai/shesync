@@ -76,6 +76,10 @@ export function Card({
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
+        // react-native-web reads aria-* (not accessibilityState) for the state.
+        aria-checked={['radio', 'checkbox', 'switch'].includes((accessibilityRole ?? 'button')) ? !!accessibilityState?.checked : undefined}
+        aria-selected={(accessibilityRole ?? 'button') === 'tab' ? !!accessibilityState?.selected : undefined}
+        aria-expanded={accessibilityState?.expanded}
         testID={testID}
         style={(state: PressState) => [
           base,

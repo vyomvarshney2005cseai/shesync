@@ -2,8 +2,9 @@ import React from 'react';
 import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { ART } from './art';
+import { anim } from './motion';
+import type { ArtTone as Tone } from './artNames';
 
-type Tone = 'pink' | 'peach' | 'lilac' | 'sage';
 
 /**
  * An illustration in an arch (rounded-top) frame on a soft colour block,
@@ -45,18 +46,20 @@ export function Arch({
           accessibilityLabel={label}
           role="img"
           resizeMode="cover"
-          style={{ position: 'absolute', bottom: 0, left: 0, width, height: (width * 4) / 3 }}
+          {...anim('float')}
+          style={{ position: 'absolute', bottom: -12, left: 0, width, height: (width * 4) / 3 + 12 }}
         />
       </View>
       {botanical ? (
-        <Image
-          source={ART.botanical}
-          aria-hidden
-          resizeMode="contain"
-          style={[styles.botanical, botanical === 'left' ? { left: -78 } : { right: -78, transform: [{ scaleX: -1 }] }]}
-        />
+        <View aria-hidden {...anim('sway')} style={[styles.botanical, botanical === 'left' ? { left: -78 } : { right: -78 }]}>
+          <Image source={ART.botanical} resizeMode="contain" style={[styles.fill, botanical === 'right' && { transform: [{ scaleX: -1 }] }]} />
+        </View>
       ) : null}
-      {sparkles ? <Image source={ART.sparkles} aria-hidden resizeMode="contain" style={styles.sparkles} /> : null}
+      {sparkles ? (
+        <View aria-hidden {...anim('twinkle')} style={styles.sparkles}>
+          <Image source={ART.sparkles} resizeMode="contain" style={styles.fill} />
+        </View>
+      ) : null}
       {tape ? <Image source={ART.tape} aria-hidden resizeMode="contain" style={styles.tape} /> : null}
       {dots ? (
         <View aria-hidden style={[styles.dots, dots === 'right' ? { right: -44 } : { left: -44 }]}>
@@ -72,6 +75,7 @@ export function Arch({
 
 const styles = createStyles(() => ({
   wrap: { position: 'relative' },
+  fill: { width: '100%', height: '100%' },
   block: { overflow: 'hidden', borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   botanical: { position: 'absolute', bottom: 24, width: 150, height: 360 },
   sparkles: { position: 'absolute', top: 18, left: 8, width: 78, height: 65 },

@@ -1,3 +1,28 @@
+# Unnmegh — Illustrated women on every page, privacy up front (29 Nov 2026, night)
+
+**Privacy, first**
+- **Privacy** is now in the website's top bar (with a shield icon), and the desktop Home shows "Your privacy comes first" right under the greeting.
+- New desktop **privacy page** (`/privacy`): "Your body, your data." with a new illustration (a young woman holding a shield with a heart-shaped lock), our three promises, "What Unnmegh never does", "Your choices, one tap away" (account optional, app lock, privacy dashboard, export or delete) and honest answers to the questions women ask. Every claim is the one the app already makes elsewhere.
+- **Create an account** from the top bar for guests (wide screens), and inside **Log today**: "Saved on this device only — Create a free account to back it up" (phones and website).
+
+**Illustrated women, gentle motion — website, mobile web and the phone app**
+- Website: every page header has one of our illustrated women in an arch frame (Move, Mind, Settings, Report, Privacy dashboard, Calendar, Privacy, Profile, Home). The illustrations float gently, the leaves sway and the sparkles twinkle (CSS, `data-anim`).
+- Sign-in and setup on a laptop (welcome, log in, sign up, the 10 questions…) now have an illustrated, reassuring left half; the form stays on the right.
+- Move and Mind have real desktop layouts (today's plan / videos on the left, more on the right).
+- Phones and the app: an illustrated banner under the title on Home, Move, Mind, Report, Profile, Settings, Privacy, Privacy dashboard, Calendar, Pad Care and other pages (`src/components/art/PageArt.tsx`), with the same floating and twinkling (React Native `Animated`, native driver). YourGoGirl now has a face in the chat header.
+- All motion stops when the phone or browser asks for less motion.
+- The avatar initial in the page headers now shows "U" (it still showed "S" from SheSync).
+- This changes how the phone screens look (by request) — the earlier "phone screens unchanged" note no longer applies.
+
+**Accessibility** — Lighthouse (desktop): Home, Privacy, Move, Mind and the setup questions 100 each. Card radios/tabs/expanders now expose their state on the web; the hub cards are named by their visible text; banner text passes WCAG AA on every arch colour in light and dark (tested).
+
+**Tests** — `tests/unit/desktop.test.ts` (14 checks, adds page art, motion off with reduce motion, privacy in the nav and on the front page, banner contrast); Playwright adds the privacy page, the sign-in panel and the phone banner. The Linux screenshot is updated; on a Mac run `npm run test:web -- --update-snapshots` once.
+
+**Needs a new phone build** (new images and banners in the app). No new dependencies.
+
+---
+
+
 # Unnmegh — Desktop website layout (29 Nov 2026)
 
 One codebase. Phones (the iOS/Android apps and the mobile web) look exactly as before; the web app gets a separate website layout on laptops and desktops.
@@ -21,10 +46,11 @@ One codebase. Phones (the iOS/Android apps and the mobile web) look exactly as b
 - YourGoGirl: chat in the centre (max 760 px) with a right sidebar — suggested questions and "When to see a doctor" (in the chat's language), plus Tele-MANAS.
 - Calendar (`/log-cycle`): the month calendar on the left, prediction, cycle length and tips on the right (`DesktopSplitPage`).
 - The check-in and the Mood / Pain / Flow sheet open as centred dialogs (max 560 px) over the dimmed page; Escape or a click outside closes them (`DesktopDialog`).
+- Profile: a hero with her photo or initial, name, backup status, *Create an account* / *Settings* and an arch illustration, then "Your Unnmegh" on the left and Preferences + Settings on the right (`DesktopProfilePage`). The phone Profile's default initial is now "U" (it still showed "S" from SheSync), matching the top bar.
 - Every other page gets a wider column (760 px) and the site footer (`Screen`). The 90-day chart fills its card on wide screens.
 
 **Accessibility**
-- Lighthouse accessibility (desktop): Home **100** (light and dark), Settings, Report, Privacy dashboard, YourGoGirl and Calendar **100** each.
+- Lighthouse accessibility (desktop): Home **100** (light and dark), Settings, Report, Privacy dashboard, YourGoGirl, Calendar and Profile **100** each.
 - Switches, check boxes, radios, tabs and expanders now tell screen readers their state on the web too (`aria-checked`, `aria-selected`, `aria-expanded` — react-native-web ignores `accessibilityState`). Web list rows and calendar month pills are named by their visible text (WCAG 2.5.3); the Month/Year tabs sit in a tab list.
 - Every control has hover, pressed, focus and disabled states, a pointer cursor and 44 px targets; the global focus ring is unchanged; dialogs take focus when they open.
 

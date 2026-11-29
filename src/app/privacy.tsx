@@ -7,6 +7,9 @@ import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { PRIVACY_LINES } from '@/constants/privacy';
 import { Button } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopPrivacyPage } from '@/components/desktop/DesktopPrivacyPage';
+import { PageArt } from '@/components/art/PageArt';
 
 
 const ICONS = { phone: Smartphone, backup: CloudUpload, never: Ban } as const;
@@ -17,7 +20,10 @@ const TINTS = {
 } as const;
 
 export default function PrivacyScreen() {
+  const bp = useBreakpoint();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/welcome'));
+  // Desktop website: the full privacy promise page.
+  if (bp === 'desktop') return <DesktopPrivacyPage onClose={close} />;
   return (
     <AdaptiveBackground>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -27,6 +33,7 @@ export default function PrivacyScreen() {
             <Button variant="secondary" size="sm" iconOnly onPress={close} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textSecondary} />} style={styles.close} />
           </View>
           <Text style={styles.title}>Your body, your data</Text>
+          <PageArt />
 
           {PRIVACY_LINES.map((l) => {
             const Icon = ICONS[l.id];

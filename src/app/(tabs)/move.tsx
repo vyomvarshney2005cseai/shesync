@@ -13,6 +13,8 @@ import { router } from 'expo-router';
 import { useTodayPlan } from '@/hooks/useTodayPlan';
 import { WellnessHub } from '@/components/common/WellnessHub';
 import { Button } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
 
 export default function MoveScreen() {
   const reduceMotion = useReduceMotion();
@@ -23,6 +25,89 @@ export default function MoveScreen() {
   const workoutHistory = useAppStore((s) => s.workoutHistory);
   const showBiologicalReasoning = useAppStore((s) => s.showBiologicalReasoning);
   const toggleBiologicalReasoning = useAppStore((s) => s.toggleBiologicalReasoning);
+  const bp = useBreakpoint();
+
+  const startWorkout = () => router.push(`/fitness/workout/${plan.workout.id}`);
+
+  // Why this session (and why it changed on a hard day).
+  const reasonModal = (
+    <Modal
+      visible={showBiologicalReasoning}
+      animationType={reduceMotion ? 'none' : 'slide'}
+      presentationStyle="pageSheet"
+      onRequestClose={toggleBiologicalReasoning}
+    >
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalHeader}>
+          <Text style={styles.modalTitle}>Why this session</Text>
+          <Button variant="secondary" size="sm" iconOnly onPress={toggleBiologicalReasoning} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textPrimary} />} style={styles.closeBtn} />
+        </View>
+        <ScrollView contentContainerStyle={styles.modalContent}>
+          <View style={styles.reasonSection}>
+            <Text style={styles.reasonLabel}>
+              {plan.isOverride ? 'WHY YOUR WORKOUT WAS CHANGED' : 'WHY THIS SESSION TODAY'}
+            </Text>
+            <Text style={styles.reasonText}>{todayWorkout.reason}</Text>
+          </View>
+          <View style={styles.reasonDivider} />
+          {plan.isOverride ? (
+            <>
+              <View style={styles.reasonSection}>
+                <Text style={styles.reasonLabel}>ORIGINAL PLAN</Text>
+                <Text style={styles.reasonOriginal}>{todayWorkout.overriddenFrom}</Text>
+              </View>
+              <View style={styles.reasonDivider} />
+            </>
+          ) : null}
+          <View style={styles.reasonSection}>
+            <Text style={styles.reasonLabel}>{plan.isOverride ? 'ADAPTED PLAN' : 'TODAY’S SESSION'}</Text>
+            <Text style={styles.reasonAdapted}>{todayWorkout.title}</Text>
+            <Text style={styles.reasonDesc}>{todayWorkout.description}</Text>
+          </View>
+          <View style={styles.reasonDivider} />
+          <Text style={styles.reasonDesc}>
+            Research on matching training to cycle phase is still limited — how you feel today matters more
+            than the calendar. Skip or swap any session that does not feel right.
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+
+  // Desktop website: an illustrated header, today's plan on the left,
+  // the strain note and more workouts on the right.
+  if (bp === 'desktop') {
+    return (
+      <>
+        <DesktopSplitPage
+          eyebrow="Move with your cycle"
+          title="Workouts that fit today"
+          subtitle="Short sessions matched to your cycle and how you feel. Skip or swap anything that doesn’t feel right."
+          art="stretch"
+          tone="peach"
+          actions={
+            <>
+              <Button title="Start today’s workout" onPress={startWorkout} />
+              <Button variant="secondary" title="Why this session?" onPress={toggleBiologicalReasoning} />
+            </>
+          }
+          left={
+            <>
+              <AdaptiveWorkoutCard workout={todayWorkout} onStartFlow={startWorkout} onViewReasoning={toggleBiologicalReasoning} />
+              <AdaptationHistory history={workoutHistory} />
+            </>
+          }
+          right={
+            <>
+              <InterventionBanner isOverride={plan.isOverride} strainScore={strainScore} phaseLabel={cycleLabel} note={plan.phaseNote} />
+              <WellnessHub only={['fitness']} title="More workouts" />
+            </>
+          }
+        />
+        {reasonModal}
+      </>
+    );
+  }
 
   return (
     <AdaptiveBackground>
@@ -45,7 +130,7 @@ export default function MoveScreen() {
             />
             <AdaptiveWorkoutCard
               workout={todayWorkout}
-              onStartFlow={() => router.push(`/fitness/workout/${plan.workout.id}`)}
+              onStartFlow={startWorkout}
               onViewReasoning={toggleBiologicalReasoning}
             />
             <View style={styles.hubWrap}>
@@ -55,48 +140,7 @@ export default function MoveScreen() {
           </View>
         </ScrollView>
 
-        {/* Biological Reasoning Modal */}
-        <Modal
-          visible={showBiologicalReasoning}
-          animationType={reduceMotion ? 'none' : 'slide'}
-          presentationStyle="pageSheet"
-          onRequestClose={toggleBiologicalReasoning}
-        >
-          <SafeAreaView style={styles.modalSafe}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Why this session</Text>
-              <Button variant="secondary" size="sm" iconOnly onPress={toggleBiologicalReasoning} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textPrimary} />} style={styles.closeBtn} />
-            </View>
-            <ScrollView contentContainerStyle={styles.modalContent}>
-              <View style={styles.reasonSection}>
-                <Text style={styles.reasonLabel}>
-                  {plan.isOverride ? 'WHY YOUR WORKOUT WAS CHANGED' : 'WHY THIS SESSION TODAY'}
-                </Text>
-                <Text style={styles.reasonText}>{todayWorkout.reason}</Text>
-              </View>
-              <View style={styles.reasonDivider} />
-              {plan.isOverride ? (
-                <>
-                  <View style={styles.reasonSection}>
-                    <Text style={styles.reasonLabel}>ORIGINAL PLAN</Text>
-                    <Text style={styles.reasonOriginal}>{todayWorkout.overriddenFrom}</Text>
-                  </View>
-                  <View style={styles.reasonDivider} />
-                </>
-              ) : null}
-              <View style={styles.reasonSection}>
-                <Text style={styles.reasonLabel}>{plan.isOverride ? 'ADAPTED PLAN' : 'TODAY’S SESSION'}</Text>
-                <Text style={styles.reasonAdapted}>{todayWorkout.title}</Text>
-                <Text style={styles.reasonDesc}>{todayWorkout.description}</Text>
-              </View>
-              <View style={styles.reasonDivider} />
-              <Text style={styles.reasonDesc}>
-                Research on matching training to cycle phase is still limited — how you feel today matters more
-                than the calendar. Skip or swap any session that does not feel right.
-              </Text>
-            </ScrollView>
-          </SafeAreaView>
-        </Modal>
+        {reasonModal}
       </SafeAreaView>
     </AdaptiveBackground>
   );

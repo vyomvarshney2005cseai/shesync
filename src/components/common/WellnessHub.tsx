@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Theme, createStyles, themed } from '@/constants/theme';
@@ -71,7 +71,7 @@ export function WellnessHub({ only, title = 'Your wellness dashboards' }: Wellne
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>
       {shown.map((c) => (
-        <Card key={c.id} onPress={() => router.push(c.href)} accessibilityLabel={`Open ${c.title}. ${c.stat}`} style={styles.card}>
+        <Card key={c.id} onPress={() => router.push(c.href)} accessibilityLabel={Platform.OS === 'web' ? undefined : `Open ${c.title}. ${c.stat}`} style={styles.card}>
           <IconBadge name={c.icon} tone={c.tone} size={48} />
           <View style={styles.textCol}>
             <Text style={styles.cardTitle}>{c.title}</Text>

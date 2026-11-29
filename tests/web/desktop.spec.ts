@@ -23,11 +23,15 @@ test('desktop home at 1440px: top navigation, no tab bar, 1200px content', async
   await open(page, '/', 1440);
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav).toBeVisible();
-  for (const name of ['Home', 'YourGoGirl', 'Move', 'Mind', 'Report', 'Profile']) {
+  for (const name of ['Home', 'YourGoGirl', 'Move', 'Mind', 'Report', 'Privacy', 'Profile']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Log today' })).toBeVisible();
+  // A guest can create an account from the top bar (≥ 1280px).
+  await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible();
+  // Privacy comes right after the hero.
+  await expect(page.getByRole('region', { name: 'Your privacy' })).toBeVisible();
   // The phone tab bar ("GoGirl" tab) is not shown.
   await expect(page.getByText('GoGirl', { exact: true })).toBeHidden();
 
@@ -67,4 +71,19 @@ test('tablet (768px) and phone (390px) keep the bottom tab bar and no top naviga
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
     await expect(page.getByText('GoGirl', { exact: true })).toBeVisible();
   }
+});
+
+test('desktop privacy page and the illustrated sign-in half', async ({ page }) => {
+  await open(page, '/privacy', 1440);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your body, your data.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What Unnmegh never does' })).toBeAttached();
+  await expect(page.getByRole('img', { name: /holding a shield/ }).first()).toBeVisible();
+  await open(page, '/assessment', 1440);
+  await expect(page.getByRole('complementary', { name: 'About Unnmegh' })).toBeVisible();
+});
+
+test('phones get an illustrated banner on each page', async ({ page }) => {
+  await open(page, '/move', 390, 844);
+  await expect(page.getByText('Move with your cycle', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /stretching/ }).first()).toBeVisible();
 });

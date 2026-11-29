@@ -32,6 +32,8 @@ export default function ReportScreen() {
     return (
       <DesktopSidebarPage
         eyebrow="Doctor report"
+        art="phone"
+        tone="lilac"
         title="Your last 90 days"
         subtitle="Patterns from your own logs, ready to share with your gynaecologist."
         sections={[

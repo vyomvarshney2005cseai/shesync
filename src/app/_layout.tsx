@@ -20,6 +20,7 @@ import { syncReminders } from '@/lib/reminders';
 import { useAppStore } from '@/store/useAppStore';
 import { clearExportCache } from '@/lib/files';
 import { CENTRED_ROUTES, useBreakpoint } from '@/hooks/useBreakpoint';
+import { DesktopAuthPanel } from '@/components/desktop/DesktopAuthPanel';
 import { DesktopTopNav } from '@/components/desktop/DesktopTopNav';
 
 // Keep the splash visible until saved data has loaded from the device.
@@ -108,7 +109,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       {/* Every utility icon draws with the same 1.75px stroke as Unnmegh's own icons. */}
       <LucideProvider absoluteStrokeWidth>
-      <View key={themeMode} style={[styles.page, bp === 'desktop' && styles.desktopPage]}>
+      <View key={themeMode} style={[styles.page, bp === 'desktop' && styles.desktopPage, bp === 'desktop' && centred && styles.splitPage]}>
+        {/* Desktop sign-in and setup: an illustrated, reassuring left half. */}
+        {bp === 'desktop' && centred ? <DesktopAuthPanel /> : null}
         <View
           style={[
             styles.container,
@@ -197,6 +200,7 @@ const styles = createStyles(() => ({
   tablet: { maxWidth: 980 },
   // Desktops (≥ 1024px): the full-width website; sign-in and setup stay a centred column.
   desktop: { maxWidth: '100%', borderLeftWidth: 0, borderRightWidth: 0 },
-  desktopCentred: { maxWidth: 520 },
+  desktopCentred: { maxWidth: 560, width: 560, flexGrow: 0, flexShrink: 0, flexBasis: 560, marginLeft: 0, marginRight: 0, alignSelf: 'stretch' },
+  splitPage: { flexDirection: 'row' },
   desktopPage: { backgroundColor: Theme.colors.cream },
 }));

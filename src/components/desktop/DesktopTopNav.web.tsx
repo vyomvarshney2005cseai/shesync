@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import { Theme, createStyles } from '@/constants/theme';
 import { CENTRED_ROUTES, useBreakpoint } from '@/hooks/useBreakpoint';
@@ -10,12 +10,14 @@ import type { PressState } from '@/components/ds/interaction';
 import { useDesktopFonts } from './fonts';
 import { ART } from './art';
 
-const LINKS: { href: Href; label: string; active: (p: string) => boolean }[] = [
+const LINKS: { href: Href; label: string; active: (p: string) => boolean; icon?: 'privacy' }[] = [
   { href: '/', label: 'Home', active: (p) => p === '/' },
   { href: '/your-go-girl' as Href, label: 'YourGoGirl', active: (p) => p.startsWith('/your-go-girl') },
   { href: '/move' as Href, label: 'Move', active: (p) => p.startsWith('/move') || p.startsWith('/fitness') },
   { href: '/mind' as Href, label: 'Mind', active: (p) => p.startsWith('/mind') || p.startsWith('/games') || p.startsWith('/study') },
   { href: '/report' as Href, label: 'Report', active: (p) => p.startsWith('/report') },
+  // Privacy sits in the main bar on purpose: it is part of why women trust Unnmegh.
+  { href: '/privacy' as Href, label: 'Privacy', active: (p) => p.startsWith('/privacy'), icon: 'privacy' },
   { href: '/profile' as Href, label: 'Profile', active: (p) => p.startsWith('/profile') },
 ];
 
@@ -29,6 +31,10 @@ export function DesktopTopNav() {
   useDesktopFonts();
   const signedIn = useAppStore((s) => s.isAuthenticated || s.isGuest);
   const userName = useAppStore((s) => s.userName);
+  const isGuest = useAppStore((s) => s.isGuest);
+  const { width } = useWindowDimensions();
+  // Below 1280px: logo mark only, tighter links, and "Create account" moves into Log today.
+  const roomy = width >= 1280;
   if (bp !== 'desktop' || !signedIn || CENTRED_ROUTES.includes(pathname)) return null;
   const initial = (userName || 'U').trim().charAt(0).toUpperCase();
 
@@ -38,7 +44,7 @@ export function DesktopTopNav() {
         <Link href="/" asChild>
           <Pressable style={styles.brand} accessibilityLabel="Unnmegh home" role="link">
             <Image source={ART.logoMark} style={styles.logo} resizeMode="contain" aria-hidden />
-            <Text style={styles.wordmark}>Unnmegh</Text>
+            {roomy ? <Text style={styles.wordmark}>Unnmegh</Text> : null}
           </Pressable>
         </Link>
 
@@ -49,8 +55,11 @@ export function DesktopTopNav() {
               <Link key={l.label} href={l.href} asChild>
                 <Pressable role="link" aria-current={on ? 'page' : undefined} style={styles.link}>
                   {(s: PressState) => (
-                    <View style={[styles.linkInner, s.hovered && !on && styles.linkHover]}>
-                      <Text style={[styles.linkText, on && styles.linkTextOn, s.hovered && !on && styles.linkTextHover]}>{l.label}</Text>
+                    <View style={[styles.linkInner, !roomy && styles.linkInnerTight, s.hovered && !on && styles.linkHover]}>
+                      <View style={styles.linkLabel}>
+                        {l.icon ? <BrandIcon name={l.icon} size={17} color={on ? Theme.colors.plumInk : Theme.colors.primaryDark} accent={Theme.colors.primary} /> : null}
+                        <Text style={[styles.linkText, on && styles.linkTextOn, s.hovered && !on && styles.linkTextHover]}>{l.label}</Text>
+                      </View>
                       <View style={[styles.underline, on && styles.underlineOn]} />
                     </View>
                   )}
@@ -68,6 +77,9 @@ export function DesktopTopNav() {
             accessibilityLabel="Settings"
             icon={<BrandIcon name="settings" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
           />
+          {isGuest && roomy ? (
+            <Button variant="tertiary" size="sm" title="Create account" onPress={() => router.push('/signup' as Href)} />
+          ) : null}
           <Pressable
             onPress={() => router.push('/profile' as Href)}
             role="link"
@@ -104,14 +116,16 @@ const styles = createStyles(() => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Theme.space.lg,
+    gap: Theme.space.md,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.xs, minHeight: Theme.touch },
   logo: { width: 36, height: 36 },
   wordmark: { fontFamily: Theme.fonts.serif, fontSize: 26, lineHeight: 32, color: Theme.colors.plumInk, fontWeight: '600' },
   links: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.xxs },
   link: { minHeight: Theme.touch, justifyContent: 'center', borderRadius: Theme.radius.md },
-  linkInner: { alignItems: 'center', minHeight: Theme.touch, justifyContent: 'center', paddingHorizontal: 14, paddingTop: 6, borderRadius: Theme.radius.md },
+  linkInner: { alignItems: 'center', minHeight: Theme.touch, justifyContent: 'center', paddingHorizontal: 11, paddingTop: 6, borderRadius: Theme.radius.md },
+  linkInnerTight: { paddingHorizontal: 8 },
+  linkLabel: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   linkHover: { backgroundColor: Theme.colors.blush },
   linkText: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: Theme.colors.textSecondary },
   linkTextOn: { color: Theme.colors.plumInk, fontWeight: '700' },

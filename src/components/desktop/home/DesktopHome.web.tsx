@@ -9,6 +9,7 @@ import { PlumBand } from './PlumBand';
 import { HelpCards } from './HelpCards';
 import { Explore } from './Explore';
 import { Personalise } from './Personalise';
+import { PrivacyStrip } from './PrivacyStrip';
 
 /**
  * Desktop (≥ 1024px) home: the dashboard laid out like a website —
@@ -20,6 +21,7 @@ export function DesktopHome() {
   return (
     <DesktopPage>
       <CardBoundary><Hero d={d} /></CardBoundary>
+      <CardBoundary><PrivacyStrip /></CardBoundary>
       <CardBoundary><Welcome d={d} /></CardBoundary>
       <CardBoundary><PlumBand above={Theme.colors.card} below={Theme.colors.cream} /></CardBoundary>
       <CardBoundary><HelpCards /></CardBoundary>

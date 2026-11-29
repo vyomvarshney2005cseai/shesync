@@ -5,7 +5,7 @@ import { BrandIcon } from '@/components/icons/BrandIcon';
 import type { PressState } from '@/components/ds/interaction';
 import { reduceMotionNow } from '@/lib/motion';
 import { Container, DesktopPage } from './DesktopPage';
-import { Eyebrow, SerifHeading } from './Type';
+import { DesktopHero } from './DesktopHero';
 import type { SidebarPageProps } from './DesktopSidebarPage';
 
 export type { SidebarSection, SidebarPageProps } from './DesktopSidebarPage';
@@ -22,7 +22,7 @@ function scrollToSection(id: string) {
  * dashboard): a sticky left sidebar that jumps to each section, and the
  * sections as cards in a two-column grid.
  */
-export function DesktopSidebarPage({ eyebrow, title, subtitle, sections, initial, sidebarFooter }: SidebarPageProps) {
+export function DesktopSidebarPage({ eyebrow, title, subtitle, sections, initial, sidebarFooter, art, tone, actions }: SidebarPageProps) {
   const [active, setActive] = useState(initial ?? sections[0]?.id);
   useEffect(() => {
     if (!initial) return;
@@ -32,15 +32,7 @@ export function DesktopSidebarPage({ eyebrow, title, subtitle, sections, initial
 
   return (
     <DesktopPage>
-      <View style={styles.headBand}>
-        <Container style={styles.head}>
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <SerifHeading level={1} size="L">
-            {title}
-          </SerifHeading>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-        </Container>
-      </View>
+      <DesktopHero eyebrow={eyebrow} title={title} subtitle={subtitle} art={art} tone={tone} actions={actions} />
       <Container style={styles.row}>
         <View role="navigation" aria-label={`${title} sections`} style={styles.sidebar}>
           {sections.map((s) => {
@@ -85,9 +77,6 @@ export function DesktopSidebarPage({ eyebrow, title, subtitle, sections, initial
 }
 
 const styles = createStyles(() => ({
-  headBand: { backgroundColor: Theme.colors.cream, paddingTop: Theme.space.xxl, paddingBottom: Theme.space.lg },
-  head: { gap: Theme.space.xs },
-  subtitle: { ...Theme.type.bodyL, color: Theme.colors.textSecondary, maxWidth: 640 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: Theme.space.xl, paddingTop: Theme.space.md },
   sidebar: {
     width: 248,

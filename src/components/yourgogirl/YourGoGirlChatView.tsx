@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, Modal, Pressable, Alert, Share } from 'react-native';
+import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, Modal, Pressable, Alert, Share, Image } from 'react-native';
 import {
-  Sparkles,
   Send,
   Heart,
   Brain,
@@ -43,6 +42,7 @@ import type { DoctorPrepInput } from '@/lib/doctorVisitPrep';
 import { Button, Card, Chip, SkeletonLines } from '@/components/ds';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { ChatSidebar } from '@/components/yourgogirl/ChatSidebar';
+import { GIRLS } from '@/components/art/images';
 
 async function shareText(text: string) {
   try {
@@ -301,8 +301,9 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
               />
             )}
             <View style={styles.avatarRing}>
+              {/* YourGoGirl has a face: one of our illustrated women. */}
               <View style={styles.avatarCore}>
-                <Sparkles size={20} color={Theme.colors.onPrimary} />
+                <Image source={GIRLS.phone} style={styles.avatarFace} resizeMode="cover" accessibilityLabel="YourGoGirl" />
               </View>
             </View>
             <View style={styles.titleCol}>
@@ -680,11 +681,13 @@ const styles = createStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarFace: { position: 'absolute', left: -30, top: -17, width: 98, height: 131 },
   avatarCore: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Theme.colors.primary,
+    overflow: 'hidden',
+    backgroundColor: Theme.colors.archPink,
     alignItems: 'center',
     justifyContent: 'center',
   },

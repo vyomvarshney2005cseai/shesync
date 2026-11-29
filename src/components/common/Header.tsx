@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { Button } from '@/components/ds/Button';
 import { BrandIcon } from '@/components/icons/BrandIcon';
+import { PageArt } from '@/components/art/PageArt';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 interface HeaderProps {
   title?: string;
@@ -21,7 +23,8 @@ export const Header: React.FC<HeaderProps> = ({
   const userPhoto = useAppStore((s) => s.userPhoto);
   const nextPrecaution = useAppStore((s) => s.cyclePrediction?.precautionMeasures?.[0]);
   const hasCycleData = useAppStore((s) => !!s.cycle.hasCycleData);
-  const initial = (userName || 'S').charAt(0).toUpperCase();
+  const initial = (userName || 'U').trim().charAt(0).toUpperCase();
+  const bp = useBreakpoint();
 
   const handleAvatarPress = () => {
     router.push('/profile');
@@ -45,45 +48,54 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.leftCol}>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-      </View>
-
-      <View style={styles.rightCol}>
-        <View>
-          <Button
-            variant="secondary"
-            size="sm"
-            iconOnly
-            onPress={handleBellPress}
-            accessibilityLabel={hasCycleData && nextPrecaution ? 'Updates: 1 new' : 'Updates'}
-            icon={<BrandIcon name="bell" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
-            style={styles.iconBtn}
-          />
-          {hasCycleData && nextPrecaution ? <View style={styles.notificationDot} pointerEvents="none" /> : null}
+    <View>
+      <View style={styles.container}>
+        <View style={styles.leftCol}>
+          <Text style={styles.title}>{title}</Text>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
-        <Pressable
-          onPress={handleAvatarPress}
-          style={({ pressed }) => [styles.avatarHalo, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Profile and settings"
-        >
-          <View style={styles.avatarInner}>
-            {userPhoto ? (
-              <Image source={{ uri: userPhoto }} style={styles.avatarImage} />
-            ) : (
-              <Text style={styles.avatarText}>{initial}</Text>
-            )}
+
+        <View style={styles.rightCol}>
+          <View>
+            <Button
+              variant="secondary"
+              size="sm"
+              iconOnly
+              onPress={handleBellPress}
+              accessibilityLabel={hasCycleData && nextPrecaution ? 'Updates: 1 new' : 'Updates'}
+              icon={<BrandIcon name="bell" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
+              style={styles.iconBtn}
+            />
+            {hasCycleData && nextPrecaution ? <View style={styles.notificationDot} pointerEvents="none" /> : null}
           </View>
-        </Pressable>
+          <Pressable
+            onPress={handleAvatarPress}
+            style={({ pressed }) => [styles.avatarHalo, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Profile and settings"
+          >
+            <View style={styles.avatarInner}>
+              {userPhoto ? (
+                <Image source={{ uri: userPhoto }} style={styles.avatarImage} />
+              ) : (
+                <Text style={styles.avatarText}>{initial}</Text>
+              )}
+            </View>
+          </Pressable>
+        </View>
       </View>
+      {/* Phones and tablets: an illustrated banner for this page. */}
+      {bp !== 'desktop' ? (
+        <View style={styles.artWrap}>
+          <PageArt />
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const styles = createStyles(() => ({
+  artWrap: { paddingHorizontal: Theme.space.md },
   container: {
     flexDirection: 'row',
     alignItems: 'center',

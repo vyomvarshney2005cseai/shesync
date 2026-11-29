@@ -176,10 +176,12 @@ function PrivacyDashboardScreenContent() {
     return (
       <DesktopSidebarPage
         eyebrow="Your data"
+        art="shield"
+        tone="sage"
         title="Privacy dashboard"
         subtitle="What Unnmegh keeps, where it lives, and when it was last backed up."
         sections={[
-          { id: 'backup', label: 'Last backup', icon: backup.ok ? 'cloud' : 'cloudOff', node: <>{backupCard}{actions}</> },
+          { id: 'backup', label: 'Last backup', icon: backup.ok ? 'cloud' : 'cloudOff', node: <>{backupCard}{actions}</>, wide: true },
           { id: 'phone', label: 'On this phone only', icon: 'phone', node: phoneSection },
           { id: 'backed', label: 'Backed up', icon: 'cloud', node: backedSection },
           { id: 'never', label: 'Never collected', icon: 'privacy', node: neverSection },
