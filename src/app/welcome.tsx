@@ -22,6 +22,7 @@ import { reduceMotionNow, useReduceMotion } from '@/lib/motion';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { Button, ScreenSkeleton } from '@/components/ds';
 import { WelcomeHero } from '@/components/art/WelcomeArt';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 /** Three real app screens, one promise each (shown once, on a new phone). */
 const SLIDES = [
@@ -144,6 +145,8 @@ function StartPanel({ pageWidth, windowHeight }: { pageWidth: number; windowHeig
   const startGuest = useAppStore((s) => s.startGuest);
   const setWelcomeSeen = useSettingsStore((s) => s.setWelcomeSeen);
   const still = useReduceMotion();
+  // On laptops the illustrated left half already shows the women.
+  const desktop = useBreakpoint() === 'desktop';
   const [appear] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -167,9 +170,9 @@ function StartPanel({ pageWidth, windowHeight }: { pageWidth: number; windowHeig
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={[styles.startContent, { width: pageWidth }]} bounces={false} showsVerticalScrollIndicator={false}>
-        <WelcomeHero width={heroWidth} pageColor={themed(PAGE_BG)} mistColor={themed('#FFFFFF')} />
+        {desktop ? null : <WelcomeHero width={heroWidth} pageColor={themed(PAGE_BG)} mistColor={themed('#FFFFFF')} />}
 
-        <View style={styles.badge}>
+        <View style={[styles.badge, desktop && styles.badgeDesktop]}>
           <Image source={require('@/../assets/images/logo.png')} style={styles.badgeLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
 
@@ -264,6 +267,7 @@ const styles = createStyles(() => ({
     borderWidth: 3,
     borderColor: PAGE_BG,
   },
+  badgeDesktop: { marginTop: 0 },
   badgeLogo: { width: 46, height: 46, borderRadius: 12 },
   startBody: { width: '100%', paddingHorizontal: 4, alignItems: 'center' },
   startTitle: { fontSize: 28, fontWeight: '900', color: '#1F1530', marginTop: 12, letterSpacing: -0.6, textAlign: 'center' },

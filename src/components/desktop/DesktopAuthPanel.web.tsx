@@ -2,7 +2,8 @@ import React from 'react';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { Check } from 'lucide-react-native';
-import { Theme, createStyles } from '@/constants/theme';
+import { Theme, createStyles, themed } from '@/constants/theme';
+import { WelcomeHero } from '@/components/art/WelcomeArt';
 import type { PressState } from '@/components/ds/interaction';
 import { ROUTES } from '@/lib/routes';
 import { Arch } from './Arch';
@@ -40,9 +41,15 @@ export function DesktopAuthPanel() {
           {c.title}
         </Text>
         <Text style={styles.body}>{c.body}</Text>
+        {pathname === '/welcome' ? (
+          <View style={styles.heroRow}>
+            <WelcomeHero width={width >= 1280 ? 440 : 380} pageColor={Theme.colors.blush} mistColor={themed('#FFFFFF')} />
+          </View>
+        ) : (
         <View style={styles.artRow}>
           <Arch image={ART[c.art]} label={ART_LABELS[c.art]} width={archW} height={Math.round(archW * 1.15)} tone={c.tone} botanical="left" dots="right" tape={false} />
         </View>
+        )}
         <View style={styles.points}>
           {POINTS.map((p) => (
             <View key={p} style={styles.point}>
@@ -69,6 +76,7 @@ const styles = createStyles(() => ({
   wordmark: { fontFamily: Theme.fonts.serif, fontSize: 26, lineHeight: 32, color: Theme.colors.plumInk, fontWeight: '600' },
   title: { fontFamily: Theme.fonts.serif, ...Theme.type.displayL, color: Theme.colors.plumInk, fontWeight: '600' },
   body: { ...Theme.type.bodyL, color: Theme.colors.textSecondary },
+  heroRow: { alignItems: 'center', marginVertical: Theme.space.md },
   artRow: { alignItems: 'center', marginVertical: Theme.space.lg, paddingHorizontal: 60 },
   points: { gap: 8 },
   point: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.xs },
