@@ -7,7 +7,7 @@ import type {
   HealthScores,
   CyclePhase,
 } from '@/types';
-import { daysAgoKey, daysSinceKey, parseDateKey } from '@/lib/dates';
+import { daysAgoKey, daysSinceKey, parseDateKey, toDateKey } from '@/lib/dates';
 
 /**
  * Enhanced Clinical Cycle Prediction & Precision Precaution Engine
@@ -54,6 +54,7 @@ export function calculateCyclePredictionAndPrecautions(
   });
 
   let avgCycleLength = Math.round(weightedSum / totalWeight) || 28;
+  const weightedLength = avgCycleLength;
 
   // Calibrate cycle length using assessment questionnaire if user indicated non-standard rhythm
   if (answers['q1']) {
@@ -158,6 +159,7 @@ export function calculateCyclePredictionAndPrecautions(
 
   let daysUntilNextPeriod: number;
   let nextPeriodDateObj: Date;
+  let overdue: 'late' | 'soon' | undefined;
 
   if (rawDaysUntil > 0) {
     daysUntilNextPeriod = rawDaysUntil;
@@ -173,9 +175,11 @@ export function calculateCyclePredictionAndPrecautions(
           ? 1
           : Math.min(6, Math.max(2, Math.round(variance || 3)));
       daysUntilNextPeriod = imminentDays;
+      overdue = 'soon';
       nextPeriodDateObj = new Date(todayMidnight.getTime() + daysUntilNextPeriod * 86400000);
     } else {
       daysUntilNextPeriod = rawDaysUntil; // negative count represents overdue days
+      overdue = 'late';
       nextPeriodDateObj = new Date(lastPeriodStartMidnight.getTime() + avgCycleLength * 86400000);
     }
   }
@@ -481,5 +485,25 @@ export function calculateCyclePredictionAndPrecautions(
     cyclePhaseBreakdown,
     userFriendlyInsights,
     healthScores,
+    basis: {
+      lastPeriodStart: toDateKey(lastPeriodStartMidnight),
+      lengths: validCycles.map((c) => c.lengthDays || 28),
+      weightedLength,
+      lengthUsed: avgCycleLength,
+      answer:
+        avgCycleLength !== weightedLength
+          ? answers['q1'] === 'q1_opt2'
+            ? 'short'
+            : answers['q1'] === 'q1_opt3'
+            ? 'long'
+            : answers['q1'] === 'q1_opt5'
+            ? 'absent'
+            : 'irregular'
+          : undefined,
+      spreadDays: Math.round(spread),
+      ovulationDay: ovulationCycleDay,
+      overdue,
+      defaults: !cycles || cycles.length === 0,
+    },
   };
 }

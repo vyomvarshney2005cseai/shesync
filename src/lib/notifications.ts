@@ -34,6 +34,10 @@ export interface NotificationInput {
 
 /** What's new in Unnmegh (shown until seen). */
 export const WHATS_NEW: AppNotification[] = [
+  { id: 'new-why-dates', kind: 'new', icon: 'calendar', tone: 'rose', title: 'Why this date?', body: 'Every prediction now explains itself: “We expect your period on the 14th because…”.', action: { label: 'Open calendar', href: '/log-cycle' } },
+  { id: 'new-food', kind: 'new', icon: 'food', tone: 'amber', title: 'Indian food for your cycle', body: 'Dal, ragi, jaggery and greens — a simple plate for every phase.', action: { label: 'Open food guide', href: '/food' } },
+  { id: 'new-myths', kind: 'new', icon: 'myths', tone: 'lilac', title: 'Myths, gently answered', body: 'Beliefs many of us grew up with, answered with respect — never mocked.', action: { label: 'Read the myths', href: '/myths' } },
+  { id: 'new-affordable', kind: 'new', icon: 'clinic', tone: 'mint', title: 'Affordable care nearby', body: 'Find Jan Aushadhi Kendras (₹1 pads), government clinics and free helplines.', action: { label: 'Find care', href: '/affordable-care' } },
   { id: 'new-hindi', kind: 'new', icon: 'language', tone: 'lilac', title: 'Unnmegh now speaks Hindi', body: 'Switch the whole app to हिन्दी in Settings → Language.', action: { label: 'Change language', href: '/settings?section=language' } },
   { id: 'new-avatar', kind: 'new', icon: 'profile', tone: 'rose', title: 'Pick your avatar', body: 'Choose one of our illustrated girls as your profile picture.', action: { label: 'Open Profile', href: '/profile' } },
   { id: 'new-pad-guide', kind: 'new', icon: 'padCare', tone: 'rose', title: 'Which pad is best for you?', body: 'Pad Care now recommends good-quality cotton and organic pads, shows how to read the packet, and reminds you to change every 4–6 hours.', action: { label: 'Open Pad Care', href: '/pad-care' } },

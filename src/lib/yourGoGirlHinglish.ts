@@ -112,7 +112,7 @@ export const HINGLISH: Record<string, T> = {
         : `— yeh lagbhag **${Math.abs(d)} din late** hai`;
     return {
       text: `Aapki saved dates ke hisaab se agla period ${when} expected hai.${c.isIrregular ? '\n\nAapke cycles kaafi badalte hain, isliye isko kuch din aage-peeche ka rough window samjho.' : ''}`,
-      why: 'Prediction aapke recent cycles ki average length se hota hai. Stress, bimaari, travel aur neend ya khaane mein bada badlaav period ko kuch din khiska sakta hai.',
+      why: `${c.whyNext ? `${c.whyNext.hinglish} ` : 'Prediction aapke recent cycles ki average length se hota hai. '}Stress, bimaari, travel aur neend ya khaane mein bada badlaav period ko kuch din khiska sakta hai.`,
       steps:
         d >= 0 && d <= 5
           ? ['Is hafte bag mein pad ya cup rakho.', 'Cramps hote hain toh heat pad ready rakho aur time par khana khao.', 'Jis din shuru ho, log kar dena — agla prediction aur sahi hoga.']

@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import { Card } from '@/components/ds';
+import { PredictionWhyLine } from '@/components/cycle/PredictionWhy';
 
 export const CyclePredictionBanner: React.FC = () => {
   const cyclePrediction = useAppStore((s) => s.cyclePrediction);
@@ -64,6 +65,8 @@ export const CyclePredictionBanner: React.FC = () => {
             </View>
           </View>
         </View>
+
+        <PredictionWhyLine prediction={cyclePrediction} />
 
         {cyclePrediction.approximateDates ? (
           <Text style={styles.approxText}>

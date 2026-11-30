@@ -338,6 +338,28 @@ export const BRAND_ICONS = {
       { p: 'M3.9 9.3h16.2M3.9 14.7h16.2' },
     ],
   },
+  food: {
+    motion: 'bounce',
+    shapes: [
+      { p: 'M3.8 12h16.4a8.2 8.2 0 0 1-16.4 0z', paint: 'both' },
+      { p: 'M8.5 20.3h7' },
+      { p: 'M9 8.6c0-1.3 1.1-1.6 1.1-2.9M13.4 8.6c0-1.3 1.1-1.6 1.1-2.9' },
+    ],
+  },
+  myths: {
+    motion: 'tilt',
+    shapes: [
+      { p: 'M5 4.5h14a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-7.6L7 20.2v-3.5H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z', paint: 'both' },
+      { p: 'M8.4 10.7l2.4 2.3 4.8-4.6' },
+    ],
+  },
+  clinic: {
+    motion: 'bounce',
+    shapes: [
+      { p: 'M12 21.2s-6.8-5.7-6.8-11.3a6.8 6.8 0 0 1 13.6 0c0 5.6-6.8 11.3-6.8 11.3z', paint: 'both' },
+      { p: 'M12 6.6v6.4M8.8 9.8h6.4' },
+    ],
+  },
 } satisfies Record<string, { motion: IconMotion; shapes: Shape[] }>;
 
 export type BrandIconName = keyof typeof BRAND_ICONS;
@@ -353,6 +375,7 @@ export const BRAND_ICON_LABELS: Record<BrandIconName, string> = {
   account: 'Account', privacy: 'Privacy', bell: 'Reminders', data: 'Your data', about: 'About', lock: 'App lock',
   eye: 'Visibility', cloud: 'Backed up', cloudOff: 'Not backed up', phone: 'On this phone', exportData: 'Export data',
   appearance: 'Appearance', update: 'Updates', trash: 'Delete', logout: 'Sign out', mail: 'Email', language: 'Language',
+  food: 'Indian food', myths: 'Myths and facts', clinic: 'Affordable care',
 };
 
 /**

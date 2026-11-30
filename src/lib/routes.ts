@@ -26,4 +26,7 @@ export const ROUTES = {
   report: r('/report'),
   calendar: r('/log-cycle'),
   notifications: r('/notifications'),
+  myths: r('/myths'),
+  food: r('/food'),
+  affordableCare: r('/affordable-care'),
 };

@@ -133,6 +133,30 @@ export interface CyclePrediction {
   cyclePhaseBreakdown?: CyclePhaseBreakdown;
   userFriendlyInsights?: UserFriendlyInsight[];
   healthScores?: HealthScores;
+  /** What the prediction was worked out from — shown as “why this date?”. */
+  basis?: PredictionBasis;
+}
+
+/** The numbers behind a prediction, so Unnmegh can explain every date. */
+export interface PredictionBasis {
+  /** Date key (YYYY-MM-DD) of the first day of her last period. */
+  lastPeriodStart: string;
+  /** Cycle lengths used, most recent first. */
+  lengths: number[];
+  /** Recent-weighted average of those lengths, before any answer from her check-up. */
+  weightedLength: number;
+  /** The cycle length used for the prediction. */
+  lengthUsed: number;
+  /** Her check-up answer about how often periods come, when it changed the length. */
+  answer?: 'short' | 'long' | 'irregular' | 'absent';
+  /** Give-or-take in days. */
+  spreadDays: number;
+  /** Day of the cycle we expect ovulation on. */
+  ovulationDay: number;
+  /** The period is later than the usual length: 'late' (regular) or 'soon' (irregular, shown as due within days). */
+  overdue?: 'late' | 'soon';
+  /** No saved dates: the numbers are defaults. */
+  defaults?: boolean;
 }
 
 // ─── Mood & Symptom Logging ─────────────────────────────────

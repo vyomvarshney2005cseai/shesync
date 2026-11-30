@@ -97,6 +97,10 @@ function PadCareDashboard() {
       {/* ── Which pad to choose ── */}
       <SectionHeader title="Pads we recommend" subtitle="Soft, cotton or organic, unscented — kinder to your skin" />
       <RecommendedPads />
+      <Card tone="mint" onPress={() => router.push(ROUTES.affordableCare)} accessibilityLabel="On a budget? Jan Aushadhi Suvidha pads cost ₹1 per pad. Find a Jan Aushadhi Kendra" style={{ marginBottom: 12 }}>
+        <Text style={uiStyles.strong}>On a budget? Pads for ₹1</Text>
+        <Text style={[uiStyles.body, { marginTop: 4 }]}>Jan Aushadhi Suvidha pads cost ₹1 per pad at government Jan Aushadhi Kendras. Find one near you →</Text>
+      </Card>
 
       <SectionHeader title="Read the back of the packet" subtitle="10 things that tell you a pad’s quality — tap each one" />
       <PacketChecks />

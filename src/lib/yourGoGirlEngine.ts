@@ -30,6 +30,7 @@ import {
   type Reply,
   type ReplyCtx,
 } from '@/lib/yourGoGirlKnowledge';
+import { dayMonth, explainPrediction } from '@/lib/predictionWhy';
 
 /**
  * YourGoGirl — built-in counsellor (works offline, no API key, nothing leaves
@@ -249,6 +250,19 @@ export function matchIntent(text: string, mode: CounsellorMode = 'empathetic_cou
 
 // ─── Context ────────────────────────────────────────────────
 
+/** The reason behind the predicted date, for the chat's “why”. */
+function whyNext(p: CounsellorContext['cyclePrediction']): ReplyCtx['whyNext'] {
+  const en = explainPrediction(p, 'en');
+  const hi = explainPrediction(p, 'hi');
+  const b = p?.basis;
+  if (!en || !hi || !b) return undefined;
+  return {
+    en: en.short,
+    hi: hi.short,
+    hinglish: `Kyunki aapka last period ${dayMonth(b.lastPeriodStart, 'en')} ko shuru hua aur aapka cycle lagbhag ${b.lengthUsed} din ka hai.`,
+  };
+}
+
 function buildReplyCtx(text: string, ctx: CounsellorContext): ReplyCtx {
   const sig = recentSignals(ctx.symptomLogs);
   const p = ctx.cyclePrediction;
@@ -265,6 +279,7 @@ function buildReplyCtx(text: string, ctx: CounsellorContext): ReplyCtx {
     ovulationWindow: hasCycleData ? p?.ovulationWindow : undefined,
     fertileWindow: hasCycleData ? p?.fertileWindow : undefined,
     cycleLength: hasCycleData ? p?.predictedCycleLength : undefined,
+    whyNext: hasCycleData ? whyNext(p) : undefined,
     recentPain: sig.pain,
     recentFlow: sig.flow,
     recentMood: sig.mood,

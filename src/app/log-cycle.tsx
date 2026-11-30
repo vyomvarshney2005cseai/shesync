@@ -16,6 +16,7 @@ import { addDaysToKey, todayKey } from '@/lib/dates';
 import { withTypicalLength } from '@/lib/periodDates';
 import { SkipStepLink } from '@/components/common/SkipStepLink';
 import { calculateCyclePredictionAndPrecautions } from '@/constants/cyclePrediction';
+import { PredictionWhyCard } from '@/components/cycle/PredictionWhy';
 import { recentSignals } from '@/lib/recent';
 import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { YearCycleCalendar } from '@/components/cycle/YearCycleCalendar';
@@ -240,6 +241,7 @@ export default function LogCycleScreen() {
             </Text>
           </View>
         </View>
+        <PredictionWhyCard prediction={prediction} />
       </View>
       ) : null}
     </>

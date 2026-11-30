@@ -25,6 +25,8 @@ export interface ReplyCtx {
   ovulationWindow?: string;
   fertileWindow?: string;
   cycleLength?: number;
+  /** “Because your last period began on … and your cycle is about … days” in English, Hindi and Hinglish. */
+  whyNext?: { en: string; hi: string; hinglish: string };
   recentPain: number | null;
   recentFlow: string;
   recentMood: number | null;
@@ -332,7 +334,7 @@ const CYCLE: Intent[] = [
         d > 1 ? `in about **${d} days** (around **${c.nextPeriodDate}**)` : d === 1 ? `**tomorrow** (around ${c.nextPeriodDate})` : d === 0 ? `**around today**` : `— it's about **${Math.abs(d)} day${Math.abs(d) > 1 ? 's' : ''} late**`;
       return {
         text: `Based on your saved dates, your next period is due ${when}.${c.isIrregular ? '\n\nYour cycles vary quite a bit, so treat this as a rough window of a few days either side.' : ''}`,
-        why: 'Predictions use the average of your recent cycle lengths. Stress, illness, travel and big changes in sleep or food can shift a period by several days.',
+        why: `${c.whyNext ? `${c.whyNext.en} ` : 'Predictions use the average of your recent cycle lengths. '}Stress, illness, travel and big changes in sleep or food can shift a period by several days.`,
         steps:
           d >= 0 && d <= 5
             ? ['Keep a pad or cup in your bag this week.', 'If you usually get cramps, keep a heat pad ready and eat regular meals.', 'Log the day it starts so the next prediction gets sharper.']

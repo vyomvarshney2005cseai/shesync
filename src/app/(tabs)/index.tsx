@@ -10,6 +10,7 @@ import { QuickSquares } from '@/components/home/QuickSquares';
 import { FeatureSquares } from '@/components/home/FeatureSquares';
 import { ReferralStatusCard } from '@/components/home/ReferralStatusCard';
 import { MythBusterCard } from '@/components/home/MythBusterCard';
+import { TodaysPlateCard } from '@/components/home/TodaysPlateCard';
 import { FocusAreasCard } from '@/components/home/FocusAreasCard';
 import { GuestBackupCard } from '@/components/home/GuestBackupCard';
 import { CardBoundary } from '@/components/errors/FriendlyError';
@@ -71,6 +72,7 @@ export default function HomeScreen() {
                   <CardBoundary><CyclePredictionBanner /></CardBoundary>
                   <CardBoundary><QuickActionGrid onAction={handleQuickAction} /></CardBoundary>
                   <CardBoundary><FocusAreasCard /></CardBoundary>
+                  <CardBoundary><TodaysPlateCard /></CardBoundary>
                   <CardBoundary><MythBusterCard /></CardBoundary>
                 </TwoColumn>
                 <View style={styles.sectionHead}>
@@ -85,6 +87,7 @@ export default function HomeScreen() {
                 <TwoColumn columns={tablet ? 2 : 1}>
                   <CardBoundary><QuickSquares /></CardBoundary>
                   <CardBoundary><MythBusterCard /></CardBoundary>
+                  <CardBoundary><TodaysPlateCard /></CardBoundary>
                 </TwoColumn>
                 <View style={styles.sectionHead}>
                   <Text style={styles.sectionTitle}>Explore Unnmegh</Text>

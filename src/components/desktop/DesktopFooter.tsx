@@ -14,6 +14,9 @@ const COLUMNS: { title: string; links: { label: string; href: Href }[] }[] = [
       { label: 'YourGoGirl', href: '/your-go-girl' as Href },
       { label: 'Pad Care', href: '/pad-care' as Href },
       { label: 'Mind & SOS', href: '/mind' as Href },
+      { label: 'Indian food', href: '/food' as Href },
+      { label: 'Myths & facts', href: '/myths' as Href },
+      { label: 'Affordable care', href: '/affordable-care' as Href },
     ],
   },
   {

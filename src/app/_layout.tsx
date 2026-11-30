@@ -177,6 +177,9 @@ export default function RootLayout() {
               <Stack.Screen name="settings" options={push} />
               <Stack.Screen name="privacy-dashboard" options={push} />
               <Stack.Screen name="notifications" options={push} />
+              <Stack.Screen name="myths" options={push} />
+              <Stack.Screen name="food" options={push} />
+              <Stack.Screen name="affordable-care" options={push} />
             </Stack>
         </View>
         <UpdateBanner />

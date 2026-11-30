@@ -102,6 +102,13 @@ export default function CareConnectScreen() {
           </Card>
         ) : null}
 
+        {/* Affordable care: Jan Aushadhi, ₹1 pads, government clinics */}
+        <Card tone="mint" onPress={() => router.push(ROUTES.affordableCare)} accessibilityLabel="Affordable care nearby. Jan Aushadhi Kendras, ₹1 pads and free government clinics" style={styles.status}>
+          <Text style={[styles.statusLabel, { color: Theme.colors.strainOptimal }]}>ON A BUDGET?</Text>
+          <Text style={styles.statusTitle}>Affordable care nearby →</Text>
+          <Text style={styles.statusSub}>Jan Aushadhi Kendras (cheaper medicines, ₹1 pads), government clinics and free helplines.</Text>
+        </Card>
+
         {/* ── Gynaecologist ── */}
         <SectionTitle icon={<Stethoscope size={18} color={Theme.colors.primary} />} title="Talk to a gynaecologist" />
         {GYNAE_SERVICES.map((s) => (
