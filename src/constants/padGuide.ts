@@ -19,60 +19,86 @@ export interface PadPick {
   name: string;
   /** What kind of pad it is. */
   kind: string;
-  /** Why it is a good pick (from the brand / pack). */
+  /** Why it is a good pick (from the brand / pack / seller listings). */
   points: string[];
   /** Good for whom. */
   goodFor: string;
+  /** Words to search in each shop. */
+  query: string;
+  /** The brand's own shop, if it has one. */
+  site?: { name: string; url: string };
 }
 
-/** Pads we recommend: cotton or organic, unscented, from brands that list what is inside. */
+/**
+ * Pads we recommend: cotton or organic cotton next to the skin, unscented, from
+ * brands that list what is inside. Details checked on 30 Nov 2026 against the
+ * brands' and sellers' product pages. Whatever the pack says, change every 4–6 hours.
+ */
 export const RECOMMENDED_PADS: PadPick[] = [
   {
     id: 'peesafe',
-    name: 'Pee Safe — 100% Organic Cotton pads',
-    kind: 'Organic cotton · biodegradable',
+    name: 'Pee Safe 100% Organic Cotton pads',
+    kind: 'Organic cotton · bamboo core · biodegradable',
     points: [
-      'Top sheet of 100% organic cotton and a core of bamboo fibre.',
+      'Top sheet of 100% organic cotton, with a bamboo-fibre core.',
       'Biodegradable, and each pad comes in its own disposal bag.',
       'The brand says they are free from parabens and synthetic latex.',
-      'Comes in Regular and Overnight sizes.',
+      'Regular and Overnight sizes.',
     ],
     goodFor: 'Sensitive skin and girls who get rashes from plastic-feel pads.',
+    query: 'pee safe organic cotton sanitary pads',
+    site: { name: 'peesafe.com', url: 'https://www.peesafe.com' },
+  },
+  {
+    id: 'plush',
+    name: 'Plush 100% Pure Cotton pads',
+    kind: '100% U.S. cotton · ultra-thin',
+    points: [
+      'Made from 100% U.S. cotton, with a soft cotton top sheet.',
+      'The brand says they are free from chlorine, fragrance, added colours and parabens.',
+      'Offers a money-back “rash-free guarantee”.',
+      'XL and XXL for medium to heavy flow, plus panty liners; a 240 mm pad for teens.',
+    ],
+    goodFor: 'Girls who want pure cotton in a thin pad, and teens.',
+    query: 'plush 100% pure cotton sanitary pads',
+    site: { name: 'plushforher.com', url: 'https://plushforher.com' },
+  },
+  {
+    id: 'flawsome',
+    name: 'Flawsome 100% Organic Cotton pads',
+    kind: 'Organic cotton top · chlorine-free core',
+    points: [
+      'Top layer of 100% organic cotton; the core is bleached without elemental chlorine (ECF).',
+      'Hypoallergenic and toxin-free, says the brand.',
+      'Each pad individually wrapped, with eco-friendly disposal bags.',
+      'Sizes up to XXL for day and night.',
+    ],
+    goodFor: 'Rash-prone skin and long, heavy days.',
+    query: 'flawsome organic cotton sanitary pads',
   },
   {
     id: 'nua',
-    name: 'Nua — rash-free pads',
-    kind: 'Ultra-thin · fragrance-free · cotton range',
+    name: 'Nua Cotton pads',
+    kind: 'Cotton range · fragrance-free',
     points: [
-      'No perfume and no prints on the top layer, to avoid rashes.',
+      'Unscented, with no prints or perfume on the top layer, to avoid rashes.',
       'Dermatologically tested; the brand says they are free of phthalates and VOCs.',
-      'Wider back for leak protection, and paper disposal covers in the pack.',
-      'Light, medium and heavy (XL, XXXL night) sizes, and a cotton range.',
+      'Wider back for leaks, and paper disposal covers in the pack.',
+      'Sizes up to XXXL for nights.',
     ],
     goodFor: 'Everyday comfort and heavy-flow nights.',
+    query: 'nua cotton sanitary pads',
+    site: { name: 'nuawoman.com', url: 'https://nuawoman.com' },
   },
-  {
-    id: 'cotton',
-    name: '100% cotton pads (any trusted brand)',
-    kind: 'Cotton top sheet · breathable',
-    points: [
-      'A cotton top sheet lets air through and stays softer than a plastic mesh.',
-      'Look for “100% cotton top sheet” written on the pack, not just “cotton feel”.',
-      'Choose unscented ones in the right size for your flow.',
-    ],
-    goodFor: 'Hot weather, long college days and anyone who feels sweaty or itchy.',
-  },
-  {
-    id: 'organic',
-    name: 'Certified organic pads (any trusted brand)',
-    kind: 'Organic cotton · chlorine-free',
-    points: [
-      'Made with organically grown cotton — look for a certificate such as GOTS on the pack.',
-      'Usually bleached without chlorine (written as “chlorine-free”, TCF or ECF).',
-      'Often biodegradable, with a paper or plant-based wrapper.',
-    ],
-    goodFor: 'Girls who want fewer chemicals and less plastic.',
-  },
+];
+
+/** Where to buy a recommended pad: each shop's search for that pad (real links, nothing tracked). */
+const plus = (q: string) => encodeURIComponent(q.trim()).replace(/%20/g, '+');
+export const PAD_SHOPS: { id: string; name: string; url: (q: string) => string }[] = [
+  { id: 'amazon', name: 'Amazon', url: (q) => `https://www.amazon.in/s?k=${plus(q)}&ref=nb_sb_noss` },
+  { id: 'flipkart', name: 'Flipkart', url: (q) => `https://www.flipkart.com/search?q=${plus(q)}` },
+  { id: 'nykaa', name: 'Nykaa', url: (q) => `https://www.nykaa.com/search/result/?q=${plus(q)}` },
+  { id: 'onemg', name: 'Tata 1mg', url: (q) => `https://www.1mg.com/search/all?name=${encodeURIComponent(q.trim())}` },
 ];
 
 /** Read the back of the packet: what each line tells you about quality. */
@@ -90,4 +116,7 @@ export const PACKET_CHECKS: { title: string; what: string }[] = [
 ];
 
 export const PAD_GUIDE_NOTE =
-  'These are suggestions from what the brands state, not paid ads. No pad is proven completely “chemical-free”, so whichever you choose, read the packet, change on time and notice how your skin feels.';
+  'Picked for cotton or organic cotton next to the skin, no fragrance and clear labels — from what the brands and sellers state, not paid ads. Unnmegh earns nothing from these links. No pad is proven 100% “chemical-free”, so read the packet, change every 4–6 hours and notice how your skin feels.';
+
+/** Shown on every recommended pad. */
+export const PAD_HOURS_BADGE = 'Change every 4–6 hours';

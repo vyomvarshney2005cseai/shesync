@@ -1,3 +1,10 @@
+# Unnmegh — named cotton pads with places to buy them (30 Nov 2026, evening)
+
+- **Pads we recommend** now names four researched pads, each with cotton or organic cotton next to the skin and no fragrance: **Pee Safe 100% Organic Cotton**, **Plush 100% Pure Cotton**, **Flawsome 100% Organic Cotton** and **Nua Cotton**. Each card lists what the brand/sellers state (materials, chlorine/fragrance/paraben-free claims, sizes) and who it suits.
+- Every card carries a **“Change every 4–6 hours”** badge (some packs say 6–8 hours; we keep the safer 4–6).
+- Under each pad: **Buy** links to the brand’s own site (where it has one), Amazon, Flipkart, Nykaa and Tata 1mg, searching for that exact pad. Real links on the website (new tab), phone browser/app in the app. Unnmegh earns nothing from them.
+- Hindi for all of it. Tests updated (unit 17/17, web 14/14).
+
 # Unnmegh — avatars of every colour, a pad guide instead of shop links (30 Nov 2026, later)
 
 - **Avatars for girls of every colour**: pick one of 8 skin tones (very light to deep) and one of 8 looks — long hair, bun with bindi, curly, bob, side braid, headscarf, short, ponytail. Our own drawing (`src/components/art/DrawnGirl.tsx`), stored as `drawn:<tone>:<look>`; the 7 painted girls are still there.

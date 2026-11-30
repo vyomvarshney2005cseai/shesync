@@ -89,18 +89,19 @@ test('profile: choose an illustrated avatar', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Choose your avatar' }).getByRole('radio', { name: 'Headscarf' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('pad care: 4–6 hours card, recommended pads and how to read the packet — no shop links', async ({ page }) => {
+test('pad care: 4–6 hours, recommended cotton pads with shop links, and how to read the packet', async ({ page }) => {
   await open(page, '/pad-care', 390, 844);
   await expect(page.getByText('IDEAL TIME FOR ONE PAD', { exact: true })).toBeVisible();
-  await expect(page.getByText('4–6 hours', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Change your pad every 4–6 hours', { exact: true })).toBeVisible();
-  for (const t of ['Pee Safe — 100% Organic Cotton pads', 'Nua — rash-free pads', '100% cotton pads (any trusted brand)', 'Certified organic pads (any trusted brand)']) {
+  for (const t of ['Pee Safe 100% Organic Cotton pads', 'Plush 100% Pure Cotton pads', 'Flawsome 100% Organic Cotton pads', 'Nua Cotton pads']) {
     await expect(page.getByText(t, { exact: true })).toBeAttached();
   }
-  await expect(page.getByText('Read the back of the packet', { exact: true })).toBeAttached();
+  await expect(page.getByText('Change every 4–6 hours', { exact: true })).toHaveCount(4);
+  await expect(page.getByRole('link', { name: 'Pee Safe 100% Organic Cotton pads on Amazon' })).toHaveAttribute('href', 'https://www.amazon.in/s?k=pee+safe+organic+cotton+sanitary+pads&ref=nb_sb_noss');
+  await expect(page.getByRole('link', { name: 'Plush 100% Pure Cotton pads on plushforher.com' })).toHaveAttribute('target', '_blank');
+  await expect(page.getByRole('link', { name: /Nua Cotton pads on Nykaa/ })).toHaveAttribute('href', /nykaa\.com\/search\/result\/\?q=nua\+cotton\+sanitary\+pads/);
   await page.getByRole('button', { name: /Fragrance-free/ }).click();
   await expect(page.getByText(/Perfume adds chemicals/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /on Amazon/ })).toHaveCount(0);
 });
 
 test('words, not numbers: pain words in the check-in and word ratings for pads', async ({ page }) => {

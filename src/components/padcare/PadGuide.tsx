@@ -1,8 +1,27 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { Check, ChevronDown, ChevronUp, Clock } from 'lucide-react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { Check, ChevronDown, ChevronUp, Clock, ExternalLink } from 'lucide-react-native';
 import { Theme, createStyles, fixedColor } from '@/constants/theme';
-import { PACKET_CHECKS, PAD_GUIDE_NOTE, PAD_HOURS, RECOMMENDED_PADS } from '@/constants/padGuide';
+import { PACKET_CHECKS, PAD_GUIDE_NOTE, PAD_HOURS, PAD_HOURS_BADGE, PAD_SHOPS, RECOMMENDED_PADS } from '@/constants/padGuide';
+import type { PressState } from '@/components/ds/interaction';
+import { openUrl } from '@/lib/openExternal';
+
+const WEB = Platform.OS === 'web';
+
+/** A shop link: a real link on the website, the phone's browser/app in the app. */
+function BuyLink({ label, url, a11y }: { label: string; url: string; a11y: string }) {
+  const linkProps = WEB ? ({ href: url, hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } } as object) : {};
+  return (
+    <Pressable {...linkProps} onPress={WEB ? undefined : () => void openUrl(url)} accessibilityRole="link" accessibilityLabel={a11y} style={styles.buyHit}>
+      {(p: PressState) => (
+        <View style={[styles.buy, (p.hovered || p.pressed) && styles.buyOn]}>
+          <Text style={styles.buyText}>{label}</Text>
+          <ExternalLink size={13} color={Theme.colors.primaryDark} />
+        </View>
+      )}
+    </Pressable>
+  );
+}
 
 /** "Change your pad every 4–6 hours" — its own card, so no one misses it. */
 export function PadHoursCard() {
@@ -36,6 +55,10 @@ export function RecommendedPads() {
         <View key={p.id} style={styles.pick}>
           <Text style={styles.pickName}>{p.name}</Text>
           <Text style={styles.pickKind}>{p.kind}</Text>
+          <View style={styles.badge}>
+            <Clock size={14} color={Theme.colors.primaryDark} />
+            <Text style={styles.badgeText}>{PAD_HOURS_BADGE}</Text>
+          </View>
           {p.points.map((x) => (
             <View key={x} style={styles.row}>
               <Check size={16} color={Theme.colors.primary} style={{ marginTop: 3 }} />
@@ -46,6 +69,13 @@ export function RecommendedPads() {
             <Text style={styles.goodForLabel}>Good for: </Text>
             {p.goodFor}
           </Text>
+          <Text style={styles.buyLabel}>{`Buy ${p.name}`}</Text>
+          <View style={styles.buys}>
+            {p.site ? <BuyLink label={p.site.name} url={p.site.url} a11y={`${p.name} on ${p.site.name}`} /> : null}
+            {PAD_SHOPS.map((shop) => (
+              <BuyLink key={shop.id} label={shop.name} url={shop.url(p.query)} a11y={`${p.name} on ${shop.name}`} />
+            ))}
+          </View>
         </View>
       ))}
       <Text style={styles.note}>{PAD_GUIDE_NOTE}</Text>
@@ -113,6 +143,14 @@ const styles = createStyles(() => ({
   pickKind: { fontSize: 13, fontWeight: '700', color: Theme.colors.primaryDark, marginBottom: 2 },
   goodFor: { fontSize: 14, lineHeight: 20, color: Theme.colors.textSecondary, marginTop: 2 },
   goodForLabel: { fontWeight: '800', color: Theme.colors.textPrimary },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: Theme.colors.blush, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { fontSize: 13, fontWeight: '800', color: Theme.colors.primaryDark },
+  buyLabel: { fontSize: 13, fontWeight: '800', color: Theme.colors.textSecondary, marginTop: 6 },
+  buys: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  buyHit: { borderRadius: 999 },
+  buy: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: Theme.colors.primaryLight },
+  buyOn: { backgroundColor: Theme.colors.blush, borderColor: Theme.colors.primary },
+  buyText: { fontSize: 14, fontWeight: '700', color: Theme.colors.primaryDark },
   note: { fontSize: 13, lineHeight: 19, color: Theme.colors.textSecondary },
   packet: {
     backgroundColor: Theme.colors.card,

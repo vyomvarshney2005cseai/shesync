@@ -27,6 +27,8 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(\d+) of (\d+) done$/, (m) => `${m[2]} में से ${m[1]} पूरे`],
   [/^Details for Sync, (\d+) of (\d+) done$/, (m) => `सिंक के लिए जानकारी, ${m[2]} में से ${m[1]} पूरे`],
   [/^Search “(.+)” on:$/, (m) => `“${trExact(m[1]) ?? m[1]}” यहाँ खोजें:`],
+  [/^Buy (.+)$/, (m) => `${trExact(m[1]) ?? m[1]} ख़रीदें`],
+  [/^(.+ pads) on (.+)$/, (m) => `${m[2]} पर ${trExact(m[1]) ?? m[1]}`],
   [/^Next: (.+)$/, (m) => `अगला: ${trExact(m[1]) ?? m[1]}`],
   [/^Start — fresh (.+) on$/, (m) => `शुरू करें — नया ${trExact(m[1]) ?? m[1]} लगाया`],
   [/^Daytime · up to (\d+) h for a (.+)$/, (m) => `दिन में · ${trExact(m[2]) ?? m[2]} के लिए ज़्यादा से ज़्यादा ${m[1]} घंटे`],

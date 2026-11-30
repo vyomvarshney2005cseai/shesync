@@ -15,7 +15,7 @@ import {
 } from '@/lib/games';
 import { pcosLevel, pcosResult, pcosScore } from '@/lib/pcosResult';
 import { PAIN_WORDS, painIndex, painLabel } from '@/lib/painWords';
-import { PACKET_CHECKS, PAD_GUIDE_NOTE, PAD_HOURS, RECOMMENDED_PADS } from '@/constants/padGuide';
+import { PACKET_CHECKS, PAD_GUIDE_NOTE, PAD_HOURS, PAD_HOURS_BADGE, PAD_SHOPS, RECOMMENDED_PADS } from '@/constants/padGuide';
 import { HAIR_STYLES, SKIN_TONES, drawnId, parseDrawn } from '@/lib/avatarDraw';
 import { QUICK_PROMPT_TOPICS, QUICK_TOPIC_GROUPS, matchIntent } from '@/lib/yourGoGirlEngine';
 import { QUICK_GROUP_LABELS, QUICK_TOPIC_LABELS } from '@/lib/yourGoGirlLang';
@@ -158,11 +158,23 @@ test('pad guide: 4–6 hours, recommended cotton/organic pads (Pee Safe, Nua) an
   assert.ok(PAD_HOURS.points.some((p) => /4–6 hours/.test(p)));
   assert.ok(PAD_HOURS.points.some((p) => /8 hours/.test(p)));
   const ids = RECOMMENDED_PADS.map((p) => p.id);
-  for (const id of ['peesafe', 'nua', 'cotton', 'organic']) assert.ok(ids.includes(id), id);
-  for (const p of RECOMMENDED_PADS) assert.ok(p.points.length >= 3 && p.goodFor, p.id);
+  for (const id of ['peesafe', 'plush', 'flawsome', 'nua']) assert.ok(ids.includes(id), id);
+  for (const p of RECOMMENDED_PADS) {
+    assert.ok(p.points.length >= 3 && p.goodFor && p.query, p.id);
+    assert.match(`${p.name} ${p.kind} ${p.points.join(' ')}`, /cotton/i, `${p.id} is a cotton pad`);
+    if (p.site) assert.match(p.site.url, /^https:\/\//);
+    for (const shop of PAD_SHOPS) {
+      const url = new URL(shop.url(p.query));
+      assert.equal(url.protocol, 'https:');
+      assert.ok(decodeURIComponent(url.search.replace(/\+/g, ' ')).includes(p.query), `${shop.id} ${p.id}`);
+    }
+  }
+  assert.equal(PAD_SHOPS.find((x) => x.id === 'amazon')!.url('nua cotton sanitary pads'), 'https://www.amazon.in/s?k=nua+cotton+sanitary+pads&ref=nb_sb_noss');
+  assert.match(PAD_HOURS_BADGE, /4–6 hours/);
   assert.equal(PACKET_CHECKS.length, 10);
   for (const t of ['ISI', 'made of', 'Fragrance-free', 'expiry', 'Sealed']) assert.ok(PACKET_CHECKS.some((c) => c.title.includes(t)), t);
   assert.match(PAD_GUIDE_NOTE, /not paid ads/);
+  assert.match(PAD_GUIDE_NOTE, /4–6 hours/);
 });
 
 test('avatars: 8 skin tones × 8 looks, ids round-trip', () => {
