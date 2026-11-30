@@ -77,26 +77,37 @@ test('profile: choose an illustrated avatar', async ({ page }) => {
   await page.getByRole('button', { name: 'Change your avatar' }).click();
   const dialog = page.getByRole('dialog', { name: 'Choose your avatar' });
   await expect(dialog).toBeVisible();
-  const choices = dialog.getByRole('radio');
-  expect(await choices.count()).toBeGreaterThanOrEqual(7);
-  await choices.nth(1).click();
-  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'true');
+  // Girls of every colour: 8 skin tones, 8 looks in the chosen tone, plus the painted girls.
+  const tones = dialog.getByRole('radiogroup', { name: 'Skin tone' }).getByRole('radio');
+  await expect(tones).toHaveCount(8);
+  await tones.nth(7).click();
+  await expect(tones.nth(7)).toHaveAttribute('aria-checked', 'true');
+  await expect(dialog.getByRole('radiogroup', { name: 'Hairstyle' }).getByRole('radio')).toHaveCount(8);
+  await dialog.getByRole('radio', { name: 'Headscarf' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Change your avatar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Choose your avatar' }).getByRole('radio', { name: 'Headscarf' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('pad care: shop links for pads, tampons and more on Amazon, Blinkit and Zepto', async ({ page }) => {
-  // Record the shop pages instead of leaving the site.
-  await page.addInitScript(() => {
-    (window as unknown as { __opened: string[] }).__opened = [];
-    window.open = ((u: string) => {
-      (window as unknown as { __opened: string[] }).__opened.push(String(u));
-      return null;
-    }) as typeof window.open;
-  });
+test('pad care: real links to 12 shops for period and body-care products', async ({ page }) => {
   await open(page, '/pad-care', 390, 844);
   await page.getByRole('radio', { name: 'Tampons' }).click();
-  for (const shop of ['Amazon', 'Blinkit', 'Zepto']) await page.getByRole('link', { name: `Search Tampons on ${shop}` }).click();
-  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
-  expect(opened).toEqual(['https://www.amazon.in/s?k=tampons', 'https://blinkit.com/s/?q=tampons', 'https://www.zepto.com/search?query=tampons']);
+  for (const [shop, url] of [
+    ['Amazon', 'https://www.amazon.in/s?k=tampons&ref=nb_sb_noss'],
+    ['Flipkart', 'https://www.flipkart.com/search?q=tampons'],
+    ['Blinkit', 'https://blinkit.com/s/?q=tampons'],
+    ['Zepto', 'https://www.zepto.com/search?query=tampons'],
+    ['Nykaa', 'https://www.nykaa.com/search/result/?q=tampons'],
+  ]) {
+    const link = page.getByRole('link', { name: `Search Tampons on ${shop}` });
+    await expect(link).toHaveAttribute('href', url);
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+  await expect(page.getByRole('link', { name: /^Search Tampons on / })).toHaveCount(12);
+  // More than period products.
+  await page.getByRole('tab', { name: 'Comfort & hygiene' }).click();
+  await page.getByRole('radio', { name: 'Hot water bag' }).click();
+  await expect(page.getByRole('link', { name: 'Search Hot water bag on Amazon' })).toHaveAttribute('href', 'https://www.amazon.in/s?k=hot+water+bag&ref=nb_sb_noss');
 });
 
 test('words, not numbers: pain words in the check-in and word ratings for pads', async ({ page }) => {

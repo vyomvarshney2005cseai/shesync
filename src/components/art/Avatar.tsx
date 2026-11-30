@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Check, ImagePlus, X } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
@@ -7,6 +7,8 @@ import type { PressState } from '@/components/ds/interaction';
 import { useAppStore } from '@/store/useAppStore';
 import type { ArtName } from '@/components/desktop/artNames';
 import { GIRLS } from './images';
+import { DrawnGirl } from './DrawnGirl';
+import { HAIR_STYLES, SKIN_TONES, drawnId, parseDrawn, type ToneId } from '@/lib/avatarDraw';
 
 /** Where each illustration's face is (600 × 800 artwork), for round avatars. */
 const FACE: Record<ArtName, { cx: number; cy: number; scale: number }> = {
@@ -53,8 +55,10 @@ export function Avatar({ size = 44, ring = false }: { size?: number; ring?: bool
   const initial = (userName || 'U').trim().charAt(0).toUpperCase();
   const inner = userPhoto ? (
     <Image source={{ uri: userPhoto }} style={{ width: size, height: size, borderRadius: size / 2 }} />
-  ) : userAvatar ? (
-    <GirlFace art={userAvatar} size={size} />
+  ) : userAvatar && parseDrawn(userAvatar) ? (
+    <DrawnGirl tone={parseDrawn(userAvatar)!.tone.id} hair={parseDrawn(userAvatar)!.hair.id} size={size} />
+  ) : userAvatar && userAvatar in FACE ? (
+    <GirlFace art={userAvatar as ArtName} size={size} />
   ) : (
     <View style={[styles.initialBox, { width: size, height: size, borderRadius: size / 2 }]}>
       <Text style={[styles.initial, { fontSize: Math.round(size * 0.4) }]}>{initial}</Text>
@@ -70,6 +74,13 @@ export function AvatarPicker({ visible, onClose, onPickPhoto }: { visible: boole
   const userPhoto = useAppStore((s) => s.userPhoto);
   const setUserAvatar = useAppStore((s) => s.setUserAvatar);
   const clearUserPhoto = useAppStore((s) => s.clearUserPhoto);
+  const drawn = parseDrawn(userAvatar);
+  const [tone, setTone] = useState<ToneId>(drawn?.tone.id ?? 't4');
+  const pickTone = (t: ToneId) => {
+    setTone(t);
+    // Already a drawn girl: change her skin tone straight away.
+    if (drawn && !userPhoto) setUserAvatar(drawnId(t, drawn.hair.id));
+  };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -79,8 +90,61 @@ export function AvatarPicker({ visible, onClose, onPickPhoto }: { visible: boole
             <Text style={styles.title}>Choose your avatar</Text>
             <Button variant="secondary" size="sm" iconOnly onPress={onClose} accessibilityLabel="Close" icon={<X size={20} color={Theme.colors.textSecondary} />} />
           </View>
-          <Text style={styles.sub}>Our own illustrated girls — or use a photo.</Text>
-          <ScrollView contentContainerStyle={styles.grid}>
+          <Text style={styles.sub}>Girls of every colour, drawn by us — or use a photo.</Text>
+          <ScrollView contentContainerStyle={styles.scroll}>
+            <Text style={styles.section}>Pick a skin tone</Text>
+            <View style={styles.tones} role="radiogroup" aria-label="Skin tone">
+              {SKIN_TONES.map((t) => {
+                const on = t.id === tone;
+                return (
+                  <Pressable
+                    key={t.id}
+                    onPress={() => pickTone(t.id)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
+                    accessibilityLabel={t.label}
+                    style={[styles.tone, { backgroundColor: t.skin }, on && styles.toneOn]}
+                  >
+                    {on ? <Check size={16} color={tone >= 't5' ? '#FFFFFF' : '#2B1A1A'} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.section}>Pick a look</Text>
+            <View style={styles.grid} role="radiogroup" aria-label="Hairstyle">
+              {HAIR_STYLES.map((h) => {
+                const id = drawnId(tone, h.id);
+                const on = !userPhoto && userAvatar === id;
+                return (
+                  <Pressable
+                    key={h.id}
+                    onPress={() => {
+                      setUserAvatar(id);
+                      onClose();
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
+                    accessibilityLabel={h.label}
+                    style={styles.choiceHit}
+                  >
+                    {(st: PressState) => (
+                      <View style={[styles.choice, on && styles.choiceOn, (st.hovered || st.pressed) && !on && styles.choiceHover]}>
+                        <DrawnGirl tone={tone} hair={h.id} size={68} />
+                        {on ? (
+                          <View style={styles.tick}>
+                            <Check size={14} color={Theme.colors.onPrimary} />
+                          </View>
+                        ) : null}
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.section}>Or one of our painted girls</Text>
+            <View style={styles.grid} role="radiogroup" aria-label="Painted girls">
             {AVATAR_CHOICES.map((c) => {
               const on = !userPhoto && userAvatar === c.id;
               return (
@@ -98,7 +162,7 @@ export function AvatarPicker({ visible, onClose, onPickPhoto }: { visible: boole
                 >
                   {(s: PressState) => (
                     <View style={[styles.choice, on && styles.choiceOn, (s.hovered || s.pressed) && !on && styles.choiceHover]}>
-                      <GirlFace art={c.id} size={76} />
+                      <GirlFace art={c.id} size={68} />
                       {on ? (
                         <View style={styles.tick}>
                           <Check size={14} color={Theme.colors.onPrimary} />
@@ -109,6 +173,7 @@ export function AvatarPicker({ visible, onClose, onPickPhoto }: { visible: boole
                 </Pressable>
               );
             })}
+            </View>
           </ScrollView>
           <View style={styles.actions}>
             {onPickPhoto ? (
@@ -147,7 +212,12 @@ const styles = createStyles(() => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { ...Theme.type.h3, color: Theme.colors.textPrimary },
   sub: { ...Theme.type.body, color: Theme.colors.textSecondary },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.space.sm, justifyContent: 'center', paddingVertical: Theme.space.md },
+  scroll: { paddingVertical: Theme.space.sm, gap: Theme.space.xs },
+  section: { ...Theme.type.label, color: Theme.colors.textPrimary, marginTop: Theme.space.xs },
+  tones: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', paddingVertical: 4 },
+  tone: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(0,0,0,0.12)' },
+  toneOn: { borderColor: Theme.colors.primary, borderWidth: 3, transform: [{ scale: 1.1 }] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.space.xs, justifyContent: 'center', paddingVertical: Theme.space.xs },
   choiceHit: { borderRadius: 48 },
   choice: { padding: 5, borderRadius: 48, borderWidth: 3, borderColor: 'transparent' },
   choiceOn: { borderColor: Theme.colors.primary },

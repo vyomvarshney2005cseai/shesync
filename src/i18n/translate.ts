@@ -26,6 +26,7 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(Mo|Tu|We|Th|Fr|Sa|Su|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/, (m) => DAYS[m[1]]],
   [/^(\d+) of (\d+) done$/, (m) => `${m[2]} में से ${m[1]} पूरे`],
   [/^Details for Sync, (\d+) of (\d+) done$/, (m) => `सिंक के लिए जानकारी, ${m[2]} में से ${m[1]} पूरे`],
+  [/^Search “(.+)” on:$/, (m) => `“${trExact(m[1]) ?? m[1]}” यहाँ खोजें:`],
   [/^Next: (.+)$/, (m) => `अगला: ${trExact(m[1]) ?? m[1]}`],
   [/^Start — fresh (.+) on$/, (m) => `शुरू करें — नया ${trExact(m[1]) ?? m[1]} लगाया`],
   [/^Daytime · up to (\d+) h for a (.+)$/, (m) => `दिन में · ${trExact(m[2]) ?? m[2]} के लिए ज़्यादा से ज़्यादा ${m[1]} घंटे`],

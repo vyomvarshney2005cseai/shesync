@@ -16,6 +16,7 @@ import {
 import { pcosLevel, pcosResult, pcosScore } from '@/lib/pcosResult';
 import { PAIN_WORDS, painIndex, painLabel } from '@/lib/painWords';
 import { SHOPS, SHOP_ITEMS } from '@/lib/shopLinks';
+import { HAIR_STYLES, SKIN_TONES, drawnId, parseDrawn } from '@/lib/avatarDraw';
 import { QUICK_PROMPT_TOPICS, QUICK_TOPIC_GROUPS, matchIntent } from '@/lib/yourGoGirlEngine';
 import { QUICK_GROUP_LABELS, QUICK_TOPIC_LABELS } from '@/lib/yourGoGirlLang';
 import { HINGLISH_QUESTIONS } from '@/lib/yourGoGirlHinglish';
@@ -152,17 +153,38 @@ test('pain: five words, and old 0–10 entries map to the right word', () => {
 });
 
 // ── Pad Care shopping ──
-test('shop links: Amazon, Blinkit and Zepto search pages with the item encoded', () => {
-  assert.deepEqual(SHOPS.map((s) => s.id), ['amazon', 'blinkit', 'zepto']);
+test('shop links: 12 shops, 21 items for girls, every link a working https search page', () => {
+  assert.ok(SHOPS.length >= 12, `${SHOPS.length} shops`);
+  assert.ok(SHOP_ITEMS.length >= 20, `${SHOP_ITEMS.length} items`);
+  assert.equal(new Set(SHOPS.map((s) => s.id)).size, SHOPS.length);
+  assert.equal(new Set(SHOP_ITEMS.map((s) => s.id)).size, SHOP_ITEMS.length);
   for (const item of SHOP_ITEMS) {
     for (const shop of SHOPS) {
       const url = new URL(shop.url(item.query));
-      assert.equal(url.protocol, 'https:');
-      const q = url.searchParams.get(shop.id === 'amazon' ? 'k' : shop.id === 'blinkit' ? 'q' : 'query');
-      assert.equal(q, item.query, `${shop.id} ${item.id}`);
+      assert.equal(url.protocol, 'https:', shop.id);
+      // The search words survive the round trip (as query or path).
+      const back = decodeURIComponent((url.search + url.pathname).replace(/\+/g, ' '));
+      assert.ok(back.includes(item.query), `${shop.id} ${item.id}: ${url}`);
     }
   }
-  assert.ok(SHOP_ITEMS.some((i) => i.id === 'tampons') && SHOP_ITEMS.some((i) => i.id === 'pads'));
+  // Amazon: exactly what Amazon's own search box makes.
+  const amazon = SHOPS.find((s) => s.id === 'amazon')!;
+  assert.equal(amazon.url('sanitary pads'), 'https://www.amazon.in/s?k=sanitary+pads&ref=nb_sb_noss');
+  for (const id of ['amazon', 'flipkart', 'blinkit', 'zepto', 'instamart', 'bigbasket', 'nykaa', 'onemg']) assert.ok(SHOPS.some((s) => s.id === id), id);
+  for (const id of ['pads', 'tampons', 'cup', 'heat', 'wash', 'pregnancy']) assert.ok(SHOP_ITEMS.some((s) => s.id === id), id);
+});
+
+test('avatars: 8 skin tones × 8 looks, ids round-trip', () => {
+  assert.equal(SKIN_TONES.length, 8);
+  assert.ok(HAIR_STYLES.length >= 8);
+  assert.ok(HAIR_STYLES.some((h) => h.id === 'hijab') && HAIR_STYLES.some((h) => h.id === 'curly'));
+  for (const t of SKIN_TONES) for (const h of HAIR_STYLES) {
+    const p = parseDrawn(drawnId(t.id, h.id))!;
+    assert.equal(p.tone.id, t.id);
+    assert.equal(p.hair.id, h.id);
+  }
+  assert.equal(parseDrawn('journal'), null);
+  assert.equal(parseDrawn('drawn:t9:long'), null);
 });
 
 // ── YourGoGirl: more questions ──

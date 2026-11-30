@@ -374,7 +374,8 @@ export interface AppState {
   userEmail?: string;
   userPhoto?: string;
   /** One of Unnmegh's illustrated girls as her profile picture (used when there is no photo). */
-  userAvatar?: 'journal' | 'tea' | 'phone' | 'stretch' | 'meditate' | 'study' | 'shield' | null;
+  /** An illustrated girl, or a drawn one: "drawn:<tone>:<hair>" (see src/lib/avatarDraw.ts). */
+  userAvatar?: 'journal' | 'tea' | 'phone' | 'stretch' | 'meditate' | 'study' | 'shield' | `drawn:${string}` | null;
   isAuthenticated: boolean;
   isOfflineAccount: boolean;   // true when signed in on this device only
   /** "Try without an account": everything stays on this phone until she creates one. */

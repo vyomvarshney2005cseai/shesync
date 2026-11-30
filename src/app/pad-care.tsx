@@ -92,7 +92,7 @@ function PadCareDashboard() {
 
       {/* ── Wear time guide ─────────────────────────── */}
       {/* ── Shop ── */}
-      <SectionHeader title="Buy pads & period products" subtitle="Search Amazon, Blinkit or Zepto in one tap" />
+      <SectionHeader title="Buy pads & period products" subtitle="Search Amazon, Blinkit, Zepto and more in one tap" />
       <ShopLinks />
 
       <SectionHeader title="How long can I wear it?" subtitle="Tap a product to see its safe wear time" />

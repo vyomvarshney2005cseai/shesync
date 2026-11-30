@@ -1,3 +1,10 @@
+# Unnmegh — avatars of every colour, more shops and products (30 Nov 2026, later)
+
+- **Avatars for girls of every colour**: pick one of 8 skin tones (very light to deep) and one of 8 looks — long hair, bun with bindi, curly, bob, side braid, headscarf, short, ponytail. Our own drawing (`src/components/art/DrawnGirl.tsx`), stored as `drawn:<tone>:<look>`; the 7 painted girls are still there.
+- **Pad Care shopping**: 21 products for girls in 4 groups (period products, comfort & hygiene, body care, tests — e.g. hot water bag, intimate wash, cotton panties, sports bra, wax strips, pimple patches, pregnancy and ovulation tests) and 12 shops: Blinkit, Zepto, Swiggy Instamart, BigBasket, JioMart, Amazon, Flipkart, Nykaa, Purplle, Meesho, Tata 1mg, PharmEasy.
+- **Amazon link fixed**: it now uses the exact address Amazon's own search box makes (`https://www.amazon.in/s?k=sanitary+pads&ref=nb_sb_noss`), and on the website every shop is a real link opening in a new tab (no pop-up that browsers can block).
+- Tests: shop and avatar checks in `tests/unit/round9.test.ts` and `tests/web/round9.spec.ts`.
+
 # Unnmegh — हिन्दी, notifications, avatars, harder games and simpler words (30 Nov 2026)
 
 **English / हिन्दी, everywhere** — Settings → *Language · भाषा* (also on Profile), a globe button in the website's top bar, and an EN · हि switch on the welcome and sign-in screens. One tap switches the whole app and website, including tab labels, pop-ups and screen-reader labels; YourGoGirl and the voice journal follow. Works through the app's own JSX runtime (`babel.config.js` → `src/i18n/`): every piece of text is looked up in `src/i18n/hi.ts` (≈2,480 strings), with patterns for dates, counts and "Label: value" text. Her own notes, names and video titles are never translated. Letter-spacing is turned off for Devanagari.
