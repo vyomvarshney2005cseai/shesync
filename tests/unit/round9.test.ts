@@ -15,7 +15,7 @@ import {
 } from '@/lib/games';
 import { pcosLevel, pcosResult, pcosScore } from '@/lib/pcosResult';
 import { PAIN_WORDS, painIndex, painLabel } from '@/lib/painWords';
-import { SHOPS, SHOP_ITEMS } from '@/lib/shopLinks';
+import { PACKET_CHECKS, PAD_GUIDE_NOTE, PAD_HOURS, RECOMMENDED_PADS } from '@/constants/padGuide';
 import { HAIR_STYLES, SKIN_TONES, drawnId, parseDrawn } from '@/lib/avatarDraw';
 import { QUICK_PROMPT_TOPICS, QUICK_TOPIC_GROUPS, matchIntent } from '@/lib/yourGoGirlEngine';
 import { QUICK_GROUP_LABELS, QUICK_TOPIC_LABELS } from '@/lib/yourGoGirlLang';
@@ -153,25 +153,16 @@ test('pain: five words, and old 0–10 entries map to the right word', () => {
 });
 
 // ── Pad Care shopping ──
-test('shop links: 12 shops, 21 items for girls, every link a working https search page', () => {
-  assert.ok(SHOPS.length >= 12, `${SHOPS.length} shops`);
-  assert.ok(SHOP_ITEMS.length >= 20, `${SHOP_ITEMS.length} items`);
-  assert.equal(new Set(SHOPS.map((s) => s.id)).size, SHOPS.length);
-  assert.equal(new Set(SHOP_ITEMS.map((s) => s.id)).size, SHOP_ITEMS.length);
-  for (const item of SHOP_ITEMS) {
-    for (const shop of SHOPS) {
-      const url = new URL(shop.url(item.query));
-      assert.equal(url.protocol, 'https:', shop.id);
-      // The search words survive the round trip (as query or path).
-      const back = decodeURIComponent((url.search + url.pathname).replace(/\+/g, ' '));
-      assert.ok(back.includes(item.query), `${shop.id} ${item.id}: ${url}`);
-    }
-  }
-  // Amazon: exactly what Amazon's own search box makes.
-  const amazon = SHOPS.find((s) => s.id === 'amazon')!;
-  assert.equal(amazon.url('sanitary pads'), 'https://www.amazon.in/s?k=sanitary+pads&ref=nb_sb_noss');
-  for (const id of ['amazon', 'flipkart', 'blinkit', 'zepto', 'instamart', 'bigbasket', 'nykaa', 'onemg']) assert.ok(SHOPS.some((s) => s.id === id), id);
-  for (const id of ['pads', 'tampons', 'cup', 'heat', 'wash', 'pregnancy']) assert.ok(SHOP_ITEMS.some((s) => s.id === id), id);
+test('pad guide: 4–6 hours, recommended cotton/organic pads (Pee Safe, Nua) and 10 packet checks', () => {
+  assert.equal(PAD_HOURS.ideal, '4–6 hours');
+  assert.ok(PAD_HOURS.points.some((p) => /4–6 hours/.test(p)));
+  assert.ok(PAD_HOURS.points.some((p) => /8 hours/.test(p)));
+  const ids = RECOMMENDED_PADS.map((p) => p.id);
+  for (const id of ['peesafe', 'nua', 'cotton', 'organic']) assert.ok(ids.includes(id), id);
+  for (const p of RECOMMENDED_PADS) assert.ok(p.points.length >= 3 && p.goodFor, p.id);
+  assert.equal(PACKET_CHECKS.length, 10);
+  for (const t of ['ISI', 'made of', 'Fragrance-free', 'expiry', 'Sealed']) assert.ok(PACKET_CHECKS.some((c) => c.title.includes(t)), t);
+  assert.match(PAD_GUIDE_NOTE, /not paid ads/);
 });
 
 test('avatars: 8 skin tones × 8 looks, ids round-trip', () => {

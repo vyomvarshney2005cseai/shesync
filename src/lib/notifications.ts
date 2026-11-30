@@ -36,7 +36,7 @@ export interface NotificationInput {
 export const WHATS_NEW: AppNotification[] = [
   { id: 'new-hindi', kind: 'new', icon: 'language', tone: 'lilac', title: 'Unnmegh now speaks Hindi', body: 'Switch the whole app to हिन्दी in Settings → Language.', action: { label: 'Change language', href: '/settings?section=language' } },
   { id: 'new-avatar', kind: 'new', icon: 'profile', tone: 'rose', title: 'Pick your avatar', body: 'Choose one of our illustrated girls as your profile picture.', action: { label: 'Open Profile', href: '/profile' } },
-  { id: 'new-shop', kind: 'new', icon: 'padCare', tone: 'rose', title: 'Run out of pads?', body: 'Pad Care now links to Amazon, Blinkit and Zepto to buy pads and other period products.', action: { label: 'Open Pad Care', href: '/pad-care' } },
+  { id: 'new-pad-guide', kind: 'new', icon: 'padCare', tone: 'rose', title: 'Which pad is best for you?', body: 'Pad Care now recommends good-quality cotton and organic pads, shows how to read the packet, and reminds you to change every 4–6 hours.', action: { label: 'Open Pad Care', href: '/pad-care' } },
 ];
 
 export function buildNotifications(i: NotificationInput): AppNotification[] {

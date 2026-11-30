@@ -29,7 +29,7 @@ import { usePadCareStore } from '@/store/usePadCareStore';
 import { router } from 'expo-router';
 import { ROUTES } from '@/lib/routes';
 import { Button, CheckRow } from '@/components/ds';
-import { ShopLinks } from '@/components/padcare/ShopLinks';
+import { PacketChecks, PadHoursCard, RecommendedPads } from '@/components/padcare/PadGuide';
 
 export default function PadCareScreen() {
   return (
@@ -75,6 +75,9 @@ function PadCareDashboard() {
         </Card>
       ) : null}
 
+      {/* The one rule to remember, on its own. */}
+      <PadHoursCard />
+
       <PadChangeTimer flow={flow} />
 
       {shortGaps >= 3 ? (
@@ -91,9 +94,12 @@ function PadCareDashboard() {
       ) : null}
 
       {/* ── Wear time guide ─────────────────────────── */}
-      {/* ── Shop ── */}
-      <SectionHeader title="Buy pads & period products" subtitle="Search Amazon, Blinkit, Zepto and more in one tap" />
-      <ShopLinks />
+      {/* ── Which pad to choose ── */}
+      <SectionHeader title="Pads we recommend" subtitle="Soft, cotton or organic, unscented — kinder to your skin" />
+      <RecommendedPads />
+
+      <SectionHeader title="Read the back of the packet" subtitle="10 things that tell you a pad’s quality — tap each one" />
+      <PacketChecks />
 
       <SectionHeader title="How long can I wear it?" subtitle="Tap a product to see its safe wear time" />
       <Card>
@@ -114,7 +120,7 @@ function PadCareDashboard() {
       </Card>
 
       {/* ── Choosing a pad ──────────────────────────── */}
-      <SectionHeader title="Choosing a pad" subtitle="Tick what the pad you use now has" />
+      <SectionHeader title="Check the pad you use now" subtitle="Tick what your pad’s packet shows" />
       <Card>
         {PAD_CHECKLIST.map((item) => {
           const on = checklist.includes(item.id);
@@ -187,7 +193,7 @@ function PadCareDashboard() {
         <Button variant="link" title={s.label} key={s.url} onPress={() => openUrl(s.url)} icon={<ExternalLink size={20} color={Theme.colors.primaryDark} />} />
       ))}
       <Text style={styles.disclaimer}>
-        General information, not medical advice. Unnmegh does not rank or endorse brands. Your ratings stay on this phone.
+        General information, not medical advice. Our pad picks are suggestions, not ads — Unnmegh earns nothing from any brand. Your ratings stay on this phone.
       </Text>
     </Screen>
   );

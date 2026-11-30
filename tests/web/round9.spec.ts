@@ -89,25 +89,18 @@ test('profile: choose an illustrated avatar', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Choose your avatar' }).getByRole('radio', { name: 'Headscarf' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('pad care: real links to 12 shops for period and body-care products', async ({ page }) => {
+test('pad care: 4–6 hours card, recommended pads and how to read the packet — no shop links', async ({ page }) => {
   await open(page, '/pad-care', 390, 844);
-  await page.getByRole('radio', { name: 'Tampons' }).click();
-  for (const [shop, url] of [
-    ['Amazon', 'https://www.amazon.in/s?k=tampons&ref=nb_sb_noss'],
-    ['Flipkart', 'https://www.flipkart.com/search?q=tampons'],
-    ['Blinkit', 'https://blinkit.com/s/?q=tampons'],
-    ['Zepto', 'https://www.zepto.com/search?query=tampons'],
-    ['Nykaa', 'https://www.nykaa.com/search/result/?q=tampons'],
-  ]) {
-    const link = page.getByRole('link', { name: `Search Tampons on ${shop}` });
-    await expect(link).toHaveAttribute('href', url);
-    await expect(link).toHaveAttribute('target', '_blank');
+  await expect(page.getByText('IDEAL TIME FOR ONE PAD', { exact: true })).toBeVisible();
+  await expect(page.getByText('4–6 hours', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Change your pad every 4–6 hours', { exact: true })).toBeVisible();
+  for (const t of ['Pee Safe — 100% Organic Cotton pads', 'Nua — rash-free pads', '100% cotton pads (any trusted brand)', 'Certified organic pads (any trusted brand)']) {
+    await expect(page.getByText(t, { exact: true })).toBeAttached();
   }
-  await expect(page.getByRole('link', { name: /^Search Tampons on / })).toHaveCount(12);
-  // More than period products.
-  await page.getByRole('tab', { name: 'Comfort & hygiene' }).click();
-  await page.getByRole('radio', { name: 'Hot water bag' }).click();
-  await expect(page.getByRole('link', { name: 'Search Hot water bag on Amazon' })).toHaveAttribute('href', 'https://www.amazon.in/s?k=hot+water+bag&ref=nb_sb_noss');
+  await expect(page.getByText('Read the back of the packet', { exact: true })).toBeAttached();
+  await page.getByRole('button', { name: /Fragrance-free/ }).click();
+  await expect(page.getByText(/Perfume adds chemicals/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /on Amazon/ })).toHaveCount(0);
 });
 
 test('words, not numbers: pain words in the check-in and word ratings for pads', async ({ page }) => {

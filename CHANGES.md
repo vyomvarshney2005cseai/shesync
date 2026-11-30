@@ -1,9 +1,11 @@
-# Unnmegh — avatars of every colour, more shops and products (30 Nov 2026, later)
+# Unnmegh — avatars of every colour, a pad guide instead of shop links (30 Nov 2026, later)
 
 - **Avatars for girls of every colour**: pick one of 8 skin tones (very light to deep) and one of 8 looks — long hair, bun with bindi, curly, bob, side braid, headscarf, short, ponytail. Our own drawing (`src/components/art/DrawnGirl.tsx`), stored as `drawn:<tone>:<look>`; the 7 painted girls are still there.
-- **Pad Care shopping**: 21 products for girls in 4 groups (period products, comfort & hygiene, body care, tests — e.g. hot water bag, intimate wash, cotton panties, sports bra, wax strips, pimple patches, pregnancy and ovulation tests) and 12 shops: Blinkit, Zepto, Swiggy Instamart, BigBasket, JioMart, Amazon, Flipkart, Nykaa, Purplle, Meesho, Tata 1mg, PharmEasy.
-- **Amazon link fixed**: it now uses the exact address Amazon's own search box makes (`https://www.amazon.in/s?k=sanitary+pads&ref=nb_sb_noss`), and on the website every shop is a real link opening in a new tab (no pop-up that browsers can block).
-- Tests: shop and avatar checks in `tests/unit/round9.test.ts` and `tests/web/round9.spec.ts`.
+- **Pad Care: no shopping links any more.** Instead (`src/constants/padGuide.ts`, `src/components/padcare/PadGuide.tsx`):
+  - its own card near the top: **the ideal time for one pad is 4–6 hours** — sooner on heavy days, never more than 8 hours, overnight pad at night;
+  - **Pads we recommend**: Pee Safe 100% Organic Cotton pads, Nua rash-free pads, 100% cotton pads and certified organic pads — what each is made of and who it suits (from what the brands state; not ads);
+  - **Read the back of the packet**: 10 tap-to-open checks — ISI mark / IS 5405, materials, 100% cotton or organic certificate, fragrance-free, chlorine-free, size and flow, wings and wrapper, manufacturing and expiry date, sealed pack, maker's name and helpline.
+- The shop links (and `ShopLinks.tsx`, `shopLinks.ts`) are removed; the "What's new" notification now points to the pad guide. All new text is in Hindi too.
 
 # Unnmegh — हिन्दी, notifications, avatars, harder games and simpler words (30 Nov 2026)
 
