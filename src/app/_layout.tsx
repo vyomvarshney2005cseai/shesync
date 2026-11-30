@@ -214,9 +214,9 @@ const styles = createStyles(() => ({
         } as any)
       : {}),
   },
-  // Tablets (768–1023px): a wider column for the two-column layouts.
+  // Tablets (768–959px): a wider column for the two-column layouts.
   tablet: { maxWidth: 980 },
-  // Desktops (≥ 1024px): the full-width website; sign-in and setup stay a centred column.
+  // Desktops (≥ 960px): the full-width website; sign-in and setup stay a centred column.
   desktop: { maxWidth: '100%', borderLeftWidth: 0, borderRightWidth: 0 },
   desktopCentred: { maxWidth: 560, width: 560, flexGrow: 0, flexShrink: 0, flexBasis: 560, marginLeft: 0, marginRight: 0, alignSelf: 'stretch' },
   splitPage: { flexDirection: 'row' },

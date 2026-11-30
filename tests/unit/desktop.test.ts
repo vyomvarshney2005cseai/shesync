@@ -14,8 +14,8 @@ const test = (name: string, f: () => void | Promise<void>) => tests.push([name, 
 const root = path.join(__dirname, '..', '..');
 
 // ── useBreakpoint ──
-test('breakpoints: mobile < 768, tablet 768–1023, desktop ≥ 1024 (web)', () => {
-  assert.deepEqual(BREAKPOINTS, { tablet: 768, desktop: 1024 });
+test('breakpoints: mobile < 768, tablet 768–959, desktop ≥ 960 (web)', () => {
+  assert.deepEqual(BREAKPOINTS, { tablet: 768, desktop: 960 });
   const cases: [number, string][] = [
     [0, 'mobile'],
     [320, 'mobile'],
@@ -23,7 +23,9 @@ test('breakpoints: mobile < 768, tablet 768–1023, desktop ≥ 1024 (web)', () 
     [767, 'mobile'],
     [768, 'tablet'],
     [900, 'tablet'],
-    [1023, 'tablet'],
+    [959, 'tablet'],
+    [960, 'desktop'],
+    [980, 'desktop'],
     [1024, 'desktop'],
     [1280, 'desktop'],
     [1440, 'desktop'],

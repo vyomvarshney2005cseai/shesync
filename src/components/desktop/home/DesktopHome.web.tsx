@@ -12,7 +12,7 @@ import { Personalise } from './Personalise';
 import { PrivacyStrip } from './PrivacyStrip';
 
 /**
- * Desktop (≥ 1024px) home: the dashboard laid out like a website —
+ * Desktop (≥ 960px) home: the dashboard laid out like a website —
  * hero with her cycle, stats, what Unnmegh does, care cards, explore
  * tiles and personalisation, then the footer.
  */

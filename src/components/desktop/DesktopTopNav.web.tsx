@@ -25,7 +25,7 @@ const LINKS: { href: Href; label: string; active: (p: string) => boolean; icon?:
 ];
 
 /**
- * Desktop (≥ 1024px): the bottom tab bar becomes this top bar — logo,
+ * Desktop (≥ 960px): the bottom tab bar becomes this top bar — logo,
  * the six sections, then Settings, her avatar and "Log today".
  */
 export function DesktopTopNav() {

@@ -41,7 +41,7 @@ export default function HomeScreen() {
 
   const handleQuickAction = (id: QuickActionId) => router.push(QUICK_ROUTES[id]);
 
-  // Desktop websites (≥ 1024px) get the landing-page style home.
+  // Desktop websites (≥ 960px) get the landing-page style home.
   if (bp === 'desktop') return <DesktopHome />;
   const tablet = bp === 'tablet';
 

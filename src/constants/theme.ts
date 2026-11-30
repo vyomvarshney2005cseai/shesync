@@ -77,7 +77,7 @@ const LIGHT_COLORS = {
   skeleton: '#EEE6EB',
   skeletonHighlight: '#F7F2F5',
 
-  // Desktop website (≥ 1024px): warm cream pages, plum bands, arch blocks
+  // Desktop website (≥ 960px): warm cream pages, plum bands, arch blocks
   cream: '#FBF5F0',
   blush: '#FCEDF2',
   plum: '#4A1D3D', // dark bands

@@ -2,14 +2,15 @@
 // Phone, tablet or desktop layout.
 //
 // Phone apps (iOS/Android) always use the phone layout. On the web the
-// window width decides: under 768px the phone layout, 768–1023px a
-// two-column tablet layout, 1024px and up the desktop website.
+// window width decides: under 768px the phone layout, 768–959px a
+// two-column tablet layout, 960px and up the desktop website.
+// (960, not 1024: Chrome's "Desktop site" on a phone gives a 980px-wide page.)
 // ============================================================
 import { Platform, useWindowDimensions } from 'react-native';
 
 export type Breakpoint = 'mobile' | 'tablet' | 'desktop';
 
-export const BREAKPOINTS = { tablet: 768, desktop: 1024 } as const;
+export const BREAKPOINTS = { tablet: 768, desktop: 960 } as const;
 
 /** Pure version of the rule, for tests and for code outside components. */
 export function breakpointFor(width: number, os: string = Platform.OS): Breakpoint {
