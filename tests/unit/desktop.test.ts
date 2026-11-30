@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BREAKPOINTS, CENTRED_ROUTES, breakpointFor, contentWidthFor } from '@/hooks/useBreakpoint';
+import { BREAKPOINTS, CENTRED_ROUTES, breakpointFor, contentWidthFor, webViewportSize } from '@/hooks/useBreakpoint';
 import { tokenValue, type ThemeMode } from '@/constants/theme';
 
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
@@ -51,6 +51,31 @@ test('breakpoints: content column is 520 on phones (as before), 720 on tablets, 
 test('breakpoints: sign-in and setup stay a centred column on desktops', () => {
   for (const r of ['/welcome', '/login', '/signup', '/forgot-password', '/assessment', '/sync-result']) assert.ok(CENTRED_ROUTES.includes(r), r);
   assert.ok(!CENTRED_ROUTES.includes('/'), 'Home uses the website layout');
+});
+
+test('webViewportSize reads the CSS layout viewport even when visualViewport is zoomed out (Chrome Desktop site)', () => {
+  const prevWin = (globalThis as Record<string, unknown>).window;
+  const prevDoc = (globalThis as Record<string, unknown>).document;
+  try {
+    (globalThis as Record<string, unknown>).document = { documentElement: { clientWidth: 980, clientHeight: 2120 } };
+    (globalThis as Record<string, unknown>).window = {
+      innerWidth: 980,
+      innerHeight: 2121,
+      // Simulate Chrome "Desktop site" on a 390px phone: visualViewport.width * scale === 390.
+      visualViewport: { width: 980, height: 2121, scale: 390 / 980 },
+    };
+    const size = webViewportSize();
+    assert.equal(size.width, 980);
+    assert.equal(size.height, 2121);
+    assert.equal(breakpointFor(size.width, 'web'), 'desktop');
+
+    (globalThis as Record<string, unknown>).document = { documentElement: { clientWidth: 390, clientHeight: 844 } };
+    (globalThis as Record<string, unknown>).window = { innerWidth: 390, innerHeight: 844, visualViewport: { width: 390, height: 844, scale: 1 } };
+    assert.equal(breakpointFor(webViewportSize().width, 'web'), 'mobile');
+  } finally {
+    (globalThis as Record<string, unknown>).window = prevWin;
+    (globalThis as Record<string, unknown>).document = prevDoc;
+  }
 });
 
 // ── Desktop colours: WCAG AA ──

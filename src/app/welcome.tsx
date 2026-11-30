@@ -8,7 +8,6 @@ import {
   ScrollView,
   Text,
   View,
-  useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
@@ -22,7 +21,7 @@ import { reduceMotionNow, useReduceMotion } from '@/lib/motion';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { Button, ScreenSkeleton } from '@/components/ds';
 import { WelcomeHero } from '@/components/art/WelcomeArt';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useBreakpoint, useViewportDimensions } from '@/hooks/useBreakpoint';
 
 /** Three real app screens, one promise each (shown once, on a new phone). */
 const SLIDES = [
@@ -61,7 +60,7 @@ export default function WelcomeScreen() {
   const isAssessmentCompleted = useAppStore((s) => s.isAssessmentCompleted);
   const welcomeSeen = useSettingsStore((s) => s.welcomeSeen);
   const setWelcomeSeen = useSettingsStore((s) => s.setWelcomeSeen);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useViewportDimensions();
   const pageWidth = Math.min(windowWidth, MAX_WIDTH);
 
   const [index, setIndex] = useState(0);

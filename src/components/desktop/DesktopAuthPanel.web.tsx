@@ -1,8 +1,9 @@
 import React from 'react';
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Theme, createStyles, themed } from '@/constants/theme';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { WelcomeHero } from '@/components/art/WelcomeArt';
 import type { PressState } from '@/components/ds/interaction';
 import { ROUTES } from '@/lib/routes';
@@ -27,7 +28,7 @@ const POINTS = ['Stays on this device unless you choose a backup', 'No ads, no s
 export function DesktopAuthPanel() {
   useDesktopFonts();
   const pathname = usePathname();
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const c = COPY[pathname] ?? COPY['/welcome'];
   const archW = width >= 1280 ? 280 : 230;
   return (

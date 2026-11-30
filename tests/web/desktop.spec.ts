@@ -103,3 +103,47 @@ test('pages built on <Screen> become two-column desktop pages', async ({ page })
   await open(page, '/games/sudoku', 1440);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
+
+test('Chrome "Desktop site" on a 390px phone (980px layout viewport zoomed out) renders the desktop website', async ({ browser }) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  });
+  try {
+    const page = await ctx.newPage();
+    // Chrome "Desktop site" overrides width=device-width to a 980px layout viewport and zooms out.
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() === 'document') {
+        const res = await route.fetch();
+        const body = (await res.text()).replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=980">');
+        await route.fulfill({ response: res, body });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.clock.install({ time: NOW });
+    await page.addInitScript((seed) => {
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    }, SEED);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.clock.runFor(2000);
+
+    const metrics = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      vvScale: window.visualViewport?.scale ?? 1,
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    expect(metrics.clientWidth).toBe(980);
+    expect(metrics.vvScale).toBeLessThan(0.5);
+    expect(metrics.overflowX).toBeLessThanOrEqual(0);
+
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(page.getByText('GoGirl', { exact: true })).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Good evening');
+  } finally {
+    await ctx.close();
+  }
+});

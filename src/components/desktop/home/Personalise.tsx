@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from '../Arch';
 import { ART } from '../art';
 import { Container } from '../DesktopPage';
@@ -39,7 +40,7 @@ function Bar({ label, value, total, color }: { label: string; value: number; tot
 
 /** "Personalise Unnmegh": setup, health check and this week's check-ins as progress bars. */
 export function Personalise({ d }: { d: Data }) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const archW = width >= 1280 ? 380 : 330;
   const finished = d.setupDone >= d.setupTotal;
   return (

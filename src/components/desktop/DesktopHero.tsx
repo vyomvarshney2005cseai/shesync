@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { Theme, createStyles } from '@/constants/theme';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from './Arch';
 import { ART } from './art';
 import { ART_LABELS, type ArtName, type ArtTone } from './artNames';
@@ -32,7 +33,7 @@ export function DesktopHero({
   art?: ArtName;
   tone?: ArtTone;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const archW = width >= 1280 ? 250 : 210;
   return (
     <View style={styles.band}>

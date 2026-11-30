@@ -1,10 +1,11 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds';
 import { BrandIcon } from '@/components/icons/BrandIcon';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from '../Arch';
 import { ART } from '../art';
 import { Container } from '../DesktopPage';
@@ -16,7 +17,7 @@ import type { useHomeData } from './homeData';
 type Data = ReturnType<typeof useHomeData>;
 
 export function Hero({ d }: { d: Data }) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const archW = width >= 1280 ? 420 : 360;
   const archH = Math.round(archW * 1.24);
   const heading = d.firstName ? `${d.greeting},\n${d.firstName}` : d.greeting;

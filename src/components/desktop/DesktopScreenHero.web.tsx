@@ -1,9 +1,10 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds';
 import { PAGE_ART } from '@/components/art/PageArt';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from './Arch';
 import { ART } from './art';
 import { ART_LABELS } from './artNames';
@@ -18,7 +19,7 @@ export type { ScreenHeroProps } from './DesktopScreenHero';
  * serif title, subtitle — and the page's illustrated woman in an arch.
  */
 export function DesktopScreenHero({ title, subtitle, badge, right, onBack, pathname }: ScreenHeroProps) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const key = Object.keys(PAGE_ART).find((k) => k !== '/' && (pathname === k || pathname.startsWith(`${k}/`)));
   const spec = key ? PAGE_ART[key] : undefined;
   const archW = width >= 1280 ? 210 : 180;

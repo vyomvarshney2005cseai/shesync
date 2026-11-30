@@ -1,7 +1,8 @@
 import React from 'react';
-import { Dimensions, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { Theme, createStyles, themed } from '@/constants/theme';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { shortDateLabel } from '@/lib/dates';
 import type { WeightEntry } from '@/store/useFitnessStore';
 
@@ -10,7 +11,8 @@ const PAD = { top: 14, right: 12, bottom: 24, left: 36 };
 
 /** Line chart of logged weights (oldest → newest) with an optional target line. */
 export function WeightChart({ entries, target }: { entries: WeightEntry[]; target?: number }) {
-  const width = Math.max(260, Math.min(Dimensions.get('window').width, 520) - 66);
+  const screenWidth = useViewportDimensions().width;
+  const width = Math.max(260, Math.min(screenWidth, 520) - 66);
   const pts = [...entries].reverse().slice(-30); // oldest first, last 30
   if (pts.length < 2) {
     return (

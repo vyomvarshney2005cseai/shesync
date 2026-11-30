@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Dimensions } from 'react-native';
-import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { View, Text } from 'react-native';
+import { useBreakpoint, useViewportDimensions } from '@/hooks/useBreakpoint';
 import Svg, { Path, Line, Circle, Rect, Text as SvgText, G } from 'react-native-svg';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { shortDateLabel } from '@/lib/dates';
@@ -19,7 +19,7 @@ const PAD = { top: 20, right: 16, bottom: 36, left: 36 };
  * saved cycles longer than 35 days.
  */
 export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
-  const screenWidth = Dimensions.get('window').width;
+  const screenWidth = useViewportDimensions().width;
   // Phones: sized from the screen, as before. Tablets and desktops: fills its card.
   const wide = useBreakpoint() !== 'mobile';
   const [cardWidth, setCardWidth] = useState(0);

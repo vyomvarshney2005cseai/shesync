@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { Theme, createStyles } from '@/constants/theme';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from './Arch';
 import { ART } from './art';
 import { Container, DesktopPage } from './DesktopPage';
@@ -27,7 +28,7 @@ function Section({ s }: { s: ProfileSection }) {
  * illustration, then her Unnmegh (left) and preferences + settings (right).
  */
 export function DesktopProfilePage({ name, subtitle, avatar, actions, left, right }: ProfilePageProps) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const archW = width >= 1280 ? 320 : 280;
   return (
     <DesktopPage>

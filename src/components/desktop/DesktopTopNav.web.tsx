@@ -1,8 +1,8 @@
 import React from 'react';
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import { Theme, createStyles } from '@/constants/theme';
-import { CENTRED_ROUTES, useBreakpoint } from '@/hooks/useBreakpoint';
+import { CENTRED_ROUTES, useBreakpoint, useViewportDimensions } from '@/hooks/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { Button } from '@/components/ds';
 import { BrandIcon } from '@/components/icons/BrandIcon';
@@ -35,7 +35,7 @@ export function DesktopTopNav() {
   const signedIn = useAppStore((s) => s.isAuthenticated || s.isGuest);
   const isGuest = useAppStore((s) => s.isGuest);
   const { unread } = useNotifications();
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   // Below 1280px: logo mark only, tighter links, and "Create account" moves into Log today.
   const roomy = width >= 1280;
   if (bp !== 'desktop' || !signedIn || CENTRED_ROUTES.includes(pathname)) return null;

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Text, View } from 'react-native';
 import { Theme, createStyles } from '@/constants/theme';
+import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from '../Arch';
 import { ART } from '../art';
 import { Container } from '../DesktopPage';
@@ -19,7 +20,7 @@ function Stat({ value, label, highlight }: { value: string; label: string; highl
 }
 
 export function Welcome({ d }: { d: Data }) {
-  const { width } = useWindowDimensions();
+  const { width } = useViewportDimensions();
   const archW = width >= 1280 ? 380 : 330;
   const prediction =
     d.daysUntil != null
