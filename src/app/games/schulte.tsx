@@ -8,8 +8,8 @@ import { Theme, createStyles, themed } from '@/constants/theme';
 import { createSchulte } from '@/lib/games';
 import { useGamesStore } from '@/store/useGamesStore';
 
-type Level = 'easy' | 'normal';
-const N: Record<Level, number> = { easy: 4, normal: 5 };
+type Level = 'easy' | 'normal' | 'hard' | 'expert';
+const N: Record<Level, number> = { easy: 4, normal: 5, hard: 6, expert: 6 };
 
 export default function FocusGrid() {
   const recordGame = useGamesStore((s) => s.recordGame);
@@ -53,6 +53,8 @@ export default function FocusGrid() {
       setResult(recordGame({ game: 'schulte', seconds: Math.max(1, Math.round((t - start) / 1000)), won: true, level, moves: mistakes }));
     } else {
       setNextNum(value + 1);
+      // Expert: the numbers move after every right tap.
+      if (level === 'expert') setCells(createSchulte(n));
     }
   };
 
@@ -63,6 +65,8 @@ export default function FocusGrid() {
         levels={[
           { id: 'easy', label: 'Easy · 4×4' },
           { id: 'normal', label: 'Classic · 5×5' },
+          { id: 'hard', label: 'Hard · 6×6' },
+          { id: 'expert', label: 'Expert · 6×6, numbers move' },
         ]}
         value={level}
         onChange={(l) => reset(l)}
@@ -86,7 +90,7 @@ export default function FocusGrid() {
               accessibilityLabel={`${v}${found ? ', found' : ''}`}
             >
               <View style={[styles.inner, found && styles.found, wrong === v && styles.wrong]}>
-                <Text style={[styles.num, found && { color: themed('#047857') }, n === 5 && { fontSize: 20 }]}>{v}</Text>
+                <Text style={[styles.num, found && { color: themed('#047857') }, n === 5 && { fontSize: 20 }, n === 6 && { fontSize: 17 }]}>{v}</Text>
               </View>
             </Pressable>
           );

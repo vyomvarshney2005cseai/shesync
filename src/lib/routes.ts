@@ -25,4 +25,5 @@ export const ROUTES = {
   privacy: r('/privacy'),
   report: r('/report'),
   calendar: r('/log-cycle'),
+  notifications: r('/notifications'),
 };

@@ -71,3 +71,11 @@ input:focus-visible, textarea:focus-visible {
 [data-anim="sway"] { animation: unn-sway 7s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 [data-anim="rise"] { animation: unn-rise 0.7s ease-out both; }
 [data-anim="beat"] { animation: unn-beat 2.4s ease-in-out infinite; }
+
+/* Hindi: letter-spacing pulls Devanagari letters apart, so text sits naturally. */
+html[lang="hi"] div,
+html[lang="hi"] span,
+html[lang="hi"] input,
+html[lang="hi"] textarea {
+  letter-spacing: normal !important;
+}

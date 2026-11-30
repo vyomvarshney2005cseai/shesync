@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthGate } from '@/components/common/AuthGate';
 import { FriendlyError } from '@/components/errors/FriendlyError';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { tr } from '@/i18n/translate';
 
 /** A tab that throws shows a friendly screen with “Try again”. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -56,42 +57,42 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: tr('Home'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="home" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="your-go-girl"
         options={{
-          title: 'GoGirl',
+          title: tr('GoGirl'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="chat" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="move"
         options={{
-          title: 'Move',
+          title: tr('Move'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="move" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="mind"
         options={{
-          title: 'Mind',
+          title: tr('Mind'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="lotus" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="report"
         options={{
-          title: 'Report',
+          title: tr('Report'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="report" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: tr('Profile'),
           tabBarIcon: ({ color, focused }) => <TabIcon name="profile" color={String(color)} focused={focused} />,
         }}
       />

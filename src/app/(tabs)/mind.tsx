@@ -15,6 +15,8 @@ import { ROUTES } from '@/lib/routes';
 import { Button } from '@/components/ds';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
+import { VideoSection } from '@/components/common/VideoSection';
+import { MIND_SEARCHES, MIND_VIDEOS, MIND_VIDEO_CATEGORIES } from '@/constants/wellnessVideos';
 
 export default function MindScreen() {
   const cbtPrompt = useAppStore((s) => s.cbtPrompt);
@@ -28,8 +30,7 @@ export default function MindScreen() {
       <View style={styles.introCard}>
         <Text style={styles.introTitle}>A heavy day</Text>
         <Text style={styles.introDesc}>
-          Your strain is {biometrics.strainScore}/100 from today’s logs. Try a short calming video below — even five
-          minutes helps.
+          Today’s logs show a lot of strain. Try a short calming video below — even five minutes helps.
         </Text>
       </View>
     ) : null;
@@ -54,6 +55,7 @@ export default function MindScreen() {
           left={
             <>
               <SomaticVideoLibrary />
+              <VideoSection title="Calm & feel-better videos" subtitle="Breathing, meditation, sleep and short talks" videos={MIND_VIDEOS} categories={MIND_VIDEO_CATEGORIES} searches={MIND_SEARCHES} />
               <CBTReframeCard prompt={cbtPrompt} onSubmit={submitCBTResponse} />
             </>
           }
@@ -92,6 +94,9 @@ export default function MindScreen() {
 
             {/* Curated YouTube Somatic Therapy Library */}
             <SomaticVideoLibrary />
+
+            {/* More videos: calm, sleep, mood, talks */}
+            <VideoSection title="Calm & feel-better videos" subtitle="Breathing, meditation, sleep and short talks" videos={MIND_VIDEOS} categories={MIND_VIDEO_CATEGORIES} searches={MIND_SEARCHES} />
 
             {/* Spacing */}
             <View style={{ height: 16 }} />

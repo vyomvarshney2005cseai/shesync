@@ -1,3 +1,35 @@
+# Unnmegh — हिन्दी, notifications, avatars, harder games and simpler words (30 Nov 2026)
+
+**English / हिन्दी, everywhere** — Settings → *Language · भाषा* (also on Profile), a globe button in the website's top bar, and an EN · हि switch on the welcome and sign-in screens. One tap switches the whole app and website, including tab labels, pop-ups and screen-reader labels; YourGoGirl and the voice journal follow. Works through the app's own JSX runtime (`babel.config.js` → `src/i18n/`): every piece of text is looked up in `src/i18n/hi.ts` (≈2,480 strings), with patterns for dates, counts and "Label: value" text. Her own notes, names and video titles are never translated. Letter-spacing is turned off for Devanagari.
+
+**Home** — "Details for Sync" is now a square card next to a square **10-second check-in** (with "Skip setup — use sensible defaults").
+
+**Notifications page** — the bell (phone and website) opens a full page: Today, Coming up, Tips for you and What's new, worked out on the device; unread dot on the bell.
+
+**Avatar** — Profile → tap your picture: choose one of our 7 illustrated girls, a photo, or your initial. Shown in the header, top bar and Profile.
+
+**Painted icons** — every icon has a watercolour wash and a light pencil line; icon badges are watercolour patches instead of flat squares. New globe icon.
+
+**YourGoGirl** — 31 more ready questions (41 in all), grouped into Periods, Body & care, Mind & study, in English, Hinglish and हिन्दी. Each one is tested to reach the right answer.
+
+**Videos** — "Workout videos" on Move and "Calm & feel-better videos" on Mind (+20 videos), plus "More on YouTube" topic searches, including Hindi ones. Every video ID was checked against YouTube: 5 wrong or removed videos (e.g. the "Yoga for Cramps" link that opened a different class) were fixed, and real channel names replace "YouTube".
+
+**Harder mind games** — Memory: Hard (10 pairs) and Expert (12 look-alike pairs, shorter peek). Sliding puzzle: Expert 5×5. Focus grid: Hard 6×6 and Expert (numbers move after every tap). Sudoku: harder 6×6 and a full 9×9 Expert (faster solver, always one solution). Quick Maths: Expert (%, squares, two-step sums, close answer choices).
+
+**PCOS Care** — "Save & see my result": a result for every check-in (No / Mild / Moderate / Strong signs), better/same/worse than last time, what each sign means and what helps, waist and activity notes, and when to see a doctor (sooner if periods are irregular too). History shows a bar and level per check-in. Logic in `src/lib/pcosResult.ts` (tested).
+
+**Pad Care → Buy pads & period products** — pick pads, night pads, liners, tampons, cup, period underwear, cloth pads or heat patches and open the search on Amazon, Blinkit or Zepto. Nothing is shared with the shops.
+
+**Words, not numbers** — pain is None / Mild / Moderate / Severe / Very severe (check-in and pain log); pad ratings are words ("Comfy", "No leaks"); confidence shows faces and words; reports and alerts say "Severe period pain" instead of "8/10". Measurements (height, weight, sleep hours) stay numbers.
+
+**Simpler** — the 10 setup questions are rewritten in plain words (no "luteal", "cortisol", "bio-adaptive"…); "Strain" is now "Tiredness"; mood words are Very low / Low / Okay / Good / Great; "Part 1 of 5" and "% done" instead of "Calibrated".
+
+**Accessibility** — Lighthouse 100 on Home, Pad Care, Notifications, PCOS, Settings, Profile (desktop) and Home, Pad Care, Sudoku, Mind, Move, YourGoGirl, Settings (phone). PCOS tabs sit in a tablist.
+
+**Tests** — `tests/unit/round9.test.ts` (13: games, PCOS result, pain words, shop links, 41 questions routed, videos, notifications, Hindi); `tests/web/round9.spec.ts` (8: language switch, settings, squares, notifications, avatar, shop links, words, expert games). Desktop screenshot updated (Linux); on a Mac run `npm run test:web -- --update-snapshots` once.
+
+**Needs a new phone build** (new JSX runtime and Babel config). No new packages.
+
 # Unnmegh — Illustrated women on every page, privacy up front (29 Nov 2026, night)
 
 **Privacy, first**

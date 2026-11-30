@@ -13,13 +13,14 @@ import { DIGESTIVE_SYMPTOMS, cleanDigestive } from '@/lib/digestive';
 import { todayKey } from '@/lib/dates';
 import type { DigestiveSymptom, FlowIntensity, MoodLevel, PainLevel, SymptomLog } from '@/types';
 import { Button, Chip } from '@/components/ds';
+import { PAIN_WORDS, painIndex, painLabel } from '@/lib/painWords';
 
 const MOODS: { label: string; emoji: string }[] = [
-  { label: 'Depleted', emoji: '😞' },
-  { label: 'Sensitive', emoji: '😕' },
-  { label: 'Balanced', emoji: '🙂' },
-  { label: 'Energized', emoji: '😊' },
-  { label: 'Radiant', emoji: '🤩' },
+  { label: 'Very low', emoji: '😞' },
+  { label: 'Low', emoji: '😕' },
+  { label: 'Okay', emoji: '🙂' },
+  { label: 'Good', emoji: '😊' },
+  { label: 'Great', emoji: '🤩' },
 ];
 
 const FLOWS: { id: FlowIntensity; label: string }[] = [
@@ -31,7 +32,6 @@ const FLOWS: { id: FlowIntensity; label: string }[] = [
   { id: 'severe', label: 'Very heavy / clots' },
 ];
 
-const painWord = (p: number) => (p === 0 ? 'No pain' : p <= 3 ? 'Mild' : p <= 6 ? 'Moderate' : 'Severe');
 const sleepText = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /**
@@ -137,17 +137,18 @@ function CheckInSheet() {
               />
             </Row>
 
-            <Row label="Pain" value={pain !== null ? `${pain}/10 · ${painWord(pain)}` : null}>
+            <Row label="Pain" value={pain !== null ? painLabel(pain) : null}>
+              {/* Words, not numbers: None · Mild · Moderate · Severe · Very severe. */}
               <StepSlider
                 min={0}
-                max={10}
+                max={4}
                 step={1}
-                value={pain}
+                value={painIndex(pain)}
                 restAt={0}
-                onChange={setPain}
+                onChange={(i) => setPain(PAIN_WORDS[i].value)}
                 color={Theme.colors.strainHigh}
                 accessibilityLabel="Pain"
-                valueText={(v) => `${v} out of 10, ${painWord(v)}`}
+                valueText={(i) => PAIN_WORDS[i].label}
               />
             </Row>
 
@@ -266,7 +267,7 @@ function SavedNote({ pain, flow, onDone }: { pain: number | null; flow: FlowInte
       <Text style={styles.noteTitle}>Saved ✓</Text>
       {(pain ?? 0) >= 7 && (
         <Text style={styles.noteText}>
-          Pain of {pain}/10 is a lot. A heat pad and an anti-inflammatory painkiller taken with food (if it is safe for
+          {painLabel(pain)} pain is a lot. A heat pad and an anti-inflammatory painkiller taken with food (if it is safe for
           you) help most. If pain like this often stops your day, show your doctor — your report has the dates.
         </Text>
       )}

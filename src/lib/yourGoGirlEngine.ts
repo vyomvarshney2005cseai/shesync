@@ -62,13 +62,19 @@ export interface CounsellorContext {
   getDoctorPrepInput?: () => DoctorPrepInput;
 }
 
+export type QuickTopicGroup = 'popular' | 'periods' | 'body' | 'mind';
+
 export interface QuickPromptTopic {
   id: string;
   label: string;
   prompt: string;
   category: YourGoGirlMessage['category'];
   emoji: string;
+  /** Where the chip is listed (popular ones show first). */
+  group?: QuickTopicGroup;
 }
+
+export const QUICK_TOPIC_GROUPS: QuickTopicGroup[] = ['popular', 'periods', 'body', 'mind'];
 
 export const DOCTOR_PREP_PROMPT = 'Help me prepare questions for my doctor visit';
 
@@ -83,6 +89,38 @@ export const QUICK_PROMPT_TOPICS: QuickPromptTopic[] = [
   { id: 'heavy', label: 'Heavy flow', prompt: 'How do I know if my bleeding is too heavy?', category: 'menstruation', emoji: '🩸' },
   { id: 'pcos', label: 'PCOS', prompt: 'What is PCOS?', category: 'disturbances', emoji: '🌸' },
   { id: 'calm', label: 'Calm me down', prompt: 'Help me calm down with a breathing exercise', category: 'emotional', emoji: '🌿' },
+  // More questions, grouped (Periods · Body & care · Mind & study).
+  { id: 'painkillers', label: "Safe painkiller", prompt: "Which painkiller is safe for period pain?", category: 'menstruation', emoji: '💊', group: 'periods' },
+  { id: 'pms', label: "PMS", prompt: "What is PMS and how can I feel better?", category: 'emotional', emoji: '🌧️', group: 'periods' },
+  { id: 'irregular', label: "Irregular periods", prompt: "Why are my periods irregular?", category: 'disturbances', emoji: '🔄', group: 'periods' },
+  { id: 'spotting', label: "Spotting", prompt: "Why am I spotting between periods?", category: 'disturbances', emoji: '🔴', group: 'periods' },
+  { id: 'blood_colour', label: "Blood colour", prompt: "What does brown period blood mean?", category: 'menstruation', emoji: '🎨', group: 'periods' },
+  { id: 'period_length', label: "How long it lasts", prompt: "How long should a period last?", category: 'menstruation', emoji: '⏳', group: 'periods' },
+  { id: 'first_period', label: "First period", prompt: "First period — what do I need to know?", category: 'menstruation', emoji: '🌱', group: 'periods' },
+  { id: 'ovulation', label: "Ovulation", prompt: "When do I ovulate?", category: 'disturbances', emoji: '🥚', group: 'periods' },
+  { id: 'pregnancy_test', label: "Pregnancy test", prompt: "When should I take a pregnancy test?", category: 'disturbances', emoji: '🧪', group: 'periods' },
+  { id: 'stress_period', label: "Stress & periods", prompt: "Can stress delay my period?", category: 'disturbances', emoji: '😮‍💨', group: 'periods' },
+  { id: 'endometriosis', label: "Endometriosis", prompt: "Could my pain be endometriosis?", category: 'menstruation', emoji: '🎗️', group: 'periods' },
+  { id: 'breast_pain', label: "Breast pain", prompt: "Why do my breasts hurt before my period?", category: 'menstruation', emoji: '💗', group: 'periods' },
+  { id: 'period_food', label: "What to eat", prompt: "What should I eat during my period?", category: 'body', emoji: '🥗', group: 'body' },
+  { id: 'exercise_period', label: "Exercise on period", prompt: "Can I exercise during my period?", category: 'body', emoji: '🧘', group: 'body' },
+  { id: 'bloating', label: "Bloating", prompt: "How do I stop period bloating?", category: 'menstruation', emoji: '🎈', group: 'body' },
+  { id: 'headache', label: "Period headache", prompt: "I get headaches during my period", category: 'menstruation', emoji: '🤕', group: 'body' },
+  { id: 'acne', label: "Pimples", prompt: "Why do I get pimples before my period?", category: 'body', emoji: '✨', group: 'body' },
+  { id: 'discharge', label: "White discharge", prompt: "Is white discharge normal?", category: 'body', emoji: '💧', group: 'body' },
+  { id: 'hygiene', label: "Pad hygiene", prompt: "How often should I change my pad?", category: 'body', emoji: '🧼', group: 'body' },
+  { id: 'uti', label: "Burning pee", prompt: "It burns when I pee", category: 'body', emoji: '🚻', group: 'body' },
+  { id: 'fatigue', label: "Tired on period", prompt: "Why do I feel so tired during my period?", category: 'body', emoji: '😴', group: 'body' },
+  { id: 'sleep', label: "Poor sleep", prompt: "I can’t sleep well before my period", category: 'body', emoji: '🌙', group: 'body' },
+  { id: 'thyroid', label: "Thyroid", prompt: "Can thyroid problems affect periods?", category: 'disturbances', emoji: '🦋', group: 'body' },
+  { id: 'pcos_diet', label: "PCOS food", prompt: "What should I eat if I have PCOS?", category: 'disturbances', emoji: '🥦', group: 'body' },
+  { id: 'myths', label: "Period myths", prompt: "Can I wash my hair or bathe during my period?", category: 'body', emoji: '🚿', group: 'body' },
+  { id: 'anxiety', label: "Anxiety", prompt: "I feel anxious all the time", category: 'emotional', emoji: '😟', group: 'mind' },
+  { id: 'stress', label: "Stressed", prompt: "I am very stressed", category: 'emotional', emoji: '🌀', group: 'mind' },
+  { id: 'body_image', label: "Body confidence", prompt: "I feel insecure about my body", category: 'emotional', emoji: '🪞', group: 'mind' },
+  { id: 'lonely', label: "Feeling lonely", prompt: "I feel lonely", category: 'emotional', emoji: '🫂', group: 'mind' },
+  { id: 'explain_others', label: "Telling family", prompt: "How do I explain my period pain to my family?", category: 'emotional', emoji: '👪', group: 'mind' },
+  { id: 'exam', label: "Exam on period", prompt: "My exam is during my period. Help!", category: 'focus', emoji: '📝', group: 'mind' },
 ];
 
 export const COUNSELLOR_MODES: { id: CounsellorMode; label: string; subtitle: string }[] = [

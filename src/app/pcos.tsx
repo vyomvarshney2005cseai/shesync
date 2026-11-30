@@ -11,7 +11,9 @@ import { Card, Chip, ProgressBar, SectionHeader } from '@/components/common/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useFitnessStore } from '@/store/useFitnessStore';
 import { usePcosStore, type SignLevel, type Told } from '@/store/usePcosStore';
-import { shortDateLabel, startOfWeekKey } from '@/lib/dates';
+import { shortDateLabel, startOfWeekKey, todayKey } from '@/lib/dates';
+import { PCOS_LEVEL_WORDS, pcosLevel, pcosResult, pcosScore } from '@/lib/pcosResult';
+import { PcosResultCard } from '@/components/pcos/PcosResultCard';
 import { ROUTES } from '@/lib/routes';
 import {
   CHECKLIST_TOTAL,
@@ -106,6 +108,21 @@ export default function PcosScreen() {
   }, [sessions]);
   const ticked = Object.values(checklist).filter(Boolean).length;
 
+  // Result for the latest check-in, compared with the one before it.
+  const result = useMemo(() => {
+    if (!latest) return null;
+    const previous = checkins.find((c) => c.id !== latest.id);
+    return pcosResult(latest, previous, { irregular: summary.cycles.status === 'yes', diagnosed, weekMinutes });
+  }, [latest, checkins, summary.cycles.status, diagnosed, weekMinutes]);
+  const resultCard = result ? (
+    <PcosResultCard
+      result={result}
+      dateLabel={latest?.date === todayKey() ? 'today' : latest ? shortDateLabel(latest.date) : undefined}
+      onOpen={(t) => setTab(t)}
+      onFindDoctor={() => router.push(ROUTES.care)}
+    />
+  ) : null;
+
   const save = () => {
     saveCheckin({
       bodyHair: levels.bodyHair,
@@ -132,7 +149,7 @@ export default function PcosScreen() {
       <Screen>
         <ScreenHeader title="PCOS Care" subtitle="Notice the signs, eat and move well, see a doctor prepared" />
 
-        <View style={styles.tabs}>
+        <View style={styles.tabs} role="tablist" aria-label="PCOS sections">
           {TABS.map((t) => (
             <Chip key={t.id} small label={t.label} selected={tab === t.id} onPress={() => setTab(t.id)} accessibilityRole="tab" style={styles.tab} />
           ))}
@@ -151,7 +168,7 @@ export default function PcosScreen() {
             <Card style={styles.gap}>
               <CriterionRow n={1} title="Irregular periods" status={summary.cycles.status} detail={summary.cycles.detail} />
               <View style={styles.divider} />
-              <CriterionRow n={2} title="Signs of higher androgens" status={summary.androgens.status} detail={summary.androgens.detail} />
+              <CriterionRow n={2} title="Skin and hair signs (higher male-type hormones)" status={summary.androgens.status} detail={summary.androgens.detail} />
               <View style={styles.divider} />
               <CriterionRow n={3} title="Polycystic ovaries on a scan" status={summary.ovaries.status} detail={summary.ovaries.detail} />
               <Text style={styles.question}>Has a scan or AMH blood test shown polycystic ovaries?</Text>
@@ -187,7 +204,7 @@ export default function PcosScreen() {
               {toldRow(diagnosed, setDiagnosed)}
             </Card>
 
-            <SectionHeader title="Monthly check-in" subtitle="Takes 20 seconds. Saving again today replaces today’s entry." />
+            <SectionHeader title="Monthly check-in" subtitle="20 seconds, then you get your result. Saving again today replaces today’s entry." />
             <Card style={styles.gap}>
               {SIGN_QUESTIONS.map((q) => (
                 <View key={q.id} style={styles.signBlock}>
@@ -234,8 +251,10 @@ export default function PcosScreen() {
                   />
                 </View>
               </View>
-              <Button title={saved ? 'Saved' : 'Save check-in'} onPress={save} fullWidth style={{ marginTop: 16 }} />
+              <Button title={saved ? 'Saved — see your result below' : 'Save & see my result'} onPress={save} fullWidth style={{ marginTop: 16 }} />
             </Card>
+
+            {resultCard}
 
             {checkins.length > 0 ? (
               <>
@@ -244,7 +263,13 @@ export default function PcosScreen() {
                   {checkins.slice(0, 6).map((c, i) => (
                     <View key={c.id} style={[styles.historyRow, i > 0 && styles.historyBorder]}>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.historyDate}>{shortDateLabel(c.date)}</Text>
+                        <View style={styles.historyTop}>
+                          <Text style={styles.historyDate}>{shortDateLabel(c.date)}</Text>
+                          <Text style={styles.historyLevel}>{PCOS_LEVEL_WORDS[pcosLevel(c)]}</Text>
+                        </View>
+                        <View style={styles.historyBar}>
+                          <View style={[styles.historyFill, { width: `${Math.max(4, (pcosScore(c) / 12) * 100)}%` as `${number}%` }]} />
+                        </View>
                         <Text style={styles.help}>
                           Hair {SIGN_LEVELS[c.bodyHair].toLowerCase()} · Acne {SIGN_LEVELS[c.acne].toLowerCase()} · Scalp{' '}
                           {SIGN_LEVELS[c.hairThinning].toLowerCase()} · Patches {SIGN_LEVELS[c.darkPatches].toLowerCase()}
@@ -400,6 +425,10 @@ const styles = createStyles(() => ({
   },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   historyBorder: { borderTopWidth: 1, borderTopColor: Theme.colors.cardBorder },
+  historyTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  historyLevel: { fontSize: 13, fontWeight: '800', color: Theme.colors.primaryDark },
+  historyBar: { height: 8, borderRadius: 4, backgroundColor: Theme.colors.backgroundAlt, marginVertical: 6, overflow: 'hidden' },
+  historyFill: { height: 8, borderRadius: 4, backgroundColor: Theme.colors.primary },
   historyDate: { fontSize: 14, fontWeight: '700', color: Theme.colors.textPrimary },
   tipRow: { flexDirection: 'row', gap: 12, paddingVertical: 12, alignItems: 'flex-start' },
   tipIcon: {

@@ -29,7 +29,10 @@ test('desktop home at 1440px: top navigation, no tab bar, 1200px content', async
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Log today' })).toBeVisible();
   // A guest can create an account from the top bar (≥ 1280px).
-  await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign up' })).toBeVisible();
+  // English / हिन्दी switch, notifications and settings sit in the bar too.
+  await expect(page.getByRole('button', { name: /Switch to Hindi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Notifications/ })).toBeVisible();
   // Privacy comes right after the hero.
   await expect(page.getByRole('region', { name: 'Your privacy' })).toBeVisible();
   // The phone tab bar ("GoGirl" tab) is not shown.
@@ -45,9 +48,11 @@ test('desktop home at 1440px: top navigation, no tab bar, 1200px content', async
     await expect(page.getByText(t, { exact: true }).first()).toBeAttached();
   }
   await expect(page.getByText('Not a medical device', { exact: false })).toBeAttached();
-  // Nothing scrolls sideways.
+  // Nothing scrolls sideways, and the top bar fits inside the 1200px column.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  const logToday = await page.getByRole('button', { name: 'Log today' }).boundingBox();
+  expect(logToday!.x + logToday!.width).toBeLessThanOrEqual((1440 + 1200) / 2);
 
   await expect(page).toHaveScreenshot('desktop-home-1440.png');
 });

@@ -8,74 +8,9 @@ import {
 import { Theme, createStyles, fixedColor } from '@/constants/theme';
 import type { YouTubeVideoSession } from '@/types';
 import { Card, Button, Chip } from '@/components/ds';
+import { SOMATIC_YOUTUBE_VIDEOS } from '@/constants/somaticVideos';
 
-export const SOMATIC_YOUTUBE_VIDEOS: YouTubeVideoSession[] = [
-  {
-    id: 'yt-vagus-reset',
-    title: 'Vagus Nerve Exercises To Rewire Brain From Anxiety',
-    channel: 'Sukie Baxter',
-    youtubeId: 'eFV0FfMc_uo',
-    youtubeUrl: 'https://www.youtube.com/watch?v=eFV0FfMc_uo',
-    duration: '09:45 min',
-    category: 'vagus',
-    tag: 'Calm',
-    targetFocus: '',
-    description:
-      'A gentle guided practice to slow your breathing and settle anxiety.',
-  },
-  {
-    id: 'yt-cramps-pms',
-    title: 'Yoga for Cramps and PMS | 20-Minute Home Yoga',
-    channel: 'Yoga With Adriene',
-    youtubeId: 'FXPGuNU-BYA',
-    youtubeUrl: 'https://www.youtube.com/watch?v=FXPGuNU-BYA',
-    duration: '20:30 min',
-    category: 'pelvic',
-    tag: 'Cramps',
-    targetFocus: '',
-    description:
-      'Gentle yoga for cramps, PMS and lower-back ache.',
-  },
-  {
-    id: 'yt-vagus-trauma',
-    title: 'Vagus Nerve Reset To Release Trauma In The Body',
-    channel: 'Sukie Baxter',
-    youtubeId: 'wILdKJ44kZY',
-    youtubeUrl: 'https://www.youtube.com/watch?v=wILdKJ44kZY',
-    duration: '11:28 min',
-    category: 'pmdd',
-    tag: 'Mood',
-    targetFocus: '',
-    description:
-      'Slow exercises to release tension when emotions run high.',
-  },
-  {
-    id: 'yt-vagus-massage',
-    title: 'Vagus Nerve Massage For Stress & Anxiety Relief',
-    channel: 'Sukie Baxter',
-    youtubeId: 'ZakhFYR1NVU',
-    youtubeUrl: 'https://www.youtube.com/watch?v=ZakhFYR1NVU',
-    duration: '10:15 min',
-    category: 'stress',
-    tag: 'Stress',
-    targetFocus: '',
-    description:
-      'A short self-massage for neck and shoulders to ease stress.',
-  },
-  {
-    id: 'yt-restorative-care',
-    title: '10-Minute Yoga For Self Care | Restorative Practice',
-    channel: 'Yoga With Adriene',
-    youtubeId: 'mQ6c6T58-vI',
-    youtubeUrl: 'https://www.youtube.com/watch?v=mQ6c6T58-vI',
-    duration: '10:48 min',
-    category: 'pelvic',
-    tag: 'Rest',
-    targetFocus: '',
-    description:
-      'A calm, restorative yoga session for low-energy days.',
-  },
-];
+export { SOMATIC_YOUTUBE_VIDEOS } from '@/constants/somaticVideos';
 
 interface SomaticVideoLibraryProps {
   onVideoSelected?: (video: YouTubeVideoSession) => void;
@@ -144,10 +79,12 @@ export const SomaticVideoLibrary: React.FC<SomaticVideoLibraryProps> = ({
           <View style={styles.thumbnailOverlay} />
 
           {/* Duration Badge */}
-          <View style={styles.durationPill}>
-            <Clock size={14} color={fixedColor('#FFFFFF')} />
-            <Text style={styles.durationText}>{selectedVideo.duration}</Text>
-          </View>
+          {selectedVideo.duration ? (
+            <View style={styles.durationPill}>
+              <Clock size={14} color={fixedColor('#FFFFFF')} />
+              <Text style={styles.durationText}>{selectedVideo.duration}</Text>
+            </View>
+          ) : null}
 
           {/* Center Play Button Overlay */}
           <Pressable

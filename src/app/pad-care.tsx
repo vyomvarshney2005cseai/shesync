@@ -29,6 +29,7 @@ import { usePadCareStore } from '@/store/usePadCareStore';
 import { router } from 'expo-router';
 import { ROUTES } from '@/lib/routes';
 import { Button, CheckRow } from '@/components/ds';
+import { ShopLinks } from '@/components/padcare/ShopLinks';
 
 export default function PadCareScreen() {
   return (
@@ -90,6 +91,10 @@ function PadCareDashboard() {
       ) : null}
 
       {/* ── Wear time guide ─────────────────────────── */}
+      {/* ── Shop ── */}
+      <SectionHeader title="Buy pads & period products" subtitle="Search Amazon, Blinkit or Zepto in one tap" />
+      <ShopLinks />
+
       <SectionHeader title="How long can I wear it?" subtitle="Tap a product to see its safe wear time" />
       <Card>
         <View style={uiStyles.wrap}>

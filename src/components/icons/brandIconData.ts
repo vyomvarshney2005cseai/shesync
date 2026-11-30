@@ -330,6 +330,14 @@ export const BRAND_ICONS = {
     shapes: [{ r: [5, 4, 8.5, 16, 2], paint: 'accent' }, { p: 'M13.5 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.5' }, { p: 'M10.5 12H20M16.5 8.5 20 12l-3.5 3.5' }],
   },
   mail: { motion: 'tilt', shapes: ENVELOPE },
+  language: {
+    motion: 'spin',
+    shapes: [
+      { c: [12, 12, 8.5], paint: 'both' },
+      { e: [12, 12, 3.6, 8.5] },
+      { p: 'M3.9 9.3h16.2M3.9 14.7h16.2' },
+    ],
+  },
 } satisfies Record<string, { motion: IconMotion; shapes: Shape[] }>;
 
 export type BrandIconName = keyof typeof BRAND_ICONS;
@@ -344,7 +352,7 @@ export const BRAND_ICON_LABELS: Record<BrandIconName, string> = {
   sos: 'SOS', leaveNote: 'Leave note', healthCheck: 'Health check', sparkle: 'Highlights', settings: 'Settings',
   account: 'Account', privacy: 'Privacy', bell: 'Reminders', data: 'Your data', about: 'About', lock: 'App lock',
   eye: 'Visibility', cloud: 'Backed up', cloudOff: 'Not backed up', phone: 'On this phone', exportData: 'Export data',
-  appearance: 'Appearance', update: 'Updates', trash: 'Delete', logout: 'Sign out', mail: 'Email',
+  appearance: 'Appearance', update: 'Updates', trash: 'Delete', logout: 'Sign out', mail: 'Email', language: 'Language',
 };
 
 /**

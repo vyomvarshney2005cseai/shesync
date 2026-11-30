@@ -373,6 +373,8 @@ export interface AppState {
   userName: string;
   userEmail?: string;
   userPhoto?: string;
+  /** One of Unnmegh's illustrated girls as her profile picture (used when there is no photo). */
+  userAvatar?: 'journal' | 'tea' | 'phone' | 'stretch' | 'meditate' | 'study' | 'shield' | null;
   isAuthenticated: boolean;
   isOfflineAccount: boolean;   // true when signed in on this device only
   /** "Try without an account": everything stays on this phone until she creates one. */
@@ -453,6 +455,9 @@ export interface AppState {
   logSleep: (hours: number) => void;
   logout: () => Promise<void> | void;
   updateUserPhoto: (uri: string) => void;
+  /** Choose an illustrated avatar (clears the photo), or null for her initial. */
+  setUserAvatar: (avatar: AppState['userAvatar']) => void;
+  clearUserPhoto: () => void;
   completeAssessment: (answers: Record<string, string>) => void;
   savePastCycles: (count: number, cycles: PastCycleRecord[]) => void;
   updateFineTuningSettings: (settings: Partial<FineTuningSettings>) => void;

@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Text, Pressable, Image, Platform, Alert } from 'react-native';
+import { View, Text, Pressable, Platform, Alert } from 'react-native';
 import { Theme, createStyles } from '@/constants/theme';
-import { router } from 'expo-router';
-import { useAppStore } from '@/store/useAppStore';
+import { router, type Href } from 'expo-router';
 import { Button } from '@/components/ds/Button';
 import { BrandIcon } from '@/components/icons/BrandIcon';
 import { PageArt } from '@/components/art/PageArt';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useNotifications } from '@/hooks/useNotifications';
+import { Avatar } from '@/components/art/Avatar';
 
 interface HeaderProps {
   title?: string;
@@ -19,11 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   subtitle = "",
   onNotificationPress,
 }) => {
-  const userName = useAppStore((s) => s.userName);
-  const userPhoto = useAppStore((s) => s.userPhoto);
-  const nextPrecaution = useAppStore((s) => s.cyclePrediction?.precautionMeasures?.[0]);
-  const hasCycleData = useAppStore((s) => !!s.cycle.hasCycleData);
-  const initial = (userName || 'U').trim().charAt(0).toUpperCase();
+  const { unread } = useNotifications();
   const bp = useBreakpoint();
 
   const handleAvatarPress = () => {
@@ -31,20 +28,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const handleBellPress = () => {
-    if (onNotificationPress) {
-      onNotificationPress();
-    } else {
-      // Real, derived update: the next precaution from her own cycle prediction.
-      const msg =
-        hasCycleData && nextPrecaution
-          ? `${nextPrecaution.title}\n\n${nextPrecaution.advice}`
-          : 'No new updates. Add your period dates to get cycle precautions here.';
-      if (Platform.OS === 'web') {
-        window.alert(msg);
-      } else {
-        Alert.alert('Notifications', msg);
-      }
-    }
+    if (onNotificationPress) onNotificationPress();
+    else router.push('/notifications' as Href);
   };
 
   return (
@@ -62,11 +47,11 @@ export const Header: React.FC<HeaderProps> = ({
               size="sm"
               iconOnly
               onPress={handleBellPress}
-              accessibilityLabel={hasCycleData && nextPrecaution ? 'Updates: 1 new' : 'Updates'}
+              accessibilityLabel={unread ? `Notifications, ${unread} new` : 'Notifications'}
               icon={<BrandIcon name="bell" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
               style={styles.iconBtn}
             />
-            {hasCycleData && nextPrecaution ? <View style={styles.notificationDot} pointerEvents="none" /> : null}
+            {unread ? <View style={styles.notificationDot} pointerEvents="none" /> : null}
           </View>
           <Pressable
             onPress={handleAvatarPress}
@@ -74,13 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Profile and settings"
           >
-            <View style={styles.avatarInner}>
-              {userPhoto ? (
-                <Image source={{ uri: userPhoto }} style={styles.avatarImage} />
-              ) : (
-                <Text style={styles.avatarText}>{initial}</Text>
-              )}
-            </View>
+            <Avatar size={40} />
           </Pressable>
         </View>
       </View>

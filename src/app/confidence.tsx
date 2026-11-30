@@ -14,6 +14,9 @@ import { AFFIRMATIONS, CHALLENGES, GLOW_HABITS, LEVEL_LABELS, pickForDay, streak
 import { ROUTES } from '@/lib/routes';
 
 /** Confidence Booster: a daily affirmation, a small brave step, glow habits and a jar of proud moments. */
+/** Words (and a face), not numbers, for how confident she feels. */
+const LEVEL_FACES: Record<number, string> = { 1: '😟', 2: '🙁', 3: '🙂', 4: '😊', 5: '🤩' };
+
 export default function ConfidenceScreen() {
   const { levels, glow, challenges, proud, saved } = useConfidenceStore();
   const setLevel = useConfidenceStore((s) => s.setLevel);
@@ -110,7 +113,7 @@ export default function ConfidenceScreen() {
                 accessibilityState={{ selected: level === n, checked: level === n }} aria-checked={level === n}
                 accessibilityLabel={LEVEL_LABELS[n]}
               >
-                <Text style={[styles.levelNum, level === n && styles.levelTextOn]}>{n}</Text>
+                <Text style={[styles.levelNum, level === n && styles.levelTextOn]} aria-hidden>{LEVEL_FACES[n]}</Text>
                 <Text style={[styles.levelLabel, level === n && styles.levelTextOn]}>{LEVEL_LABELS[n]}</Text>
               </Pressable>
             ))}

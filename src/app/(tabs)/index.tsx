@@ -6,14 +6,12 @@ import { StrainGauge } from '@/components/home/StrainGauge';
 import { BiometricScroll } from '@/components/home/BiometricScroll';
 import { QuickActionGrid, type QuickActionId } from '@/components/home/QuickActionGrid';
 import { CyclePredictionBanner } from '@/components/home/CyclePredictionBanner';
-import { SyncDetailsCard } from '@/components/home/SyncDetailsCard';
+import { QuickSquares } from '@/components/home/QuickSquares';
 import { FeatureSquares } from '@/components/home/FeatureSquares';
 import { ReferralStatusCard } from '@/components/home/ReferralStatusCard';
-import { CheckInCard } from '@/components/home/CheckInCard';
 import { MythBusterCard } from '@/components/home/MythBusterCard';
 import { FocusAreasCard } from '@/components/home/FocusAreasCard';
 import { GuestBackupCard } from '@/components/home/GuestBackupCard';
-import { PersonaliseCard } from '@/components/home/PersonaliseCard';
 import { CardBoundary } from '@/components/errors/FriendlyError';
 import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
@@ -66,8 +64,7 @@ export default function HomeScreen() {
               <>
                 {/* Tablets: the same cards in two columns. */}
                 <TwoColumn columns={tablet ? 2 : 1}>
-                  <CardBoundary><CheckInCard /></CardBoundary>
-                  <CardBoundary><PersonaliseCard /></CardBoundary>
+                  <CardBoundary><QuickSquares /></CardBoundary>
                   <CardBoundary><StrainGauge score={biometrics.strainScore} level={biometrics.strainLevel} /></CardBoundary>
                   <CardBoundary><BiometricScroll biometrics={biometrics} cycle={cycle} /></CardBoundary>
                   <CardBoundary><ReferralStatusCard /></CardBoundary>
@@ -86,7 +83,7 @@ export default function HomeScreen() {
               // ─── First run: Details for Sync + feature squares ───
               <>
                 <TwoColumn columns={tablet ? 2 : 1}>
-                  <CardBoundary><SyncDetailsCard /></CardBoundary>
+                  <CardBoundary><QuickSquares /></CardBoundary>
                   <CardBoundary><MythBusterCard /></CardBoundary>
                 </TwoColumn>
                 <View style={styles.sectionHead}>

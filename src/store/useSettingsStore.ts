@@ -3,6 +3,7 @@ import { AppState, useColorScheme } from 'react-native';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
+import type { AppLanguage } from '@/i18n/lang';
 
 /**
  * off = light, on = dark, auto = dark from 9 pm to 6 am, system = follow the phone.
@@ -71,6 +72,12 @@ interface SettingsState {
   /** A discreet heads-up two days before the predicted period. */
   periodReminder: boolean;
   setPeriodReminder: (on: boolean) => void;
+  /** Language of the whole app (English or Hindi). YourGoGirl and the voice journal follow it. */
+  appLanguage: AppLanguage;
+  setAppLanguage: (lang: AppLanguage) => void;
+  /** Notifications she has already seen (ids from src/lib/notifications.ts). */
+  seenNotifications: string[];
+  markNotificationsSeen: (ids: string[]) => void;
 }
 
 /** Settings that belong to the phone, not the account: kept after sign-out. */
@@ -99,6 +106,12 @@ export const useSettingsStore = create<SettingsState>()(
         set((s) => ({ checkInReminder, checkInReminderHour: hour === undefined ? s.checkInReminderHour : Math.max(0, Math.min(23, Math.round(hour))) })),
       periodReminder: false,
       setPeriodReminder: (periodReminder) => set({ periodReminder }),
+      appLanguage: 'en',
+      setAppLanguage: (appLanguage) =>
+        set({ appLanguage, chatLanguage: appLanguage === 'hi' ? 'hi' : 'auto', journalLang: appLanguage === 'hi' ? 'hi-IN' : 'en-IN' }),
+      seenNotifications: [],
+      markNotificationsSeen: (ids) =>
+        set((s) => ({ seenNotifications: [...new Set([...ids, ...s.seenNotifications])].slice(0, 200) })),
     }),
     {
       name: 'shesync.settings',

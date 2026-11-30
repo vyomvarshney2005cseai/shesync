@@ -8,8 +8,10 @@ import { Theme, createStyles } from '@/constants/theme';
 import { createSlidePuzzle, isSlideSolved, trySlide } from '@/lib/games';
 import { useGamesStore } from '@/store/useGamesStore';
 
-type Level = 'easy' | 'hard';
-const SIZE: Record<Level, number> = { easy: 3, hard: 4 };
+type Level = 'easy' | 'hard' | 'expert';
+const SIZE: Record<Level, number> = { easy: 3, hard: 4, expert: 5 };
+/** Random moves used to mix the board (more = harder). */
+const MIX: Record<Level, number> = { easy: 60, hard: 160, expert: 300 };
 
 export default function SlidePuzzle() {
   const recordGame = useGamesStore((s) => s.recordGame);
@@ -24,7 +26,7 @@ export default function SlidePuzzle() {
 
   const reset = (lvl: Level = level) => {
     setLevel(lvl);
-    setTiles(createSlidePuzzle(SIZE[lvl], SIZE[lvl] === 3 ? 60 : 120));
+    setTiles(createSlidePuzzle(SIZE[lvl], MIX[lvl]));
     setMoves(0);
     setStartedAt(null);
     setDoneAt(null);
@@ -53,6 +55,7 @@ export default function SlidePuzzle() {
         levels={[
           { id: 'easy', label: 'Easy · 3×3' },
           { id: 'hard', label: 'Hard · 4×4' },
+          { id: 'expert', label: 'Expert · 5×5' },
         ]}
         value={level}
         onChange={(l) => reset(l)}
@@ -75,7 +78,7 @@ export default function SlidePuzzle() {
           >
             {t !== 0 ? (
               <View style={[styles.tile, isSlideSolved(tiles) && styles.tileDone]}>
-                <Text style={[styles.tileText, size === 4 && { fontSize: 20 }]}>{t}</Text>
+                <Text style={[styles.tileText, size === 4 && { fontSize: 20 }, size === 5 && { fontSize: 17 }]}>{t}</Text>
               </View>
             ) : null}
           </Pressable>

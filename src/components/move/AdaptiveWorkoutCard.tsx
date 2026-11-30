@@ -25,7 +25,7 @@ export const AdaptiveWorkoutCard: React.FC<AdaptiveWorkoutCardProps> = ({
           <Leaf size={22} color={Theme.colors.strainOptimal} />
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.label}>TODAY’S ADAPTIVE PLAN</Text>
+          <Text style={styles.label}>TODAY’S PLAN</Text>
           <Text style={styles.title}>{workout.title}</Text>
         </View>
       </View>

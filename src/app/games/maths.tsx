@@ -6,12 +6,12 @@ import { GameResult, LevelPicker, StatStrip, clock } from '@/components/games/Ga
 import { Card, uiStyles } from '@/components/common/ui';
 import { Button } from '@/components/ds';
 import { Theme, createStyles, themed } from '@/constants/theme';
-import { makeMathsQuestion, type MathsQuestion } from '@/lib/games';
+import { makeMathsQuestion, type MathsLevel, type MathsQuestion } from '@/lib/games';
 import { useGamesStore } from '@/store/useGamesStore';
 
-type Level = 'easy' | 'medium' | 'hard';
+type Level = 'easy' | 'medium' | 'hard' | 'expert';
 type Mode = 'sprint' | 'zen';
-const LEVEL_NUM: Record<Level, 1 | 2 | 3> = { easy: 1, medium: 2, hard: 3 };
+const LEVEL_NUM: Record<Level, MathsLevel> = { easy: 1, medium: 2, hard: 3, expert: 4 };
 const SPRINT_SECONDS = 60;
 const ZEN_QUESTIONS = 15;
 
@@ -107,6 +107,7 @@ export default function MathsGame() {
               { id: 'easy', label: 'Easy' },
               { id: 'medium', label: 'Medium' },
               { id: 'hard', label: 'Hard' },
+              { id: 'expert', label: 'Expert · %, squares' },
             ]}
             value={level}
             onChange={setLevel}

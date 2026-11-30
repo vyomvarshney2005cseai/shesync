@@ -16,7 +16,9 @@ export function shuffle<T>(items: T[], rng: Rng = defaultRng): T[] {
 }
 
 // ─── Memory match ───────────────────────────────────────────
-export const MEMORY_SYMBOLS = ['🌸', '🌙', '⭐', '🍓', '🦋', '🌈', '🍀', '🐚', '🌻', '🍑'];
+export const MEMORY_SYMBOLS = ['🌸', '🌙', '⭐', '🍓', '🦋', '🌈', '🍀', '🐚', '🌻', '🍑', '🌷', '🍒', '🧁', '🎀', '🌼', '🍋'];
+/** Look-alike pairs used on the hardest level, so matching needs real attention. */
+export const TRICKY_SYMBOLS = ['🌸', '🌺', '🌷', '🌹', '🌼', '🌻', '🍓', '🍒', '🍑', '🍎', '🌙', '⭐', '🦋', '🐚'];
 
 export interface MemoryCard {
   id: number;
@@ -24,8 +26,8 @@ export interface MemoryCard {
   matched: boolean;
 }
 
-export function createMemoryDeck(pairs: number, rng: Rng = defaultRng): MemoryCard[] {
-  const symbols = shuffle(MEMORY_SYMBOLS, rng).slice(0, pairs);
+export function createMemoryDeck(pairs: number, rng: Rng = defaultRng, tricky = false): MemoryCard[] {
+  const symbols = shuffle(tricky ? TRICKY_SYMBOLS : MEMORY_SYMBOLS, rng).slice(0, pairs);
   return shuffle(
     symbols.flatMap((symbol) => [symbol, symbol]),
     rng
@@ -41,9 +43,56 @@ export interface MathsQuestion {
 
 const randInt = (min: number, max: number, rng: Rng) => min + Math.floor(rng() * (max - min + 1));
 
-export function makeMathsQuestion(level: 1 | 2 | 3, rng: Rng = defaultRng): MathsQuestion {
+export type MathsLevel = 1 | 2 | 3 | 4;
+
+/** Expert: two-step sums, squares, percentages and bigger tables. */
+function expertQuestion(rng: Rng): { text: string; answer: number } {
+  const kind = randInt(0, 5, rng);
+  if (kind === 0) {
+    const a = randInt(12, 29, rng);
+    const b = randInt(3, 9, rng);
+    return { text: `${a} × ${b}`, answer: a * b };
+  }
+  if (kind === 1) {
+    const a = randInt(11, 25, rng);
+    return { text: `${a}²`, answer: a * a };
+  }
+  if (kind === 2) {
+    const pct = [5, 10, 15, 20, 25, 30, 40, 50, 75][randInt(0, 8, rng)];
+    const base = randInt(2, 24, rng) * 20;
+    return { text: `${pct}% of ${base}`, answer: (pct * base) / 100 };
+  }
+  if (kind === 3) {
+    const a = randInt(3, 12, rng);
+    const b = randInt(3, 12, rng);
+    const c = randInt(2, 9, rng);
+    const d = randInt(2, 9, rng);
+    return { text: `${a} × ${b} + ${c} × ${d}`, answer: a * b + c * d };
+  }
+  if (kind === 4) {
+    const b = randInt(6, 19, rng);
+    const q = randInt(6, 19, rng);
+    return { text: `${b * q} ÷ ${b}`, answer: q };
+  }
+  const a = randInt(120, 499, rng);
+  const b = randInt(60, 399, rng);
+  const c = randInt(11, 99, rng);
+  return { text: `${a} + ${b} − ${c}`, answer: a + b - c };
+}
+
+export function makeMathsQuestion(level: MathsLevel, rng: Rng = defaultRng): MathsQuestion {
   let text = '';
   let answer = 0;
+  if (level === 4) {
+    ({ text, answer } = expertQuestion(rng));
+    // Close options (±1, ±2, ±10): no guessing by size.
+    const options = new Set<number>([answer]);
+    for (const d of shuffle([1, -1, 2, -2, 10, -10, 9, 11], rng)) {
+      if (options.size >= 4) break;
+      if (answer + d >= 0) options.add(answer + d);
+    }
+    return { text, answer, options: shuffle([...options], rng) };
+  }
   const kind = level === 1 ? randInt(0, 1, rng) : level === 2 ? randInt(0, 2, rng) : randInt(0, 4, rng);
   if (kind === 0) {
     const max = level === 1 ? 20 : level === 2 ? 99 : 199;
@@ -135,14 +184,17 @@ export function isSlideSolved(tiles: number[]): boolean {
 
 // ─── Mini sudoku (4×4 with 2×2 boxes, 6×6 with 2×3 boxes) ───
 export interface SudokuSpec {
-  size: 4 | 6;
+  size: 4 | 6 | 9;
   boxRows: number;
   boxCols: number;
+  /** Fewest numbers left showing (fewer = harder). */
+  minGivens: number;
 }
 
-export const SUDOKU_SPECS: Record<'easy' | 'hard', SudokuSpec> = {
-  easy: { size: 4, boxRows: 2, boxCols: 2 },
-  hard: { size: 6, boxRows: 2, boxCols: 3 },
+export const SUDOKU_SPECS: Record<'easy' | 'hard' | 'expert', SudokuSpec> = {
+  easy: { size: 4, boxRows: 2, boxCols: 2, minGivens: 6 },
+  hard: { size: 6, boxRows: 2, boxCols: 3, minGivens: 12 },
+  expert: { size: 9, boxRows: 3, boxCols: 3, minGivens: 28 },
 };
 
 export function sudokuCanPlace(grid: number[], idx: number, value: number, spec: SudokuSpec): boolean {
@@ -180,16 +232,28 @@ function fillGrid(grid: number[], spec: SudokuSpec, rng: Rng): boolean {
   return false;
 }
 
+/** Counts solutions up to `limit`, always trying the emptiest-choice cell first (fast on 9×9). */
 export function countSudokuSolutions(grid: number[], spec: SudokuSpec, limit = 2): number {
-  const idx = grid.indexOf(0);
-  if (idx === -1) return 1;
-  let count = 0;
-  for (let v = 1; v <= spec.size && count < limit; v++) {
-    if (sudokuCanPlace(grid, idx, v, spec)) {
-      grid[idx] = v;
-      count += countSudokuSolutions(grid, spec, limit - count);
-      grid[idx] = 0;
+  let best = -1;
+  let bestOptions: number[] = [];
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i] !== 0) continue;
+    const options: number[] = [];
+    for (let v = 1; v <= spec.size; v++) if (sudokuCanPlace(grid, i, v, spec)) options.push(v);
+    if (options.length === 0) return 0;
+    if (best === -1 || options.length < bestOptions.length) {
+      best = i;
+      bestOptions = options;
+      if (options.length === 1) break;
     }
+  }
+  if (best === -1) return 1;
+  let count = 0;
+  for (const v of bestOptions) {
+    if (count >= limit) break;
+    grid[best] = v;
+    count += countSudokuSolutions(grid, spec, limit - count);
+    grid[best] = 0;
   }
   return count;
 }
@@ -204,7 +268,7 @@ export function createSudoku(spec: SudokuSpec, rng: Rng = defaultRng): SudokuPuz
   const solution = new Array(spec.size * spec.size).fill(0);
   fillGrid(solution, spec, rng);
   const puzzle = [...solution];
-  const minGivens = spec.size === 4 ? 6 : 14;
+  const minGivens = spec.minGivens;
   for (const idx of shuffle(
     Array.from({ length: puzzle.length }, (_, i) => i),
     rng

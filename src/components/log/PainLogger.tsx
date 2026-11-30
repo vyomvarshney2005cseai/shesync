@@ -11,6 +11,7 @@ import { nextSyncHref, syncStepBadge } from '@/lib/syncDetails';
 import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import type { PainLevel } from '@/types';
 import { Button, Chip } from '@/components/ds';
+import { PAIN_WORDS, painIndex, painLabel } from '@/lib/painWords';
 
 const PAIN_LOCATIONS = [
   'Pelvic / Uterine Cramps',
@@ -68,7 +69,7 @@ export function PainLogger({ mode = 'screen', onSaved }: LoggerProps) {
     if (level === 0) return { label: 'No Pain', color: Theme.colors.strainOptimal, desc: 'Completely comfortable' };
     if (level <= 3) return { label: 'Mild Discomfort', color: Theme.colors.strainTeal, desc: 'Noticeable but easily manageable' };
     if (level <= 6) return { label: 'Moderate Pain', color: Theme.colors.strainAmber, desc: 'Distracting, slows down daily routine' };
-    if (level <= 8) return { label: 'Severe Strain', color: Theme.colors.strainHigh, desc: 'Intense discomfort, limits mobility' };
+    if (level <= 8) return { label: 'Very severe', color: Theme.colors.strainHigh, desc: 'Intense discomfort, limits mobility' };
     return { label: 'Debilitating', color: themed('#991B1B'), desc: 'Requires immediate rest and medical care' };
   };
 
@@ -137,16 +138,17 @@ export function PainLogger({ mode = 'screen', onSaved }: LoggerProps) {
             </View>
             <View style={[styles.severityBadge, { backgroundColor: withAlpha(themed(severity.color), 0.13) }]}>
               <Text style={[styles.severityBadgeText, { color: themed(severity.color) }]}>
-                {painLevel}/10 • {severity.label}
+                {painLabel(painLevel)}
               </Text>
             </View>
           </View>
           <Text style={styles.sectionSubtext}>{severity.desc}</Text>
 
-          {/* 0 - 10 Selector Buttons */}
+          {/* Words, not numbers: None · Mild · Moderate · Severe · Very severe */}
           <View style={styles.scaleRow}>
-            {([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as PainLevel[]).map((num) => {
-              const isSelected = painLevel === num;
+            {PAIN_WORDS.map((w) => {
+              const num = w.value as PainLevel;
+              const isSelected = painIndex(painLevel) === painIndex(num);
               const info = getSeverityInfo(num);
               return (
                 <Pressable
@@ -161,7 +163,7 @@ export function PainLogger({ mode = 'screen', onSaved }: LoggerProps) {
                   onPress={() => setPainLevel(num)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected, checked: isSelected }} aria-checked={isSelected}
-                  accessibilityLabel={`Pain ${num} of 10`}
+                  accessibilityLabel={`Pain: ${w.label}`}
                 >
                   <Text
                     style={[
@@ -169,7 +171,7 @@ export function PainLogger({ mode = 'screen', onSaved }: LoggerProps) {
                       isSelected && styles.scaleButtonTextActive,
                     ]}
                   >
-                    {num}
+                    {w.label}
                   </Text>
                 </Pressable>
               );
@@ -405,8 +407,9 @@ const styles = createStyles(() => ({
     gap: Theme.space.xs,
   },
   scaleButton: {
-    width: 48,
-    height: 48,
+    minWidth: 96,
+    minHeight: 48,
+    paddingHorizontal: 16,
     borderRadius: 24,
     borderWidth: 1,
     borderColor: Theme.colors.cardBorder,
@@ -415,7 +418,7 @@ const styles = createStyles(() => ({
     justifyContent: 'center',
   },
   scaleButtonText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: Theme.colors.textPrimary,
   },

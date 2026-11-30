@@ -1,12 +1,13 @@
 import type { ShelfVideo } from '@/components/common/VideoShelf';
 
-// Curated YouTube videos. IDs were checked against YouTube search results
-// in November 2026; creators are named only where YouTube confirmed them.
+// Curated YouTube videos. Every ID, title and channel was checked against
+// YouTube's own oEmbed data on 30 Nov 2026 (wrong or removed ones replaced).
 
 export const FITNESS_VIDEO_CATEGORIES = [
-  { id: 'gym', label: 'Gym' },
+  { id: 'period', label: 'Period & PCOS' },
   { id: 'home', label: 'Home & walking' },
   { id: 'yoga', label: 'Yoga' },
+  { id: 'gym', label: 'Gym' },
   { id: 'learn', label: 'Learn' },
 ];
 
@@ -73,26 +74,76 @@ export const FITNESS_VIDEOS: ShelfVideo[] = [
     why: 'Wake up stiff after studying late? Start here.',
   },
   {
-    youtubeId: 'FXPGuNU-BYA',
-    title: 'Yoga for Cramps and PMS',
+    youtubeId: '4JaCcp39iVI',
+    title: 'Yoga for Cramps and PMS | 20-Minute Home Yoga',
     channel: 'Yoga With Adriene',
-    category: 'yoga',
+    category: 'period',
+    length: '20 min',
     why: 'Gentle poses for period days and lower-back ache.',
   },
   {
     youtubeId: 'bOFye2u6P5k',
     title: 'Yoga For PCOS | PCOS Exercise At Home',
-    channel: 'VentunoYoga',
-    category: 'yoga',
-    why: 'Indian yoga routine aimed at PCOS-friendly movement.',
+    channel: 'Yoga & You',
+    category: 'period',
+    why: 'A beginner yoga routine aimed at PCOS-friendly movement.',
   },
   {
     youtubeId: 'M0wqYGCKKj8',
     title: 'Training Around Your Period: Science-Based Tips',
-    channel: 'YouTube',
-    category: 'learn',
+    channel: 'Jayd Harrison',
+    category: 'period',
     why: 'What research does (and does not) say about cycle-synced training.',
   },
+  {
+    youtubeId: 'njeZ29umqVE',
+    title: '1 Mile Happy Walk',
+    channel: 'Walk at Home',
+    category: 'home',
+    length: '15 min',
+    why: 'Easy, cheerful walking on the spot — good on low-energy days.',
+  },
+  {
+    youtubeId: 'Eml2xnoLpYE',
+    title: 'Full Body Yoga for Strength & Flexibility | 25 Minute Mobility',
+    channel: 'growingannanas',
+    category: 'yoga',
+    length: '25 min',
+    why: 'Strength and stretch in one session, no equipment.',
+  },
+  {
+    youtubeId: 'UEEsdXn8oG8',
+    title: 'Wake Up Yoga | 11-Minute Morning Yoga Practice',
+    channel: 'Yoga With Adriene',
+    category: 'yoga',
+    length: '11 min',
+    why: 'A short start to the day before college or work.',
+  },
+  {
+    youtubeId: 'SedzswEwpPw',
+    title: 'Yoga for Neck and Shoulder Relief',
+    channel: 'Yoga With Adriene',
+    category: 'yoga',
+    why: 'For a stiff neck after hours at a desk or on the phone.',
+  },
+  {
+    youtubeId: 'v7SN-d4qXx0',
+    title: 'Bedtime Yoga | 20 Minute Bedtime Yoga Practice',
+    channel: 'Yoga With Adriene',
+    category: 'yoga',
+    length: '20 min',
+    why: 'Slow stretches that help you fall asleep.',
+  },
+];
+
+/** Topic searches that always find fresh videos (English and Hindi). */
+export const FITNESS_SEARCHES = [
+  { label: 'Period yoga in Hindi', query: 'पीरियड्स दर्द के लिए योग' },
+  { label: 'PCOS workout at home', query: 'PCOS workout at home for beginners' },
+  { label: 'Walk at home', query: 'walk at home workout low impact' },
+  { label: 'Surya namaskar', query: 'surya namaskar for beginners step by step' },
+  { label: 'Strength for women', query: 'beginner strength training for women at home' },
+  { label: 'Dance workout', query: 'bollywood dance workout for beginners' },
 ];
 
 export const STUDY_VIDEO_CATEGORIES = [
@@ -112,30 +163,23 @@ export const STUDY_VIDEOS: ShelfVideo[] = [
     why: 'An Indian student’s practical tips for exam season on period days.',
   },
   {
-    youtubeId: 'iL7vgJTaBpU',
-    title: 'How to Study Around Your Cycle',
-    channel: 'YouTube',
-    category: 'cycle',
-    why: 'Matching study tasks to each phase of your cycle.',
-  },
-  {
     youtubeId: '-nRQS3T0Zg4',
     title: 'PMS, PMDD & Your Brain: How Hormones Affect Mood, Energy & Motivation',
-    channel: 'YouTube',
+    channel: 'Natalie Crawford, MD',
     category: 'cycle',
     why: 'Why the week before your period can feel so different — and what helps.',
   },
   {
     youtubeId: '7bLQH4LqtWk',
     title: 'How Hormones and Menstruation Affect Mental Health',
-    channel: 'Tory Eisenlohr-Moul, PhD',
+    channel: 'American Psychological Association',
     category: 'cycle',
     why: 'A researcher explains who is affected, how much, and when to seek help.',
   },
   {
     youtubeId: 'h4odCPxtfVo',
     title: 'Pomodoro 25/5 Flip Clock Timer — 2 Hours Study With Me',
-    channel: 'YouTube',
+    channel: 'Timer',
     category: 'studywithme',
     length: '2 h',
     why: 'No music, just a soft bell at every switch.',
@@ -143,7 +187,7 @@ export const STUDY_VIDEOS: ShelfVideo[] = [
   {
     youtubeId: '4TNu6_De4V4',
     title: '2-Hour Study With Me (Pomodoro 25/5) — Calm Lofi',
-    channel: 'YouTube',
+    channel: 'Celine',
     category: 'studywithme',
     length: '2 h',
     why: 'Body-doubling with calm music when it is hard to start.',
@@ -172,27 +216,27 @@ export const STUDY_VIDEOS: ShelfVideo[] = [
   {
     youtubeId: '48jlHaxZnig',
     title: 'How to Stop Procrastination & Increase Motivation',
-    channel: 'Dr. Andrew Huberman',
+    channel: 'Huberman Lab Clips',
     category: 'confidence',
     why: 'The science of motivation, explained simply.',
   },
   {
     youtubeId: '7GTgRBlSNtE',
     title: 'Test Anxiety? 3 Tips to Stay Calm During Exams',
-    channel: 'Ask Professor V',
+    channel: 'Math with Professor V',
     category: 'stress',
     why: 'Three strategies to use before and during an exam.',
   },
   {
     youtubeId: 'LBbQK2HIvvI',
     title: 'Breathing Through Exams: A Practice to Focus and Calm Stress',
-    channel: 'YouTube',
+    channel: 'Headspace',
     category: 'stress',
     why: 'A guided breathing break between study blocks.',
   },
   {
-    youtubeId: 'FXPGuNU-BYA',
-    title: 'Yoga for Cramps and PMS',
+    youtubeId: '4JaCcp39iVI',
+    title: 'Yoga for Cramps and PMS | 20-Minute Home Yoga',
     channel: 'Yoga With Adriene',
     category: 'comfort',
     why: 'A gentle reset when cramps break your concentration.',
@@ -205,4 +249,118 @@ export const STUDY_VIDEOS: ShelfVideo[] = [
     length: '20:34',
     why: 'Unwind after a long study day.',
   },
+];
+
+// ─── Mind tab: calm, sleep and feelings ─────────────────────
+export const MIND_VIDEO_CATEGORIES = [
+  { id: 'calm', label: 'Calm now' },
+  { id: 'sleep', label: 'Sleep' },
+  { id: 'cycle', label: 'Mood & cycle' },
+  { id: 'talks', label: 'Talks' },
+];
+
+export const MIND_VIDEOS: ShelfVideo[] = [
+  {
+    youtubeId: 'inpok4MKVLM',
+    title: '5-Minute Meditation You Can Do Anywhere',
+    channel: 'Goodful',
+    category: 'calm',
+    length: '5 min',
+    why: 'The easiest way to try meditation — sit anywhere, eyes open or closed.',
+  },
+  {
+    youtubeId: 'O-6f5wQXSu8',
+    title: '10-Minute Meditation For Anxiety',
+    channel: 'Goodful',
+    category: 'calm',
+    length: '10 min',
+    why: 'A calm voice to slow racing thoughts.',
+  },
+  {
+    youtubeId: 'tEmt1Znux58',
+    title: 'Box Breathing: How to Calm Feelings of Stress or Anxiety',
+    channel: 'Sunnybrook Hospital',
+    category: 'calm',
+    why: 'A hospital’s simple breathing method you can use in an exam hall.',
+  },
+  {
+    youtubeId: '4pLUleLdwY4',
+    title: 'Meditation for Anxiety',
+    channel: 'Yoga With Adriene',
+    category: 'calm',
+    why: 'A short seated practice for anxious days.',
+  },
+  {
+    youtubeId: 'hJbRpHZr_d0',
+    title: 'Yoga For Anxiety and Stress',
+    channel: 'Yoga With Adriene',
+    category: 'calm',
+    why: 'Gentle movement and breath when your mind will not settle.',
+  },
+  {
+    youtubeId: 'v7SN-d4qXx0',
+    title: 'Bedtime Yoga | 20 Minute Bedtime Yoga Practice',
+    channel: 'Yoga With Adriene',
+    category: 'sleep',
+    length: '20 min',
+    why: 'Wind down before sleep, in bed-friendly poses.',
+  },
+  {
+    youtubeId: '5MuIMqhT8DM',
+    title: 'Sleep Is Your Superpower',
+    channel: 'Matt Walker · TED',
+    category: 'sleep',
+    why: 'Why good sleep helps memory, mood and periods.',
+  },
+  {
+    youtubeId: '-nRQS3T0Zg4',
+    title: 'PMS, PMDD & Your Brain: How Hormones Affect Mood',
+    channel: 'Natalie Crawford, MD',
+    category: 'cycle',
+    why: 'Why the week before your period can feel so different.',
+  },
+  {
+    youtubeId: '7bLQH4LqtWk',
+    title: 'How Hormones and Menstruation Affect Mental Health',
+    channel: 'American Psychological Association',
+    category: 'cycle',
+    why: 'Who is affected, how much, and when to get help.',
+  },
+  {
+    youtubeId: 'RcGyVTAoXEU',
+    title: 'How to Make Stress Your Friend',
+    channel: 'Kelly McGonigal · TED',
+    category: 'talks',
+    why: 'Seeing stress differently can change how it affects you.',
+  },
+  {
+    youtubeId: 'v-t1Z5-oPtU',
+    title: 'How Stress Affects Your Body',
+    channel: 'TED-Ed',
+    category: 'talks',
+    length: '5 min',
+    why: 'A short animated explainer of what stress does inside you.',
+  },
+  {
+    youtubeId: 'F2hc2FLOdhI',
+    title: 'How to Practice Emotional First Aid',
+    channel: 'Guy Winch · TED',
+    category: 'talks',
+    why: 'Caring for feelings the way we care for a cut or a fever.',
+  },
+  {
+    youtubeId: 'iCvmsMzlF7o',
+    title: 'The Power of Vulnerability',
+    channel: 'Brené Brown · TED',
+    category: 'talks',
+    why: 'Why being open about how you feel is a strength.',
+  },
+];
+
+export const MIND_SEARCHES = [
+  { label: 'Meditation in Hindi', query: 'guided meditation in hindi for anxiety' },
+  { label: 'Yoga nidra', query: 'yoga nidra hindi guided' },
+  { label: 'Bhramari pranayama', query: 'bhramari pranayama step by step' },
+  { label: 'Sleep stories', query: 'sleep meditation for deep sleep' },
+  { label: 'Exam stress', query: 'exam stress tips for students hindi' },
 ];

@@ -91,7 +91,7 @@ export const StrainGauge: React.FC<StrainGaugeProps> = ({ score, level }) => {
           {/* Center label overlay */}
           <View style={styles.centerLabel}>
             <Text style={[styles.scoreText, { color: getColor() }]}>{score}%</Text>
-            <Text style={styles.levelText}>Daily Strain</Text>
+            <Text style={styles.levelText}>Today’s tiredness</Text>
             <View style={[styles.levelPill, { backgroundColor: getGlow() }]}>
               <Text style={[styles.levelPillText, { color: getColor() }]}>
                 {level.toUpperCase()}

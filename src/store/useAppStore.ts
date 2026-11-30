@@ -72,9 +72,9 @@ const DEFAULT_CBT: CBTPrompt = {
 const DEFAULT_THERAPY: TherapySession = {
   id: 'therapy-vagus',
   type: 'somatic',
-  title: 'Somatic Vagus Nerve Grounding',
+  title: 'Calm-body exercise',
   description:
-    'A guided somatic practice using slow humming, gentle neck release and bilateral tapping to settle a racing nervous system.',
+    'Slow humming, a gentle neck stretch and tapping to calm a racing heart and mind.',
   durationSeconds: 615,
   isPlaying: false,
   progress: 0,
@@ -88,6 +88,7 @@ function freshUserData() {
     userName: '',
     userEmail: '',
     userPhoto: undefined as string | undefined,
+    userAvatar: null as AppState['userAvatar'],
     isAuthenticated: false,
     isOfflineAccount: false,
     isGuest: false,
@@ -223,7 +224,7 @@ function buildPatterns(
         id: 'pattern-pain-severe',
         type: 'pain_cluster',
         severity: 'critical',
-        title: `Severe period pain logged (${maxPain}/10)`,
+        title: 'Severe period pain logged',
         description:
           'Pain this strong is worth raising with a gynaecologist — especially if it stops you studying or working, or painkillers do not help. Note which cycle days it peaks.',
         icon: '⚡',
@@ -233,7 +234,7 @@ function buildPatterns(
         id: 'pattern-pain-moderate',
         type: 'pain_cluster',
         severity: 'moderate',
-        title: `Moderate cramps logged (up to ${maxPain}/10)`,
+        title: 'Moderate cramps logged',
         description: 'Heat, gentle movement and rest help many people. Track whether it changes cycle to cycle.',
         icon: '🌸',
       });
@@ -787,6 +788,8 @@ export const useAppStore = create<AppState>()(
       },
 
       updateUserPhoto: (uri: string) => set({ userPhoto: uri }),
+      setUserAvatar: (userAvatar) => set({ userAvatar, userPhoto: undefined }),
+      clearUserPhoto: () => set({ userPhoto: undefined, userAvatar: null }),
 
       // ─── Assessment ──────────────────────────────────
       completeAssessment: (answers: Record<string, string>) => {
@@ -1005,6 +1008,7 @@ export const useAppStore = create<AppState>()(
         userName: s.userName,
         userEmail: s.userEmail,
         userPhoto: s.userPhoto,
+        userAvatar: s.userAvatar,
         isAuthenticated: s.isAuthenticated,
         isOfflineAccount: s.isOfflineAccount,
         isGuest: s.isGuest,

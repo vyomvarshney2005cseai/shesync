@@ -249,7 +249,7 @@ function Player({ workout }: { workout: LibraryWorkout }) {
           </View>
           {feel === 'hard' ? (
             <Text style={[uiStyles.muted, { marginTop: 8 }]}>
-              Next time try the easier options, or a gentle yoga session on high-strain days.
+              Next time try the easier options, or gentle yoga on tiring days.
             </Text>
           ) : null}
           {savedId ? (

@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, ScrollView, Image, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, type Href } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -22,6 +22,8 @@ import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopProfilePage } from '@/components/desktop/DesktopProfilePage';
 import type { SettingsSection } from '@/app/settings';
 import { PageArt } from '@/components/art/PageArt';
+import { Avatar, AvatarPicker } from '@/components/art/Avatar';
+import { Pencil } from 'lucide-react-native';
 
 const APPEARANCE: { id: NightMode; label: string }[] = [
   { id: 'off', label: 'Light' },
@@ -30,7 +32,8 @@ const APPEARANCE: { id: NightMode; label: string }[] = [
   { id: 'auto', label: 'Dark at night' },
 ];
 
-const SETTINGS_ROWS: { id: SettingsSection; title: string; subtitle: string; icon: 'account' | 'privacy' | 'bell' | 'data' | 'about'; tone: 'rose' | 'mint' | 'amber' | 'sky' | 'lilac' }[] = [
+const SETTINGS_ROWS: { id: SettingsSection; title: string; subtitle: string; icon: 'language' | 'account' | 'privacy' | 'bell' | 'data' | 'about'; tone: 'peach' | 'rose' | 'mint' | 'amber' | 'sky' | 'lilac' }[] = [
+  { id: 'language', title: 'Language · भाषा', subtitle: 'English or हिन्दी for the whole app', icon: 'language', tone: 'peach' },
   { id: 'account', title: 'Account', subtitle: 'Sign in, sign out, delete account', icon: 'account', tone: 'rose' },
   { id: 'privacy', title: 'Privacy', subtitle: 'Privacy dashboard, app lock, crash reports', icon: 'privacy', tone: 'mint' },
   { id: 'reminders', title: 'Reminders', subtitle: 'Check-in, period heads-up, pad changes', icon: 'bell', tone: 'amber' },
@@ -41,7 +44,6 @@ const SETTINGS_ROWS: { id: SettingsSection; title: string; subtitle: string; ico
 export default function ProfileScreen() {
   const userName = useAppStore((s) => s.userName);
   const userEmail = useAppStore((s) => s.userEmail);
-  const userPhoto = useAppStore((s) => s.userPhoto);
   const updateUserPhoto = useAppStore((s) => s.updateUserPhoto);
   const assessmentAnswers = useAppStore((s) => s.assessmentAnswers);
   const fineTuningSettings = useAppStore((s) => s.fineTuningSettings);
@@ -55,8 +57,8 @@ export default function ProfileScreen() {
   const sync = useSyncStatus();
 
   const answeredCount = Object.keys(assessmentAnswers).length;
-  const initial = (userName || 'U').trim().charAt(0).toUpperCase();
   const bp = useBreakpoint();
+  const [picker, setPicker] = useState(false);
   const backup = backupSummary({ guest: isGuest, onDevice: isOfflineAccount || !isSupabaseConfigured, state: sync.state, lastSyncedAt: sync.lastSyncedAt });
 
   const handlePickImage = async () => {
@@ -64,6 +66,7 @@ export default function ProfileScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1 });
     if (!result.canceled) updateUserPhoto(result.assets[0].uri);
   };
+  const pickerModal = <AvatarPicker visible={picker} onClose={() => setPicker(false)} onPickPhoto={handlePickImage} />;
 
   const openSettings = (section?: SettingsSection) =>
     router.push((section ? { pathname: '/settings', params: { section } } : '/settings') as Href);
@@ -71,12 +74,15 @@ export default function ProfileScreen() {
 
   const avatar = (big = false) => (
     <Pressable
-      onPress={handlePickImage}
+      onPress={() => setPicker(true)}
       accessibilityRole="button"
-      accessibilityLabel="Change profile photo"
+      accessibilityLabel="Change your avatar"
       style={({ pressed }) => [styles.avatar, big && styles.avatarBig, pressed && { opacity: 0.85 }]}
     >
-      {userPhoto ? <Image source={{ uri: userPhoto }} style={[styles.avatarImage, big && styles.avatarBig]} /> : <Text style={[styles.avatarText, big && styles.avatarTextBig]}>{initial}</Text>}
+      <Avatar size={big ? 112 : 64} />
+      <View style={[styles.editBadge, big && styles.editBadgeBig]}>
+        <Pencil size={big ? 16 : 12} color={Theme.colors.onPrimary} />
+      </View>
     </Pressable>
   );
   const displayName = userName || (isGuest ? 'Trying Unnmegh' : 'You');
@@ -184,7 +190,7 @@ export default function ProfileScreen() {
         <View style={[styles.sleepRow, styles.prefGap]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.prefLabel}>Sleep goal</Text>
-            <Text style={styles.prefHelp}>Used for the sleep card and your strain score.</Text>
+            <Text style={styles.prefHelp}>Used for the sleep card and today’s tiredness score.</Text>
           </View>
           <Stepper
             label="Sleep goal"
@@ -202,7 +208,7 @@ export default function ProfileScreen() {
           icon="fitness"
           tone="mint"
           title="Gentler workouts on hard days"
-          subtitle="Swaps intense sessions for gentle ones when your strain is high"
+          subtitle="Swaps hard workouts for gentle ones on tiring days"
           value={fineTuningSettings.autoCortisolOverride}
           onValueChange={(val) => updateFineTuningSettings({ autoCortisolOverride: val })}
         />
@@ -224,6 +230,8 @@ export default function ProfileScreen() {
   // Desktop website: hero with her photo + two columns.
   if (bp === 'desktop') {
     return (
+      <>
+      {pickerModal}
       <DesktopProfilePage
         name={displayName}
         subtitle={subtitle}
@@ -248,11 +256,13 @@ export default function ProfileScreen() {
           { id: 'settings', eyebrow: 'Account & data', title: 'Settings', node: settingsRows },
         ]}
       />
+      </>
     );
   }
 
   return (
     <AdaptiveBackground>
+      {pickerModal}
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.column}>
@@ -324,10 +334,11 @@ const styles = createStyles(() => ({
     backgroundColor: Theme.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
   avatarImage: { width: 64, height: 64 },
   avatarBig: { width: 112, height: 112, borderRadius: 56 },
+  editBadge: { position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: Theme.colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: Theme.colors.card },
+  editBadgeBig: { width: 34, height: 34, borderRadius: 17, right: 2, bottom: 2 },
   avatarTextBig: { fontSize: 44, lineHeight: 52 },
   heroButtons: { flexDirection: 'row', gap: Theme.space.sm, flexWrap: 'wrap' },
   avatarText: { ...Theme.type.h2, color: Theme.colors.onPrimary },

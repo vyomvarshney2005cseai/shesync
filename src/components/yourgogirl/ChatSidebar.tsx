@@ -5,7 +5,8 @@ import { ChevronRight, Phone, Stethoscope } from 'lucide-react-native';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { Button } from '@/components/ds';
 import type { PressState } from '@/components/ds/interaction';
-import { QUICK_PROMPT_TOPICS, displayQuestion, quickTopicLabel } from '@/lib/yourGoGirlEngine';
+import { QUICK_PROMPT_TOPICS, QUICK_TOPIC_GROUPS, displayQuestion, quickTopicLabel } from '@/lib/yourGoGirlEngine';
+import { QUICK_GROUP_LABELS } from '@/lib/yourGoGirlLang';
 import { callNumber, CRISIS_LINES } from '@/lib/openExternal';
 import { ROUTES } from '@/lib/routes';
 import type { ChatLanguage } from '@/types';
@@ -71,29 +72,38 @@ export function ChatSidebar({ lang, busy, onAsk }: { lang: ChatLanguage; busy: b
         <Text style={styles.title} role="heading" aria-level={2}>
           {c.ask}
         </Text>
-        <View style={styles.list}>
-          {QUICK_PROMPT_TOPICS.map((t) => (
-            <Pressable
-              key={t.id}
-              disabled={busy}
-              onPress={() => onAsk(displayQuestion(t.prompt, lang), t.prompt)}
-              accessibilityRole="button"
-              accessibilityLabel={quickTopicLabel(t, lang)}
-              accessibilityState={{ disabled: busy }}
-              style={styles.hit}
-            >
-              {(s: PressState) => (
-                <View style={[styles.row, s.hovered && !busy && styles.rowHover, s.pressed && styles.rowPressed, busy && styles.rowBusy]}>
-                  <Text style={styles.emoji} aria-hidden>
-                    {t.emoji}
-                  </Text>
-                  <Text style={styles.rowText}>{quickTopicLabel(t, lang)}</Text>
-                  <ChevronRight size={18} color={Theme.colors.textTertiary} />
-                </View>
-              )}
-            </Pressable>
-          ))}
-        </View>
+        {QUICK_TOPIC_GROUPS.map((g) => (
+          <View key={g} style={styles.group}>
+            {g === 'popular' ? null : (
+              <Text style={styles.groupLabel} role="heading" aria-level={3}>
+                {QUICK_GROUP_LABELS[g][lang]}
+              </Text>
+            )}
+            <View style={styles.list}>
+              {QUICK_PROMPT_TOPICS.filter((t) => (t.group ?? 'popular') === g).map((t) => (
+                <Pressable
+                  key={t.id}
+                  disabled={busy}
+                  onPress={() => onAsk(displayQuestion(t.prompt, lang), t.prompt)}
+                  accessibilityRole="button"
+                  accessibilityLabel={quickTopicLabel(t, lang)}
+                  accessibilityState={{ disabled: busy }}
+                  style={styles.hit}
+                >
+                  {(s: PressState) => (
+                    <View style={[styles.row, s.hovered && !busy && styles.rowHover, s.pressed && styles.rowPressed, busy && styles.rowBusy]}>
+                      <Text style={styles.emoji} aria-hidden>
+                        {t.emoji}
+                      </Text>
+                      <Text style={styles.rowText}>{quickTopicLabel(t, lang)}</Text>
+                      <ChevronRight size={18} color={Theme.colors.textTertiary} />
+                    </View>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
       </View>
 
       <View style={[styles.card, styles.doctor]}>
@@ -130,6 +140,8 @@ export function ChatSidebar({ lang, busy, onAsk }: { lang: ChatLanguage; busy: b
 }
 
 const styles = createStyles(() => ({
+  group: { gap: 4 },
+  groupLabel: { fontSize: 13, fontWeight: '800', letterSpacing: 0.4, color: Theme.colors.textSecondary, marginTop: 12, marginBottom: 2 },
   colScroll: { width: 340, flexGrow: 0, alignSelf: 'stretch' },
   col: { gap: Theme.space.md, paddingBottom: Theme.space.md },
   card: {

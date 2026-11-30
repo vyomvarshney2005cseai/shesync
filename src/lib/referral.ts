@@ -5,6 +5,7 @@ import type {
   ReferralResult,
 } from '@/types';
 import { daysSinceKey } from '@/lib/dates';
+import { painLabel } from '@/lib/painWords';
 
 /**
  * Referable / not referable — a screening guide, never a diagnosis.
@@ -189,7 +190,7 @@ export function assessReferral(input: ReferralInput): ReferralResult {
       id: 'pain-strong',
       level: 'routine',
       specialist: 'gynaecologist',
-      title: `Strong period pain logged (${maxPain}/10)`,
+      title: `${painLabel(maxPain)} period pain logged`,
       detail: 'Mention it at a check-up, especially if it is getting worse cycle after cycle.',
     });
   }

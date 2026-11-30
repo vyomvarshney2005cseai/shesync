@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Star, Trash2 } from 'lucide-react-native';
-import { Theme, createStyles, themed } from '@/constants/theme';
+import { Text, TextInput, View } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
+import { Theme, createStyles } from '@/constants/theme';
 import { Card, Chip, uiStyles } from '@/components/common/ui';
 import { Button } from '@/components/ds';
 import { PRODUCT_GUIDES, PRODUCT_ORDER, type PeriodProduct } from '@/constants/padCare';
@@ -15,23 +15,18 @@ const SKIN_OPTIONS: { id: SkinReaction; label: string }[] = [
   { id: 'irritated', label: 'Rash / burning' },
 ];
 
-function Rating({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  const gold = themed('#F59E0B');
+/** Words, not stars or numbers (1–5 is still what is saved). */
+export const COMFORT_WORDS = ['Uncomfortable', 'Not great', 'Okay', 'Comfy', 'Very comfy'] as const;
+export const LEAK_WORDS = ['Leaked a lot', 'Leaked some', 'Small leak', 'Hardly any', 'No leaks'] as const;
+const word = (list: readonly string[], v: number) => list[Math.min(5, Math.max(1, Math.round(v))) - 1];
+
+function Rating({ label, words, value, onChange }: { label: string; words: readonly string[]; value: number; onChange: (v: number) => void }) {
   return (
     <View style={styles.ratingRow}>
       <Text style={styles.ratingLabel}>{label}</Text>
-      <View style={[uiStyles.row, { gap: 4 }]}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable
-            key={n}
-            onPress={() => onChange(n)}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-            accessibilityRole="button"
-            accessibilityLabel={`${label} ${n} of 5`}
-            accessibilityState={{ selected: value === n }}
-          >
-            <Star size={22} color={n <= value ? gold : Theme.colors.textTertiary} fill={n <= value ? gold : 'transparent'} />
-          </Pressable>
+      <View style={styles.wordRow} accessibilityRole="radiogroup" accessibilityLabel={label}>
+        {words.map((w, i) => (
+          <Chip key={w} small label={w} selected={value === i + 1} onPress={() => onChange(i + 1)} accessibilityRole="radio" />
         ))}
       </View>
     </View>
@@ -59,7 +54,7 @@ export function PadNotes() {
 
   const save = () => {
     if (!brand.trim()) return setError('Add the brand or product name.');
-    if (!comfort || !protection) return setError('Rate comfort and leak protection.');
+    if (!comfort || !protection) return setError('Pick how comfy it was and whether it leaked.');
     addNote({ brand, product, comfort, protection, skin, note });
     setBrand('');
     setComfort(0);
@@ -85,8 +80,8 @@ export function PadNotes() {
           <Chip key={p} label={PRODUCT_GUIDES[p].label} small selected={product === p} onPress={() => setProduct(p)} color={Theme.colors.secondary} />
         ))}
       </View>
-      <Rating label="Comfort" value={comfort} onChange={setComfort} />
-      <Rating label="No leaks" value={protection} onChange={setProtection} />
+      <Rating label="How comfy was it?" words={COMFORT_WORDS} value={comfort} onChange={setComfort} />
+      <Rating label="Any leaks?" words={LEAK_WORDS} value={protection} onChange={setProtection} />
       <View style={[uiStyles.wrap, { marginTop: 12 }]}>
         {SKIN_OPTIONS.map((o) => (
           <Chip
@@ -117,7 +112,7 @@ export function PadNotes() {
           <Text style={styles.bestLabel}>YOUR BEST SO FAR</Text>
           <Text style={styles.bestName}>{best.brand}</Text>
           <Text style={uiStyles.muted}>
-            {PRODUCT_GUIDES[best.product].label} · comfort {best.comfort}/5 · no leaks {best.protection}/5
+            {PRODUCT_GUIDES[best.product].label} · {word(COMFORT_WORDS, best.comfort).toLowerCase()} · {word(LEAK_WORDS, best.protection).toLowerCase()}
           </Text>
         </View>
       ) : null}
@@ -127,7 +122,7 @@ export function PadNotes() {
           <View style={{ flex: 1 }}>
             <Text style={styles.noteBrand}>{n.brand}</Text>
             <Text style={uiStyles.muted}>
-              {PRODUCT_GUIDES[n.product].label} · comfort {n.comfort}/5 · no leaks {n.protection}/5 ·{' '}
+              {PRODUCT_GUIDES[n.product].label} · {word(COMFORT_WORDS, n.comfort).toLowerCase()} · {word(LEAK_WORDS, n.protection).toLowerCase()} ·{' '}
               {SKIN_OPTIONS.find((o) => o.id === n.skin)?.label.toLowerCase()} · {shortDateLabel(n.date)}
             </Text>
             {n.note ? <Text style={styles.noteText}>“{n.note}”</Text> : null}
@@ -147,7 +142,8 @@ export function PadNotes() {
 }
 
 const styles = createStyles(() => ({
-  ratingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
+  ratingRow: { marginTop: 12, gap: 8 },
+  wordRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   ratingLabel: { fontSize: 14, fontWeight: '700', color: Theme.colors.textPrimary },
   error: { fontSize: 14, fontWeight: '700', color: Theme.colors.primaryDark, marginTop: 8 },
   bestBox: {

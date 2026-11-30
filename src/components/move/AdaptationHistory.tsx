@@ -11,11 +11,11 @@ interface AdaptationHistoryProps {
 export const AdaptationHistory: React.FC<AdaptationHistoryProps> = ({ history }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Past Adaptation History</Text>
+      <Text style={styles.sectionTitle}>Plan changes so far</Text>
       {history.length === 0 ? (
         <View style={styles.historyCard}>
           <Text style={styles.reason}>
-            No adjustments yet. When a high-strain day changes your plan, it will be recorded here with the reason.
+            No changes yet. When a tiring day changes your plan, you will see why here.
           </Text>
         </View>
       ) : null}
@@ -27,7 +27,7 @@ export const AdaptationHistory: React.FC<AdaptationHistoryProps> = ({ history })
             </View>
             <View style={styles.strainBadge}>
               <TrendingDown size={12} color={Theme.colors.strainAmber} />
-              <Text style={styles.strainText}>{item.strainAtTime}% Strain</Text>
+              <Text style={styles.strainText}>Tiredness {item.strainAtTime}%</Text>
             </View>
           </View>
           <View style={styles.adaptRow}>

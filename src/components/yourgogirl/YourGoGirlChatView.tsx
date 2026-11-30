@@ -32,7 +32,7 @@ import {
   quickTopicLabel,
   displayQuestion,
 } from '@/lib/yourGoGirlEngine';
-import { LANGUAGE_OPTIONS, UI } from '@/lib/yourGoGirlLang';
+import { LANGUAGE_OPTIONS, QUICK_GROUP_LABELS, UI } from '@/lib/yourGoGirlLang';
 import { chatFileName, chatToText, messageToText } from '@/lib/chatExport';
 import { saveTextFile } from '@/lib/files';
 import { pauseAppLock } from '@/lib/appLock';
@@ -152,6 +152,7 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreTopics, setMoreTopics] = useState(false);
   const [selected, setSelected] = useState<YourGoGirlMessage | null>(null);
   // Desktop website: chat in the centre (max 760) with a sidebar on the right.
   const wide = useBreakpoint() === 'desktop';
@@ -344,7 +345,8 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
         contentContainerStyle={styles.chatContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Quick Topic Starter Cards (desktop: in the sidebar instead) */}
+        {/* Quick Topic Starter Cards (desktop: in the sidebar instead).
+            Popular questions in a row; "More questions" opens the rest, grouped. */}
         {wide ? null : (
         <View style={styles.topicsWrapper}>
           <ScrollView
@@ -352,7 +354,7 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.topicsScroll}
           >
-            {QUICK_PROMPT_TOPICS.map((topic) => (
+            {QUICK_PROMPT_TOPICS.filter((t) => !t.group || t.group === 'popular').map((topic) => (
               <Card
                 key={topic.id}
                 tone={topic.id === 'doctor_prep' ? 'lilac' : 'default'}
@@ -365,7 +367,41 @@ export const YourGoGirlChatView: React.FC<YourGoGirlChatViewProps> = ({
                 <Text style={styles.topicLabel}>{quickTopicLabel(topic, uiLang)}</Text>
               </Card>
             ))}
+            <Card
+              tone="lilac"
+              padding="sm"
+              style={styles.topicCard}
+              onPress={() => setMoreTopics((v) => !v)}
+              accessibilityLabel={moreTopics ? 'Hide more questions' : 'More questions'}
+              aria-expanded={moreTopics}
+            >
+              <Text style={styles.topicEmoji}>{moreTopics ? '▴' : '＋'}</Text>
+              <Text style={styles.topicLabel}>{UI[uiLang].moreQuestions}</Text>
+            </Card>
           </ScrollView>
+          {moreTopics ? (
+            <View style={styles.moreTopics}>
+              {(['periods', 'body', 'mind'] as const).map((g) => (
+                <View key={g} style={styles.moreGroup}>
+                  <Text style={styles.topicsHeaderLabel}>{QUICK_GROUP_LABELS[g][uiLang].toUpperCase()}</Text>
+                  <View style={styles.moreChips}>
+                    {QUICK_PROMPT_TOPICS.filter((t) => t.group === g).map((topic) => (
+                      <Chip
+                        key={topic.id}
+                        small
+                        label={`${topic.emoji} ${quickTopicLabel(topic, uiLang)}`}
+                        accessibilityLabel={quickTopicLabel(topic, uiLang)}
+                        onPress={() => {
+                          setMoreTopics(false);
+                          handleSendMessage(displayQuestion(topic.prompt, uiLang), topic.prompt);
+                        }}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
         )}
 
@@ -841,6 +877,17 @@ const styles = createStyles(() => ({
     gap: 8,
     paddingRight: 12,
   },
+  moreTopics: {
+    marginTop: 12,
+    gap: 12,
+    backgroundColor: Theme.colors.card,
+    borderRadius: Theme.radius.xl,
+    borderWidth: 1,
+    borderColor: Theme.colors.cardBorder,
+    padding: 12,
+  },
+  moreGroup: { gap: 2 },
+  moreChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   topicCard: {
     flexDirection: 'row',
     alignItems: 'center',

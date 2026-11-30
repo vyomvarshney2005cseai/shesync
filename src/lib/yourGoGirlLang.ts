@@ -184,6 +184,7 @@ export interface ChatUiText {
   urgent: string;
   typing: string;
   placeholder: string;
+  moreQuestions: string;
   subtitleNoCycle: string;
   language: string;
   menuExport: string;
@@ -210,6 +211,7 @@ export const UI: Record<ChatLanguage, ChatUiText> = {
     urgent: 'Please get help now — this needs a real person',
     typing: 'YourGoGirl is typing…',
     placeholder: 'Ask anything — periods, pain, mood, focus…',
+    moreQuestions: 'More questions',
     subtitleNoCycle: 'Periods · mood · focus',
     language: 'Reply in',
     menuExport: 'Export chat as text',
@@ -234,6 +236,7 @@ export const UI: Record<ChatLanguage, ChatUiText> = {
     urgent: 'Please abhi help lo — iske liye real insaan chahiye',
     typing: 'YourGoGirl likh rahi hai…',
     placeholder: 'Kuch bhi pucho — periods, dard, mood, focus…',
+    moreQuestions: 'Aur sawaal',
     subtitleNoCycle: 'Periods · mood · focus',
     language: 'Reply',
     menuExport: 'Chat ko text file mein export karo',
@@ -258,6 +261,7 @@ export const UI: Record<ChatLanguage, ChatUiText> = {
     urgent: 'कृपया अभी मदद लें — इसके लिए असली इंसान चाहिए',
     typing: 'YourGoGirl लिख रही है…',
     placeholder: 'कुछ भी पूछें — पीरियड, दर्द, मूड, फ़ोकस…',
+    moreQuestions: 'और सवाल',
     subtitleNoCycle: 'पीरियड · मूड · फ़ोकस',
     language: 'जवाब',
     menuExport: 'चैट को टेक्स्ट फ़ाइल में एक्सपोर्ट करें',
@@ -392,4 +396,43 @@ export const QUICK_TOPIC_LABELS: Record<string, { hinglish: string; hi: string }
   heavy: { hinglish: 'Heavy flow', hi: 'ज़्यादा ब्लीडिंग' },
   pcos: { hinglish: 'PCOS', hi: 'PCOS' },
   calm: { hinglish: 'Shaant karo', hi: 'मन शांत करें' },
+  painkillers: { hinglish: "Safe painkiller", hi: "सुरक्षित दर्द की दवा" },
+  pms: { hinglish: "PMS", hi: "PMS" },
+  irregular: { hinglish: "Irregular periods", hi: "अनियमित पीरियड" },
+  spotting: { hinglish: "Spotting", hi: "बीच में हल्का खून" },
+  blood_colour: { hinglish: "Blood ka colour", hi: "खून का रंग" },
+  period_length: { hinglish: "Kitne din chalta hai", hi: "कितने दिन चलता है" },
+  first_period: { hinglish: "Pehla period", hi: "पहला पीरियड" },
+  ovulation: { hinglish: "Ovulation", hi: "ओव्यूलेशन" },
+  pregnancy_test: { hinglish: "Pregnancy test", hi: "प्रेगनेंसी टेस्ट" },
+  stress_period: { hinglish: "Stress aur periods", hi: "तनाव और पीरियड" },
+  endometriosis: { hinglish: "Endometriosis", hi: "एंडोमेट्रियोसिस" },
+  breast_pain: { hinglish: "Breast pain", hi: "स्तन में दर्द" },
+  period_food: { hinglish: "Kya khayein", hi: "क्या खाएँ" },
+  exercise_period: { hinglish: "Period mein exercise", hi: "पीरियड में व्यायाम" },
+  bloating: { hinglish: "Bloating", hi: "पेट फूलना" },
+  headache: { hinglish: "Sir dard", hi: "सिर दर्द" },
+  acne: { hinglish: "Pimples", hi: "मुहाँसे" },
+  discharge: { hinglish: "White discharge", hi: "सफ़ेद पानी" },
+  hygiene: { hinglish: "Pad hygiene", hi: "पैड की सफ़ाई" },
+  uti: { hinglish: "Peshab mein jalan", hi: "पेशाब में जलन" },
+  fatigue: { hinglish: "Thakaan", hi: "थकान" },
+  sleep: { hinglish: "Neend nahi aati", hi: "नींद नहीं आती" },
+  thyroid: { hinglish: "Thyroid", hi: "थायरॉइड" },
+  pcos_diet: { hinglish: "PCOS mein khana", hi: "PCOS में खाना" },
+  myths: { hinglish: "Period myths", hi: "पीरियड के मिथक" },
+  anxiety: { hinglish: "Anxiety", hi: "घबराहट" },
+  stress: { hinglish: "Stress", hi: "तनाव" },
+  body_image: { hinglish: "Body confidence", hi: "शरीर पर भरोसा" },
+  lonely: { hinglish: "Akelapan", hi: "अकेलापन" },
+  explain_others: { hinglish: "Family ko batana", hi: "परिवार को बताना" },
+  exam: { hinglish: "Period mein exam", hi: "पीरियड में परीक्षा" },
+};
+
+/** Headings of the quick-question groups. */
+export const QUICK_GROUP_LABELS: Record<'popular' | 'periods' | 'body' | 'mind', { en: string; hinglish: string; hi: string }> = {
+  popular: { en: 'Popular', hinglish: 'Popular', hi: 'लोकप्रिय' },
+  periods: { en: 'Periods', hinglish: 'Periods', hi: 'पीरियड्स' },
+  body: { en: 'Body & care', hinglish: 'Body & care', hi: 'शरीर और देखभाल' },
+  mind: { en: 'Mind & study', hinglish: 'Mann aur padhai', hi: 'मन और पढ़ाई' },
 };

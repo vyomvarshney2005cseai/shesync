@@ -29,7 +29,7 @@ import {
   STRENGTH_WORKOUT_IDS,
   type WorkoutCategory,
 } from '@/constants/fitnessLibrary';
-import { FITNESS_VIDEOS, FITNESS_VIDEO_CATEGORIES } from '@/constants/wellnessVideos';
+import { FITNESS_SEARCHES, FITNESS_VIDEOS, FITNESS_VIDEO_CATEGORIES } from '@/constants/wellnessVideos';
 import { useAppStore } from '@/store/useAppStore';
 import { useFitnessStore } from '@/store/useFitnessStore';
 import { useTodayPlan } from '@/hooks/useTodayPlan';
@@ -40,7 +40,6 @@ export default function FitnessDashboard() {
   const plan = useTodayPlan();
   const phase = useAppStore((s) => s.cycle.phase);
   const cycleLabel = useAppStore((s) => s.cycle.label);
-  const strainScore = useAppStore((s) => s.biometrics.strainScore);
 
   const profile = useFitnessStore((s) => s.profile);
   const weights = useFitnessStore((s) => s.weights);
@@ -126,7 +125,7 @@ export default function FitnessDashboard() {
           <View style={styles.overridePill}>
             <ShieldCheck size={13} color={themed('#FDE68A')} />
             <Text style={styles.overrideText}>
-              Swapped from “{plan.planned.title}” — strain {strainScore}/100
+              Swapped from “{plan.planned.title}” because today looks tiring
             </Text>
           </View>
         ) : null}
@@ -407,7 +406,7 @@ export default function FitnessDashboard() {
 
       {/* ── Videos ───────────────────────────────────── */}
       <SectionHeader title="Video classes" subtitle="Follow along with trusted YouTube trainers" />
-      <VideoShelf videos={FITNESS_VIDEOS} categories={FITNESS_VIDEO_CATEGORIES} />
+      <VideoShelf videos={FITNESS_VIDEOS} categories={FITNESS_VIDEO_CATEGORIES} searches={FITNESS_SEARCHES} />
 
       <Card tone="amber" style={{ marginTop: 20 }}>
         <Text style={[uiStyles.body, { color: themed('#92400E') }]}>

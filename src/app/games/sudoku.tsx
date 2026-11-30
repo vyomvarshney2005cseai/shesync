@@ -8,7 +8,7 @@ import { Theme, createStyles } from '@/constants/theme';
 import { createSudoku, isSudokuSolved, sudokuConflicts, SUDOKU_SPECS, type SudokuPuzzle } from '@/lib/games';
 import { useGamesStore } from '@/store/useGamesStore';
 
-type Level = 'easy' | 'hard';
+type Level = 'easy' | 'hard' | 'expert';
 
 export default function MiniSudoku() {
   const recordGame = useGamesStore((s) => s.recordGame);
@@ -88,6 +88,7 @@ export default function MiniSudoku() {
         levels={[
           { id: 'easy', label: 'Easy · 4×4' },
           { id: 'hard', label: 'Harder · 6×6' },
+          { id: 'expert', label: 'Expert · 9×9' },
         ]}
         value={level}
         onChange={(l) => reset(l)}
@@ -122,7 +123,7 @@ export default function MiniSudoku() {
               accessibilityRole="button"
               accessibilityLabel={`Row ${r + 1} column ${c + 1}, ${v ? v : 'empty'}${given ? ', given' : ''}`}
             >
-              <Text style={[styles.cellText, given && styles.givenText, bad && { color: Theme.colors.strainHigh }, n === 6 && { fontSize: 20 }]}>
+              <Text style={[styles.cellText, given && styles.givenText, bad && { color: Theme.colors.strainHigh }, n === 6 && { fontSize: 20 }, n === 9 && styles.cellText9]}>
                 {v || ''}
               </Text>
             </Pressable>
@@ -167,7 +168,7 @@ const styles = createStyles(() => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     width: '100%',
-    maxWidth: 380,
+    maxWidth: 420,
     alignSelf: 'center',
     borderWidth: 2,
     borderColor: Theme.colors.textPrimary,
@@ -189,11 +190,12 @@ const styles = createStyles(() => ({
   selected: { backgroundColor: Theme.colors.primaryLight },
   bad: { backgroundColor: '#FFF1F2' },
   cellText: { fontSize: 24, fontWeight: '700', color: Theme.colors.secondary },
+  cellText9: { fontSize: 17 },
   givenText: { color: Theme.colors.textPrimary, fontWeight: '800' },
-  pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 16 },
+  pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16, maxWidth: 420, alignSelf: 'center' },
   padBtn: {
-    width: 52,
-    height: 52,
+    width: 48,
+    height: 48,
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,

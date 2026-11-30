@@ -22,6 +22,12 @@ import { clearExportCache } from '@/lib/files';
 import { CENTRED_ROUTES, useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopAuthPanel } from '@/components/desktop/DesktopAuthPanel';
 import { DesktopTopNav } from '@/components/desktop/DesktopTopNav';
+import { setRuntimeLanguage } from '@/i18n/lang';
+import { translateAlerts } from '@/i18n/alerts';
+import { FloatingLanguage } from '@/components/language/FloatingLanguage';
+
+// Pop-up text follows the app language too.
+translateAlerts();
 
 // Keep the splash visible until saved data has loaded from the device.
 // The navigator always renders (expo-router requires it on first render);
@@ -46,6 +52,12 @@ export default function RootLayout() {
   const pathname = usePathname();
   // Web: phone column under 768px, wider column on tablets, full-width website on desktops.
   const bp = useBreakpoint();
+  // Whole-app language (Settings → Language): set before anything below renders.
+  const appLanguage = useSettingsStore((s) => s.appLanguage);
+  setRuntimeLanguage(appLanguage);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = appLanguage === 'hi' ? 'hi' : 'en';
+  }, [appLanguage]);
   const centred = CENTRED_ROUTES.includes(pathname);
   useEffect(() => installCrashReporting(), []);
   useEffect(() => setCrashRoute(pathname), [pathname]);
@@ -109,7 +121,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       {/* Every utility icon draws with the same 1.75px stroke as Unnmegh's own icons. */}
       <LucideProvider absoluteStrokeWidth>
-      <View key={themeMode} style={[styles.page, bp === 'desktop' && styles.desktopPage, bp === 'desktop' && centred && styles.splitPage]}>
+      <View key={`${themeMode}-${appLanguage}`} style={[styles.page, bp === 'desktop' && styles.desktopPage, bp === 'desktop' && centred && styles.splitPage]}>
         {/* Desktop sign-in and setup: an illustrated, reassuring left half. */}
         {bp === 'desktop' && centred ? <DesktopAuthPanel /> : null}
         <View
@@ -122,6 +134,8 @@ export default function RootLayout() {
           <StatusBar style={night ? 'light' : 'dark'} />
           {/* Desktop only: top navigation instead of the bottom tab bar. */}
           <DesktopTopNav />
+          {/* Welcome and sign-in: choose English or हिन्दी before anything else. */}
+          {centred && pathname !== '/assessment' && pathname !== '/sync-result' ? <FloatingLanguage below={pathname === '/welcome' || pathname === '/'} /> : null}
           <Stack
             screenOptions={{
                 headerShown: false,
@@ -162,6 +176,7 @@ export default function RootLayout() {
               <Stack.Screen name="sos" options={{ headerShown: false, presentation: 'fullScreenModal', animation: fade }} />
               <Stack.Screen name="settings" options={push} />
               <Stack.Screen name="privacy-dashboard" options={push} />
+              <Stack.Screen name="notifications" options={push} />
             </Stack>
         </View>
         <UpdateBanner />

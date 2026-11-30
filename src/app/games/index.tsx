@@ -56,7 +56,7 @@ const GAMES: GameTile[] = [
   {
     id: 'sudoku',
     name: 'Mini Sudoku',
-    benefit: 'Logic without the stress — 4×4 or 6×6',
+    benefit: 'Logic puzzles — 4×4 up to a full 9×9',
     icon: Grid3x3,
     tone: 'sky',
     best: (b) => (b?.bestSeconds != null ? `Best: ${formatClock(b.bestSeconds)}` : 'Not played yet'),

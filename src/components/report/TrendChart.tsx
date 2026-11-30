@@ -114,7 +114,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data }) => {
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: Theme.colors.strainHigh }]} />
-          <Text style={styles.legendText}>Logged pain (0–10)</Text>
+          <Text style={styles.legendText}>Logged pain (none → very severe)</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: Theme.colors.primary }]} />

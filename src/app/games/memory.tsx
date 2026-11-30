@@ -7,9 +7,11 @@ import { Theme, createStyles } from '@/constants/theme';
 import { createMemoryDeck, type MemoryCard } from '@/lib/games';
 import { useGamesStore } from '@/store/useGamesStore';
 
-type Level = 'easy' | 'normal';
-const PAIRS: Record<Level, number> = { easy: 6, normal: 8 };
-const COLS: Record<Level, number> = { easy: 3, normal: 4 };
+type Level = 'easy' | 'normal' | 'hard' | 'expert';
+const PAIRS: Record<Level, number> = { easy: 6, normal: 8, hard: 10, expert: 12 };
+const COLS: Record<Level, number> = { easy: 3, normal: 4, hard: 5, expert: 6 };
+/** How long a wrong pair stays face up (shorter = harder). */
+const PEEK_MS: Record<Level, number> = { easy: 900, normal: 750, hard: 600, expert: 450 };
 
 export default function MemoryGame() {
   const recordGame = useGamesStore((s) => s.recordGame);
@@ -24,7 +26,7 @@ export default function MemoryGame() {
 
   const reset = (lvl: Level = level) => {
     setLevel(lvl);
-    setDeck(createMemoryDeck(PAIRS[lvl]));
+    setDeck(createMemoryDeck(PAIRS[lvl], undefined, lvl === 'expert'));
     setOpen([]);
     setMoves(0);
     setStartedAt(null);
@@ -52,7 +54,7 @@ export default function MemoryGame() {
         setResult(recordGame({ game: 'memory', seconds: secs, won: true, moves: moves + 1, level }));
       }
     } else {
-      setTimeout(() => setOpen([]), 750);
+      setTimeout(() => setOpen([]), PEEK_MS[level]);
     }
   };
 
@@ -64,6 +66,8 @@ export default function MemoryGame() {
         levels={[
           { id: 'easy', label: 'Easy · 6 pairs' },
           { id: 'normal', label: 'Normal · 8 pairs' },
+          { id: 'hard', label: 'Hard · 10 pairs' },
+          { id: 'expert', label: 'Expert · 12 look-alikes' },
         ]}
         value={level}
         onChange={(l) => reset(l)}
@@ -91,7 +95,7 @@ export default function MemoryGame() {
               accessibilityRole="button"
               accessibilityLabel={faceUp ? `Card ${card.symbol}` : `Hidden card ${i + 1}`}
             >
-              <Text style={styles.symbol}>{faceUp ? card.symbol : '✿'}</Text>
+              <Text style={[styles.symbol, cols >= 5 && styles.symbolSmall]}>{faceUp ? card.symbol : '✿'}</Text>
             </Pressable>
           );
         })}
@@ -110,7 +114,7 @@ export default function MemoryGame() {
 }
 
 const styles = createStyles(() => ({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   card: {
     aspectRatio: 0.85,
     borderRadius: 16,
@@ -121,4 +125,5 @@ const styles = createStyles(() => ({
   cardUp: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: Theme.colors.primaryLight },
   cardMatched: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0', opacity: 0.8 },
   symbol: { fontSize: 28, color: '#FFFFFF' },
+  symbolSmall: { fontSize: 22 },
 }));

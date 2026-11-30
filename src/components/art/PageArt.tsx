@@ -30,6 +30,7 @@ export const PAGE_ART: Record<string, PageArtSpec> = {
   '/games': { art: 'meditate', tone: 'lilac', eyebrow: 'Mind games', line: 'Five calm minutes for your brain.' },
   '/study': { art: 'study', tone: 'sage', eyebrow: 'Study focus', line: 'Focus with your cycle, not against it.' },
   '/exams': { art: 'study', tone: 'sage', eyebrow: 'Exams', line: 'Plan around your period, stress less.' },
+  '/notifications': { art: 'phone', tone: 'lilac', eyebrow: 'For you', line: 'Reminders and tips from your own cycle.' },
   '/leave-note': { art: 'journal', tone: 'peach', eyebrow: 'Leave note', line: 'Ask for a day off — kindly and clearly.' },
 };
 

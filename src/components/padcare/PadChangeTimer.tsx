@@ -152,7 +152,7 @@ export function PadChangeTimer({ flow }: { flow: FlowIntensity | null }) {
           ) : (
             <>
               <Text style={[styles.statusLabel, { color: Theme.colors.textTertiary }]}>TIMER OFF</Text>
-              <Text style={styles.idleText}>Start when you put on a fresh {guide.noun}</Text>
+              <Text style={styles.idleText}>{`Start when you put on a fresh ${guide.noun}`}</Text>
             </>
           )}
         </View>
@@ -193,7 +193,7 @@ export function PadChangeTimer({ flow }: { flow: FlowIntensity | null }) {
         <View style={{ flex: 1 }}>
           <Text style={uiStyles.strong}>Remind me every</Text>
           <Text style={uiStyles.muted}>
-            Daytime · up to {guide.maxDayHours} h for a {guide.noun}
+            {`Daytime · up to ${guide.maxDayHours} h for a ${guide.noun}`}
           </Text>
         </View>
         <Stepper

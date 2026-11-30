@@ -32,7 +32,7 @@ const MOODS: MoodOption[] = [
   {
     level: 1,
     emoji: '😔',
-    label: 'Depleted',
+    label: 'Very low',
     description: 'Low energy, tearful or exhausted',
     color: '#6B7280',
     bgColor: '#F3F4F6',
@@ -40,15 +40,15 @@ const MOODS: MoodOption[] = [
   {
     level: 2,
     emoji: '🥺',
-    label: 'Sensitive',
-    description: 'Vulnerable, emotionally tender',
+    label: 'Low',
+    description: 'Easily upset, tender',
     color: '#6447B0',
     bgColor: '#F1EDFB',
   },
   {
     level: 3,
     emoji: '😌',
-    label: 'Balanced',
+    label: 'Okay',
     description: 'Calm, grounded, peaceful',
     color: '#1D7457',
     bgColor: '#E8F5F1',
@@ -56,7 +56,7 @@ const MOODS: MoodOption[] = [
   {
     level: 4,
     emoji: '😊',
-    label: 'Energized',
+    label: 'Good',
     description: 'Upbeat, productive & motivated',
     color: '#9A5A00',
     bgColor: '#FEF3C7',
@@ -64,7 +64,7 @@ const MOODS: MoodOption[] = [
   {
     level: 5,
     emoji: '✨',
-    label: 'Radiant',
+    label: 'Great',
     description: 'Joyful, euphoric & empowered',
     color: '#B0346B',
     bgColor: '#FBEAF2',

@@ -22,8 +22,9 @@ import { ROUTES } from '@/lib/routes';
 import { remindersSupported, syncPadReminders, ensureReminderPermission, openNotificationSettings } from '@/lib/padReminders';
 import { REMINDER_HOURS, enableReminder, hourLabel } from '@/lib/reminders';
 import { backupSummary } from '@/lib/privacySummary';
+import { LanguagePicker } from '@/components/language/LanguagePicker';
 
-export type SettingsSection = 'account' | 'privacy' | 'reminders' | 'data' | 'about';
+export type SettingsSection = 'language' | 'account' | 'privacy' | 'reminders' | 'data' | 'about';
 
 /** Native Alert on phones, window.confirm on web. */
 function confirm(title: string, msg: string, action: string, onYes: () => void) {
@@ -77,9 +78,10 @@ function SettingsScreenContent() {
         art="tea"
         tone="peach"
         title="Settings"
-        subtitle="Account, privacy, reminders, your data and about Unnmegh."
+        subtitle="Language, account, privacy, reminders, your data and about Unnmegh."
         initial={section}
         sections={[
+          { id: 'language', label: 'Language', icon: 'language', node: <LanguageSection /> },
           { id: 'account', label: 'Account', icon: 'account', node: <AccountSection /> },
           { id: 'privacy', label: 'Privacy', icon: 'privacy', node: <PrivacySection /> },
           { id: 'reminders', label: 'Reminders', icon: 'bell', node: <RemindersSection /> },
@@ -95,9 +97,12 @@ function SettingsScreenContent() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView ref={scroller} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={[styles.column, { maxWidth: bp === 'tablet' ? 940 : 520 }]}>
-            <ScreenHeader title="Settings" subtitle="Account, privacy, reminders, your data and about Unnmegh." fallbackHref="/profile" />
+            <ScreenHeader title="Settings" subtitle="Language, account, privacy, reminders, your data and about Unnmegh." fallbackHref="/profile" />
             {/* Tablets: the same sections in two columns. */}
             <TwoColumn columns={bp === 'tablet' ? 2 : 1}>
+              <View onLayout={(e) => jump('language', e)}>
+                <LanguageSection />
+              </View>
               <View onLayout={(e) => jump('account', e)}>
                 <AccountSection />
               </View>
@@ -118,6 +123,20 @@ function SettingsScreenContent() {
         </ScrollView>
       </SafeAreaView>
     </AdaptiveBackground>
+  );
+}
+
+function LanguageSection() {
+  return (
+    <>
+      <GroupLabel icon="language" tone="peach">
+        Language · भाषा
+      </GroupLabel>
+      <View style={styles.languageBox}>
+        <LanguagePicker />
+        <Text style={styles.languageNote}>Changes every screen of the app and website. YourGoGirl answers in the same language.</Text>
+      </View>
+    </>
   );
 }
 
@@ -419,6 +438,8 @@ function AboutSection() {
 }
 
 const styles = createStyles(() => ({
+  languageBox: { gap: 8, marginBottom: 16 },
+  languageNote: { fontSize: 14, lineHeight: 20, color: Theme.colors.textSecondary },
   safe: { flex: 1, backgroundColor: 'transparent' },
   content: { paddingBottom: Theme.space.xxxl },
   column: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: Theme.space.md },

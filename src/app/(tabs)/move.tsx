@@ -15,6 +15,8 @@ import { WellnessHub } from '@/components/common/WellnessHub';
 import { Button } from '@/components/ds';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopSplitPage } from '@/components/desktop/DesktopSplitPage';
+import { VideoSection } from '@/components/common/VideoSection';
+import { FITNESS_SEARCHES, FITNESS_VIDEOS, FITNESS_VIDEO_CATEGORIES } from '@/constants/wellnessVideos';
 
 export default function MoveScreen() {
   const reduceMotion = useReduceMotion();
@@ -101,6 +103,7 @@ export default function MoveScreen() {
             <>
               <InterventionBanner isOverride={plan.isOverride} strainScore={strainScore} phaseLabel={cycleLabel} note={plan.phaseNote} />
               <WellnessHub only={['fitness']} title="More workouts" />
+              <VideoSection title="Workout videos" subtitle="Follow along at home — period-friendly, yoga, walking and gym" videos={FITNESS_VIDEOS} categories={FITNESS_VIDEO_CATEGORIES} searches={FITNESS_SEARCHES} />
             </>
           }
         />
@@ -136,6 +139,7 @@ export default function MoveScreen() {
             <View style={styles.hubWrap}>
               <WellnessHub only={['fitness']} title="More workouts" />
             </View>
+            <VideoSection title="Workout videos" subtitle="Follow along at home — period-friendly, yoga, walking and gym" videos={FITNESS_VIDEOS} categories={FITNESS_VIDEO_CATEGORIES} searches={FITNESS_SEARCHES} />
             <AdaptationHistory history={workoutHistory} />
           </View>
         </ScrollView>

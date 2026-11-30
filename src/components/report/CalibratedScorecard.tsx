@@ -2,6 +2,9 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
+import { painLabel } from '@/lib/painWords';
+
+const moodWord = (v: number) => ['Very low', 'Low', 'Okay', 'Good', 'Great'][Math.min(5, Math.max(1, Math.round(v))) - 1];
 
 /** Read at render time so the colours follow light and dark mode. */
 const strainColor = (level: string): string | undefined =>
@@ -34,7 +37,7 @@ export const CalibratedScorecard: React.FC = () => {
     },
     {
       label: 'Pain',
-      value: painVal != null ? `${painVal}/10` : '—',
+      value: painVal != null ? painLabel(painVal) : '—',
       hint: latestPain?.painLocation?.[0] ?? (painVal != null ? 'Logged' : 'Not logged'),
       color: (painVal ?? 0) >= 6 ? Theme.colors.strainHigh : Theme.colors.strainAmber,
     },
@@ -46,7 +49,7 @@ export const CalibratedScorecard: React.FC = () => {
     },
     {
       label: 'Mood',
-      value: moodVal != null ? `${moodVal}/5` : '—',
+      value: moodVal != null ? moodWord(moodVal) : '—',
       hint: latestMood?.energy ? `${latestMood.energy} energy` : 'Not logged',
       color: Theme.colors.secondary,
     },
@@ -64,7 +67,7 @@ export const CalibratedScorecard: React.FC = () => {
   if ((painVal ?? 0) >= 6) {
     points.push({
       label: 'Strong period pain',
-      text: `logged at ${painVal}/10. Ask whether tests such as an ultrasound are needed to look for causes like endometriosis or fibroids.`,
+      text: `logged as ${painLabel(painVal).toLowerCase()}. Ask whether tests such as an ultrasound are needed to look for causes like endometriosis or fibroids.`,
     });
   }
   if (flowVal === 'heavy' || flowVal === 'severe') {
@@ -73,7 +76,7 @@ export const CalibratedScorecard: React.FC = () => {
   if (moodVal != null && moodVal <= 2) {
     points.push({
       label: 'Low mood',
-      text: `logged at ${moodVal}/5. If dips return before most periods, ask about PMS/PMDD support.`,
+      text: `logged as ${moodWord(moodVal).toLowerCase()}. If dips return before most periods, ask about PMS/PMDD support.`,
     });
   }
   points.push({

@@ -8,6 +8,9 @@ import { Button } from '@/components/ds';
 import { BrandIcon } from '@/components/icons/BrandIcon';
 import type { PressState } from '@/components/ds/interaction';
 import { useDesktopFonts } from './fonts';
+import { useNotifications } from '@/hooks/useNotifications';
+import { Avatar } from '@/components/art/Avatar';
+import { LanguageButton } from '@/components/language/LanguagePicker';
 import { ART } from './art';
 
 const LINKS: { href: Href; label: string; active: (p: string) => boolean; icon?: 'privacy' }[] = [
@@ -30,13 +33,12 @@ export function DesktopTopNav() {
   const pathname = usePathname();
   useDesktopFonts();
   const signedIn = useAppStore((s) => s.isAuthenticated || s.isGuest);
-  const userName = useAppStore((s) => s.userName);
   const isGuest = useAppStore((s) => s.isGuest);
+  const { unread } = useNotifications();
   const { width } = useWindowDimensions();
   // Below 1280px: logo mark only, tighter links, and "Create account" moves into Log today.
   const roomy = width >= 1280;
   if (bp !== 'desktop' || !signedIn || CENTRED_ROUTES.includes(pathname)) return null;
-  const initial = (userName || 'U').trim().charAt(0).toUpperCase();
 
   return (
     <View role="navigation" aria-label="Main" style={styles.bar}>
@@ -70,15 +72,28 @@ export function DesktopTopNav() {
         </View>
 
         <View style={styles.actions}>
+          <LanguageButton />
+          <View>
+            <Button
+              variant="tertiary"
+              size="sm"
+              iconOnly
+              onPress={() => router.push('/notifications' as Href)}
+              accessibilityLabel={unread ? `Notifications, ${unread} new` : 'Notifications'}
+              icon={<BrandIcon name="bell" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
+            />
+            {unread ? <View style={styles.bellDot} pointerEvents="none" /> : null}
+          </View>
           <Button
             variant="tertiary"
+            size="sm"
             iconOnly
             onPress={() => router.push('/settings' as Href)}
             accessibilityLabel="Settings"
             icon={<BrandIcon name="settings" size={22} color={Theme.colors.textPrimary} accent={Theme.colors.primary} />}
           />
           {isGuest && roomy ? (
-            <Button variant="tertiary" size="sm" title="Create account" onPress={() => router.push('/signup' as Href)} />
+            <Button variant="tertiary" size="sm" title="Sign up" onPress={() => router.push('/signup' as Href)} />
           ) : null}
           <Pressable
             onPress={() => router.push('/profile' as Href)}
@@ -86,7 +101,7 @@ export function DesktopTopNav() {
             accessibilityLabel="Your profile"
             style={(s: PressState) => [styles.avatar, s.hovered && styles.avatarHover]}
           >
-            <Text style={styles.avatarText}>{initial}</Text>
+            <Avatar size={38} />
           </Pressable>
           <Button
             title="Log today"
@@ -116,15 +131,15 @@ const styles = createStyles(() => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Theme.space.md,
+    gap: 12,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.xs, minHeight: Theme.touch },
   logo: { width: 36, height: 36 },
   wordmark: { fontFamily: Theme.fonts.serif, fontSize: 26, lineHeight: 32, color: Theme.colors.plumInk, fontWeight: '600' },
   links: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.xxs },
   link: { minHeight: Theme.touch, justifyContent: 'center', borderRadius: Theme.radius.md },
-  linkInner: { alignItems: 'center', minHeight: Theme.touch, justifyContent: 'center', paddingHorizontal: 11, paddingTop: 6, borderRadius: Theme.radius.md },
-  linkInnerTight: { paddingHorizontal: 8 },
+  linkInner: { alignItems: 'center', minHeight: Theme.touch, justifyContent: 'center', paddingHorizontal: 7, paddingTop: 6, borderRadius: Theme.radius.md },
+  linkInnerTight: { paddingHorizontal: 6 },
   linkLabel: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   linkHover: { backgroundColor: Theme.colors.blush },
   linkText: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: Theme.colors.textSecondary },
@@ -132,7 +147,7 @@ const styles = createStyles(() => ({
   linkTextHover: { color: Theme.colors.primaryDark },
   underline: { marginTop: 4, height: 3, width: 20, borderRadius: 2, backgroundColor: 'transparent' },
   underlineOn: { backgroundColor: Theme.colors.primary },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: Theme.space.sm },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   avatar: {
     width: 44,
     height: 44,
@@ -143,6 +158,7 @@ const styles = createStyles(() => ({
     borderWidth: 3,
     borderColor: Theme.colors.primaryLight,
   },
+  bellDot: { position: 'absolute', top: 10, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: Theme.colors.primary, borderWidth: 2, borderColor: Theme.colors.cream },
   avatarHover: { borderColor: Theme.colors.archPink },
   avatarText: { color: Theme.colors.onPrimary, fontSize: 16, fontWeight: '800' },
 }));

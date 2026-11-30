@@ -121,7 +121,7 @@ export default function AssessmentScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.topBrandTitle}>Details for Sync · Step 1 of 6</Text>
               <Text style={styles.topChapterSubtitle}>
-                Chapter {currentQ.chapterNumber}/5: {currentChapter?.title}
+                {`Part ${currentQ.chapterNumber} of 5: ${currentChapter?.title ?? ""}`}
               </Text>
             </View>
           </View>
@@ -137,7 +137,7 @@ export default function AssessmentScreen() {
           <Text style={styles.progressCounterText}>
             Question {currentQ.number} of {ASSESSMENT_QUESTIONS.length}
           </Text>
-          <Text style={styles.progressPercentText}>{progressPercent}% Calibrated</Text>
+          <Text style={styles.progressPercentText}>{progressPercent}% done</Text>
         </View>
 
         {/* Questions Scroll Area */}

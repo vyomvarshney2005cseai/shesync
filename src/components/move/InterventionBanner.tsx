@@ -73,7 +73,7 @@ export const InterventionBanner: React.FC<InterventionBannerProps> = ({ isOverri
         </View>
       </View>
       <View style={[styles.detailRow, { borderTopColor: themed(tone.border) }]}>
-        <Text style={[styles.detailLabel, { color: themed(tone.text) }]}>Strain</Text>
+        <Text style={[styles.detailLabel, { color: themed(tone.text) }]}>Tiredness</Text>
         <Text style={[styles.detailValue, { color: themed(tone.title) }]}>{strainScore}/100</Text>
         <View style={[styles.dot, { backgroundColor: themed(tone.text) }]} />
         <Text style={[styles.detailLabel, { color: themed(tone.text) }]} numberOfLines={1}>
