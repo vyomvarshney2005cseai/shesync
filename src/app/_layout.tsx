@@ -12,6 +12,7 @@ import { appearanceOverride, useNightActive, useSettingsStore } from '@/store/us
 import { AppLockGate } from '@/components/lock/AppLockGate';
 import { usePadReminderTaps } from '@/lib/padReminders';
 import { FriendlyError } from '@/components/errors/FriendlyError';
+import { ScreenSkeleton } from '@/components/ds';
 import { UpdateBanner } from '@/components/common/UpdateBanner';
 import { installCrashReporting, setCrashRoute } from '@/lib/crashReporter';
 import { LucideProvider } from 'lucide-react-native';
@@ -136,6 +137,7 @@ export default function RootLayout() {
           <DesktopTopNav />
           {/* Welcome and sign-in: choose English or हिन्दी before anything else. */}
           {centred && pathname !== '/assessment' && pathname !== '/sync-result' ? <FloatingLanguage below={pathname === '/welcome' || pathname === '/'} /> : null}
+          <React.Suspense fallback={<ScreenSkeleton label="Loading" />}>
           <Stack
             screenOptions={{
                 headerShown: false,
@@ -181,6 +183,7 @@ export default function RootLayout() {
               <Stack.Screen name="food" options={push} />
               <Stack.Screen name="affordable-care" options={push} />
             </Stack>
+          </React.Suspense>
         </View>
         <UpdateBanner />
         {hydrated && <AppLockGate />}

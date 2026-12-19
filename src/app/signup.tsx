@@ -60,7 +60,11 @@ export default function SignUpScreen() {
     };
 
     try {
-      await signUpWithSupabase(email.trim(), password, name.trim());
+      const res = await signUpWithSupabase(email.trim(), password, name.trim());
+      if (res?.user && !res?.session) {
+        setErrorMsg('Check your email inbox and click the confirmation link to verify your account, then log in.');
+        return;
+      }
       finish(false);
     } catch (err: any) {
       if (isOfflineAuthError(err)) {
