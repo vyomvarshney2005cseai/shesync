@@ -1,0 +1,18 @@
+{
+  "name": "Unnmegh",
+  "short_name": "Unnmegh",
+  "description": "Private cycle-aware wellbeing companion that works offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF0F5",
+  "theme_color": "#E04A7A",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

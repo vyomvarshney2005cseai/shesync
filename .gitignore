@@ -50,3 +50,6 @@ maestro-report.xml
 # Playwright (npm run test:web)
 test-results/
 playwright-report/
+
+# Large Android APK binaries (hosted on GitHub Releases instead)
+public/downloads/*.apk

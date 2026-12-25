@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Link, type Href } from 'expo-router';
 import { Theme, createStyles, fixedColor } from '@/constants/theme';
+import { DownloadApk } from '@/components/common/DownloadApkButton';
 import type { PressState } from '@/components/ds/interaction';
 import { ART } from './art';
 import { TornEdge } from './Shapes';
@@ -77,6 +78,7 @@ export function DesktopFooter() {
             <Pressable role="link" onPress={() => void Linking.openURL('tel:112')} style={styles.linkHit} accessibilityLabel="Call emergency 112">
               {(s: PressState) => <Text style={[styles.link, s.hovered && styles.linkHover]}>Emergency 112</Text>}
             </Pressable>
+            <DownloadApk variant="link" testID="footer-download-apk" />
           </View>
         </View>
         <View style={styles.bottom}>

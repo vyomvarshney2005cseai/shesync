@@ -34,7 +34,7 @@ const APPEARANCE: { id: NightMode; label: string }[] = [
 
 const SETTINGS_ROWS: { id: SettingsSection; title: string; subtitle: string; icon: 'language' | 'account' | 'privacy' | 'bell' | 'data' | 'about'; tone: 'peach' | 'rose' | 'mint' | 'amber' | 'sky' | 'lilac' }[] = [
   { id: 'language', title: 'Language · भाषा', subtitle: 'English or हिन्दी for the whole app', icon: 'language', tone: 'peach' },
-  { id: 'account', title: 'Account', subtitle: 'Sign in, sign out, delete account', icon: 'account', tone: 'rose' },
+  { id: 'account', title: 'Account', subtitle: 'Log in, back up online, sign out, delete', icon: 'account', tone: 'rose' },
   { id: 'privacy', title: 'Privacy', subtitle: 'Privacy dashboard, app lock, crash reports', icon: 'privacy', tone: 'mint' },
   { id: 'reminders', title: 'Reminders', subtitle: 'Check-in, period heads-up, pad changes', icon: 'bell', tone: 'amber' },
   { id: 'data', title: 'Data', subtitle: 'Backup, export and import', icon: 'data', tone: 'sky' },

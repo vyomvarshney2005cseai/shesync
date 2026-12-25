@@ -16,11 +16,17 @@ export default function LoginScreen() {
   const login = useAppStore((s) => s.login);
   const currentUserName = useAppStore((s) => s.userName);
 
-  // Profile's "Sign in to back up" passes her email along.
-  const params = useLocalSearchParams<{ email?: string }>();
+  // Profile / Settings passes her email and backup flag along.
+  const params = useLocalSearchParams<{ email?: string; backup?: string }>();
+  const wantsBackup = params.backup === '1';
   const rememberedEmail = useSettingsStore((s) => s.rememberedEmail);
   const setRememberedEmail = useSettingsStore((s) => s.setRememberedEmail);
-  const guestWithData = useAppStore((s) => s.isGuest && s.isAuthenticated && (s.symptomLogs.length > 0 || s.pastCycles.length > 0));
+  const currentUserEmail = useAppStore((s) => s.userEmail);
+  const isGuest = useAppStore((s) => s.isGuest);
+  const isOfflineAccount = useAppStore((s) => s.isOfflineAccount);
+  const hasLocalData = useAppStore((s) => s.isAuthenticated && (s.symptomLogs.length > 0 || s.pastCycles.length > 0));
+  const guestWithData = isGuest && hasLocalData;
+  const offlineWithData = !isGuest && isOfflineAccount && hasLocalData;
   const [email, setEmail] = useState(emailParam(params.email) || rememberedEmail);
   const [password, setPassword] = useState('');
   const [rememberEmail, setRememberEmail] = useState(true);
@@ -46,8 +52,9 @@ export default function LoginScreen() {
     const remember = () => setRememberedEmail(rememberEmail ? cleanEmail : '');
 
     const goNext = () => {
-      // Always land on Home: unfinished "Details for Sync" are shown there.
-      router.replace('/(tabs)');
+      // Return to Data settings when launched from the backup flow so she sees the live status.
+      if (wantsBackup) router.replace({ pathname: '/settings', params: { section: 'data' } });
+      else router.replace('/(tabs)');
     };
 
     try {
@@ -55,15 +62,19 @@ export default function LoginScreen() {
       const name = res.user?.user_metadata?.full_name || currentUserName || cleanEmail.split('@')[0];
       login(cleanEmail, name);
       remember();
-      // Bring back her saved data on this phone (waits a few seconds at most).
-      await pullCloudData();
+      // Merge server data and upload local data right away so both devices stay in sync.
+      await pullCloudData(wantsBackup ? 12000 : 6000);
       goNext();
     } catch (err: any) {
       if (isOfflineAuthError(err)) {
-        // No server reachable (or none configured): sign in on this device only.
-        login(cleanEmail, currentUserName || cleanEmail.split('@')[0], { offline: true });
-        remember();
-        goNext();
+        if (wantsBackup) {
+          setErrorMsg('You appear to be offline (or online backup is unavailable). Reconnect to back up your data online — nothing on this device was lost.');
+        } else {
+          // No server reachable (or none configured): sign in on this device only.
+          login(cleanEmail, currentUserName || cleanEmail.split('@')[0], { offline: true });
+          remember();
+          goNext();
+        }
       } else {
         // The server answered: wrong password, unconfirmed email, etc. Never let these through.
         const msg = String(err?.message || '');
@@ -118,8 +129,12 @@ export default function LoginScreen() {
 
           {/* Heading */}
           <View style={styles.headerBlock}>
-            <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Log in to continue.</Text>
+            <Text style={styles.title}>{wantsBackup ? 'Log in & back up' : 'Welcome Back'}</Text>
+            <Text style={styles.subtitle}>
+              {wantsBackup
+                ? 'Log in to back up your full data online and restore it on another device with the same email and password.'
+                : 'Log in to continue.'}
+            </Text>
           </View>
 
           {guestWithData ? (
@@ -127,8 +142,19 @@ export default function LoginScreen() {
               <Info size={16} color={Theme.colors.secondaryDark} />
               <Text style={styles.guestNoteText}>
                 You’re using Unnmegh without an account. Logging in opens that account instead of what you logged here — to keep it,{' '}
-                <Text style={styles.guestLink} onPress={() => router.replace('/signup')}>
+                <Text style={styles.guestLink} onPress={() => router.replace({ pathname: '/signup', params: wantsBackup ? { backup: '1' } : undefined })}>
                   create an account
+                </Text>
+                .
+              </Text>
+            </View>
+          ) : offlineWithData ? (
+            <View style={styles.guestNote}>
+              <Info size={16} color={Theme.colors.secondaryDark} />
+              <Text style={styles.guestNoteText}>
+                Log in with {currentUserEmail || 'the same email'} to keep and back up everything on this device. To back up under a new email instead,{' '}
+                <Text style={styles.guestLink} onPress={() => router.replace({ pathname: '/signup', params: { backup: '1' } })}>
+                  create an online account
                 </Text>
                 .
               </Text>

@@ -4,6 +4,7 @@ import { router, type Href } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Theme, createStyles } from '@/constants/theme';
 import { Button } from '@/components/ds';
+import { DownloadApk } from '@/components/common/DownloadApkButton';
 import { BrandIcon } from '@/components/icons/BrandIcon';
 import { useViewportDimensions } from '@/hooks/useBreakpoint';
 import { Arch } from '../Arch';
@@ -57,6 +58,7 @@ export function Hero({ d }: { d: Data }) {
               onPress={() => router.push('/your-go-girl' as Href)}
               icon={<BrandIcon name="chat" size={22} color={Theme.colors.primaryDark} accent={Theme.colors.primary} />}
             />
+            <DownloadApk variant="button" style={styles.apkBtn} testID="hero-download-apk" />
           </View>
           <View style={styles.trust}>
             {['Private by design', 'No ads or trackers', 'Works offline'].map((t) => (
@@ -89,6 +91,7 @@ const styles = createStyles(() => ({
   highlight: { fontFamily: Theme.fonts.serifItalic, fontSize: 30, lineHeight: 40, color: Theme.colors.onPrimary, fontWeight: '600' },
   lead: { ...Theme.type.bodyL, color: Theme.colors.textSecondary, maxWidth: 520, marginTop: Theme.space.xs },
   ctas: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.space.sm, marginTop: Theme.space.sm },
+  apkBtn: { minHeight: 52 },
   trust: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.space.lg, marginTop: Theme.space.sm },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   trustText: { ...Theme.type.bodySm, color: Theme.colors.textSecondary, fontWeight: '600' },

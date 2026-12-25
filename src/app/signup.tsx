@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import { isOfflineAuthError, signUpWithSupabase } from '@/lib/supabaseService';
+import { emailParam } from '@/lib/linkParams';
+import { pullCloudData } from '@/lib/sync';
 import { PasswordField, StrengthMeter } from '@/components/auth/PasswordField';
 import { ROUTES } from '@/lib/routes';
 import { ArrowLeft, User, Mail, CheckCircle2 } from 'lucide-react-native';
@@ -16,12 +18,17 @@ import { Button } from '@/components/ds';
  * keeps everything she logged.
  */
 export default function SignUpScreen() {
+  const params = useLocalSearchParams<{ email?: string; backup?: string }>();
+  const wantsBackup = params.backup === '1';
   const signup = useAppStore((s) => s.signup);
   const upgradeGuest = useAppStore((s) => s.upgradeGuest);
   const isGuest = useAppStore((s) => s.isGuest && s.isAuthenticated);
+  const isOfflineAccount = useAppStore((s) => s.isOfflineAccount && s.isAuthenticated && !s.isGuest);
+  const keepLocal = isGuest || (isOfflineAccount && wantsBackup);
+  const existingName = useAppStore((s) => s.userName);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [name, setName] = useState(keepLocal && !isGuest ? existingName : '');
+  const [email, setEmail] = useState(emailParam(params.email));
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,10 +60,15 @@ export default function SignUpScreen() {
     setLoading(true);
     setErrorMsg('');
 
-    const finish = (offline: boolean) => {
-      if (isGuest) upgradeGuest(name.trim(), email.trim(), { offline });
+    const finish = async (offline: boolean) => {
+      if (keepLocal) upgradeGuest(name.trim(), email.trim(), { offline });
       else signup(name.trim(), email.trim(), [], { offline });
-      router.replace('/(tabs)');
+      if (!offline) {
+        // Upload existing local data right away for online backup.
+        await pullCloudData(wantsBackup ? 12000 : 4000);
+      }
+      if (wantsBackup && !offline) router.replace({ pathname: '/settings', params: { section: 'data' } });
+      else router.replace('/(tabs)');
     };
 
     try {
@@ -65,11 +77,15 @@ export default function SignUpScreen() {
         setErrorMsg('Check your email inbox and click the confirmation link to verify your account, then log in.');
         return;
       }
-      finish(false);
+      await finish(false);
     } catch (err: any) {
       if (isOfflineAuthError(err)) {
-        // No server reachable (or none configured): create the account on this device.
-        finish(true);
+        if (wantsBackup) {
+          setErrorMsg('You appear to be offline (or online backup is unavailable). Reconnect to back up your data online — nothing on this device was lost.');
+        } else {
+          // No server reachable (or none configured): create the account on this device.
+          await finish(true);
+        }
       } else {
         // The server answered (e.g. "User already registered"): show it instead of faking success.
         const msg = String(err?.message || '');
@@ -123,9 +139,11 @@ export default function SignUpScreen() {
 
           {/* Heading */}
           <View style={styles.headerBlock}>
-            <Text style={styles.title}>{isGuest ? 'Save your progress' : 'Join Unnmegh'}</Text>
+            <Text style={styles.title}>{keepLocal ? 'Save your progress' : 'Join Unnmegh'}</Text>
             <Text style={styles.subtitle}>
-              {isGuest ? 'Create an account to back up what you have logged. Nothing is lost.' : 'Three quick things and you’re in.'}
+              {keepLocal || wantsBackup
+                ? 'Create an account to back up your full data online. Log in on another device with the same email and password.'
+                : 'Three quick things and you’re in.'}
             </Text>
           </View>
 

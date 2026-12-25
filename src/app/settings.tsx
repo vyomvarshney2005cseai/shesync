@@ -8,12 +8,13 @@ import Constants from 'expo-constants';
 import { Theme, createStyles } from '@/constants/theme';
 import { AdaptiveBackground } from '@/components/common/AdaptiveBackground';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { Button, Chip, GroupLabel, ListGroup, ListRow, SwitchRow } from '@/components/ds';
+import { Button, Card, Chip, GroupLabel, ListGroup, ListRow, SwitchRow } from '@/components/ds';
 import { useAppStore } from '@/store/useAppStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useLockStore } from '@/store/useLockStore';
 import { usePadCareStore } from '@/store/usePadCareStore';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { APK_FILE_NAME, APK_SIZE_LABEL, downloadApk, resolveApkUrl } from '@/lib/apkDownload';
 import { deleteAccountAndData, flushCloudSync, signOutAndClear, useSyncStatus } from '@/lib/sync';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopSidebarPage } from '@/components/desktop/DesktopSidebarPage';
@@ -148,12 +149,21 @@ function AccountSection() {
   const sync = useSyncStatus();
   const [busy, setBusy] = useState<'signout' | 'delete' | null>(null);
   const backedUp = sync.state === 'idle' && !!sync.lastSyncedAt;
+  const onDeviceOnly = isOfflineAccount || !isSupabaseConfigured;
+  const needsLoginForBackup = isGuest || (isOfflineAccount && isSupabaseConfigured);
 
   const status = isGuest
-    ? 'No account · everything stays on this phone'
-    : isOfflineAccount || !isSupabaseConfigured
-    ? 'Account on this phone only · not backed up'
-    : userEmail ?? 'Signed in';
+    ? 'No account · everything stays on this device'
+    : !isSupabaseConfigured
+    ? 'Account on this device only · online backup unavailable in this build'
+    : isOfflineAccount
+    ? 'Account on this device only · not backed up online'
+    : `${userEmail ?? 'Signed in'} · log in on any device with this email & password`;
+
+  const goLoginForBackup = () =>
+    router.push({ pathname: '/login', params: { ...(userEmail ? { email: userEmail } : {}), backup: '1' } });
+  const goSignupForBackup = () =>
+    router.push({ pathname: '/signup', params: { ...(userEmail ? { email: userEmail } : {}), backup: '1' } });
 
   const signOut = () =>
     confirm(
@@ -176,7 +186,7 @@ function AccountSection() {
     confirm(
       'Delete your account?',
       'This permanently deletes your account and all your Unnmegh data' +
-        (isOfflineAccount || !isSupabaseConfigured ? ' on this device.' : ', on this device and in the cloud.') +
+        (onDeviceOnly ? ' on this device.' : ', on this device and in the cloud.') +
         ' This cannot be undone.',
       'Delete',
       () => {
@@ -194,8 +204,34 @@ function AccountSection() {
       </GroupLabel>
       <ListGroup>
         <ListRow icon="profile" tone="rose" title={userName || (isGuest ? 'Trying Unnmegh' : 'You')} subtitle={status} />
-        {isGuest ? (
-          <ListRow icon="cloud" tone="lilac" title="Create an account" subtitle="Back up what you have logged — nothing is lost" onPress={() => router.push('/signup')} />
+        {needsLoginForBackup ? (
+          <>
+            <ListRow
+              icon="account"
+              tone="sky"
+              title={isGuest ? 'Log in' : 'Log in to back up online'}
+              subtitle="Use your email & password to back up full data and sync across devices"
+              onPress={goLoginForBackup}
+              testID="settings-login"
+            />
+            <ListRow
+              icon="cloud"
+              tone="mint"
+              title={isGuest ? 'Create account & back up online' : 'Create online account & back up'}
+              subtitle="Save full data online so you can log in on another device with the same credentials"
+              onPress={goSignupForBackup}
+              testID="settings-backup-signup"
+            />
+          </>
+        ) : sync.state === 'signin' && isSupabaseConfigured ? (
+          <ListRow
+            icon="account"
+            tone="amber"
+            title="Log in again"
+            subtitle="Reconnect your account to keep backing up full data online"
+            onPress={goLoginForBackup}
+            testID="settings-login"
+          />
         ) : null}
         <ListRow
           icon="logout"
@@ -348,13 +384,21 @@ function DataSection() {
   const isOfflineAccount = useAppStore((s) => s.isOfflineAccount);
   const userEmail = useAppStore((s) => s.userEmail);
   const sync = useSyncStatus();
-  const b = backupSummary({ guest: isGuest, onDevice: isOfflineAccount || !isSupabaseConfigured, state: sync.state, lastSyncedAt: sync.lastSyncedAt });
+  const onDeviceOnly = isOfflineAccount || !isSupabaseConfigured;
+  const b = backupSummary({ guest: isGuest, onDevice: onDeviceOnly, state: sync.state, lastSyncedAt: sync.lastSyncedAt });
   const [busy, setBusy] = useState(false);
+
+  const goLoginForBackup = () =>
+    router.push({ pathname: '/login', params: { ...(userEmail ? { email: userEmail } : {}), backup: '1' } });
+  const goSignupForBackup = () =>
+    router.push({ pathname: '/signup', params: { ...(userEmail ? { email: userEmail } : {}), backup: '1' } });
+
   const backUpNow = async () => {
     setBusy(true);
     const ok = await flushCloudSync(15000).catch(() => false);
     setBusy(false);
-    if (!ok) notify('Not backed up yet', 'Check your internet connection. Unnmegh keeps trying in the background.');
+    if (ok) notify('Full data backed up', 'Log in on another device with the same email and password to restore your data.');
+    else notify('Not backed up yet', 'Check your internet connection. Unnmegh keeps trying in the background.');
   };
 
   return (
@@ -362,20 +406,33 @@ function DataSection() {
       <GroupLabel icon="data" tone="sky">
         Data
       </GroupLabel>
+      <Card tone={b.ok ? 'mint' : 'lilac'} style={styles.backupIntro} testID="settings-online-backup-card">
+        <Text style={styles.backupIntroTitle}>Full online backup & cross-device login</Text>
+        <Text style={styles.backupIntroBody}>
+          {isSupabaseConfigured
+            ? 'Back up your periods, daily logs, journal text, sleep, care contacts, answers, Study, Fitness, Games, PCOS and Confidence data online. Log in on another phone or computer with the same email and password to restore everything.'
+            : 'Online backup is not configured in this build. Use Export or import below to save a full backup file and restore it on another device.'}
+        </Text>
+        <Text style={styles.backupPrivacyNote}>
+          For privacy, voice recordings, YourGoGirl chats, Pad Care, SOS contact and app-lock PIN stay on this device only.
+        </Text>
+      </Card>
       <ListGroup>
         <ListRow icon={b.ok ? 'cloud' : 'cloudOff'} tone={b.ok ? 'mint' : 'neutral'} title={b.title} subtitle={b.detail} testID="settings-backup-status" />
         {b.canBackUp ? (
           <View style={styles.rowAction}>
-            <Button variant="secondary" size="sm" title={busy ? 'Backing up' : 'Back up now'} loading={busy} onPress={() => void backUpNow()} />
+            <Button variant="secondary" size="sm" title={busy ? 'Backing up…' : 'Back up full data now'} loading={busy} onPress={() => void backUpNow()} testID="settings-backup-now" />
           </View>
-        ) : b.needsSignIn ? (
+        ) : isSupabaseConfigured && (isGuest || isOfflineAccount || b.needsSignIn) ? (
+          <View style={styles.rowActions}>
+            <Button size="sm" title={b.needsSignIn && !isGuest ? 'Log in again' : 'Log in to back up'} onPress={goLoginForBackup} testID="settings-data-login" />
+            {isGuest || isOfflineAccount ? (
+              <Button variant="secondary" size="sm" title="Create account & back up" onPress={goSignupForBackup} testID="settings-data-signup" />
+            ) : null}
+          </View>
+        ) : !isSupabaseConfigured ? (
           <View style={styles.rowAction}>
-            <Button
-              variant="secondary"
-              size="sm"
-              title={isGuest ? 'Create an account' : 'Sign in again'}
-              onPress={() => (isGuest ? router.push('/signup') : router.push({ pathname: '/login', params: { email: userEmail ?? '' } }))}
-            />
+            <Button variant="secondary" size="sm" title="Save full backup file" onPress={() => router.push(ROUTES.data)} />
           </View>
         ) : null}
         <ListRow icon="exportData" tone="sky" title="Export or import" subtitle="Backup file, CSV, or bring data from Flo / Clue" onPress={() => router.push(ROUTES.data)} />
@@ -422,6 +479,16 @@ function AboutSection() {
           title={`Unnmegh ${version}`}
           subtitle={updateId ? `Update ${updateId.slice(0, 8)}${channel ? ` · ${channel}` : ''}` : 'Your period & wellbeing companion'}
         />
+        {Platform.OS === 'web' ? (
+          <ListRow
+            icon="phone"
+            tone="mint"
+            title="Download Android APK"
+            subtitle={`${APK_FILE_NAME} · ${APK_SIZE_LABEL} · works offline`}
+            onPress={() => downloadApk(resolveApkUrl())}
+            testID="settings-download-apk"
+          />
+        ) : null}
         <ListRow icon="update" tone="sky" title={checking ? 'Checking…' : 'Check for updates'} subtitle="Small fixes arrive without an app-store update" onPress={checking ? undefined : () => void checkForUpdate()} />
         <ListRow
           icon="healthCheck"
@@ -453,6 +520,19 @@ const styles = createStyles(() => ({
     backgroundColor: Theme.colors.card,
   },
   rowAction: { paddingHorizontal: Theme.space.md, paddingBottom: Theme.space.sm, paddingLeft: 68, backgroundColor: Theme.colors.card, alignItems: 'flex-start' },
+  rowActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Theme.space.xs,
+    paddingHorizontal: Theme.space.md,
+    paddingBottom: Theme.space.sm,
+    paddingLeft: 68,
+    backgroundColor: Theme.colors.card,
+  },
+  backupIntro: { marginBottom: Theme.space.xs, gap: 6 },
+  backupIntroTitle: { ...Theme.type.label, fontSize: 15, lineHeight: 20, color: Theme.colors.textPrimary },
+  backupIntroBody: { ...Theme.type.bodySm, color: Theme.colors.textSecondary },
+  backupPrivacyNote: { ...Theme.type.caption, color: Theme.colors.textSecondary },
   note: { ...Theme.type.bodySm, color: Theme.colors.textSecondary, marginTop: Theme.space.xs, paddingHorizontal: Theme.space.xxs },
   blocked: { marginTop: Theme.space.xxs },
 }));

@@ -13,6 +13,8 @@ import { MythBusterCard } from '@/components/home/MythBusterCard';
 import { TodaysPlateCard } from '@/components/home/TodaysPlateCard';
 import { FocusAreasCard } from '@/components/home/FocusAreasCard';
 import { GuestBackupCard } from '@/components/home/GuestBackupCard';
+import { OfflineDataCard } from '@/components/home/OfflineDataCard';
+import { DownloadApk } from '@/components/common/DownloadApkButton';
 import { CardBoundary } from '@/components/errors/FriendlyError';
 import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
@@ -79,6 +81,8 @@ export default function HomeScreen() {
                   <Text style={styles.sectionTitle}>Explore Unnmegh</Text>
                 </View>
                 <CardBoundary><FeatureSquares /></CardBoundary>
+                <CardBoundary><OfflineDataCard /></CardBoundary>
+                <CardBoundary><DownloadApk variant="card" testID="home-download-apk" /></CardBoundary>
                 <CardBoundary><GuestBackupCard /></CardBoundary>
               </>
             ) : (
@@ -93,6 +97,8 @@ export default function HomeScreen() {
                   <Text style={styles.sectionTitle}>Explore Unnmegh</Text>
                 </View>
                 <CardBoundary><FeatureSquares /></CardBoundary>
+                <CardBoundary><OfflineDataCard /></CardBoundary>
+                <CardBoundary><DownloadApk variant="card" testID="home-download-apk" /></CardBoundary>
                 <CardBoundary><GuestBackupCard /></CardBoundary>
               </>
             )}

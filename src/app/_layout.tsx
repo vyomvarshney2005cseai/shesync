@@ -14,6 +14,8 @@ import { usePadReminderTaps } from '@/lib/padReminders';
 import { FriendlyError } from '@/components/errors/FriendlyError';
 import { ScreenSkeleton } from '@/components/ds';
 import { UpdateBanner } from '@/components/common/UpdateBanner';
+import { OfflineBanner } from '@/components/common/OfflineBanner';
+import { installOfflineWebSupport } from '@/lib/offlineWeb';
 import { installCrashReporting, setCrashRoute } from '@/lib/crashReporter';
 import { LucideProvider } from 'lucide-react-native';
 import { useReduceMotion } from '@/lib/motion';
@@ -110,6 +112,9 @@ export default function RootLayout() {
   // Automatic cloud backup for online accounts (no-op in on-device mode).
   useEffect(() => startCloudSync(), []);
 
+  // Web offline app shell + PWA manifest (no-op on native apps).
+  useEffect(() => installOfflineWebSupport(), []);
+
   // Settings → Reminders follow the latest prediction and choices.
   const daysUntil = useAppStore((s) => s.cyclePrediction?.daysUntilNextPeriod);
   const signedIn = useAppStore((s) => s.isAuthenticated || s.isGuest);
@@ -133,6 +138,8 @@ export default function RootLayout() {
           ]}
         >
           <StatusBar style={night ? 'light' : 'dark'} />
+          {/* Web only: slim banner when the browser is offline. */}
+          <OfflineBanner />
           {/* Desktop only: top navigation instead of the bottom tab bar. */}
           <DesktopTopNav />
           {/* Welcome and sign-in: choose English or हिन्दी before anything else. */}

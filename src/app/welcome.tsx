@@ -20,6 +20,7 @@ import { useStoresHydrated } from '@/store/hydration';
 import { reduceMotionNow, useReduceMotion } from '@/lib/motion';
 import { Theme, createStyles, themed } from '@/constants/theme';
 import { Button, ScreenSkeleton } from '@/components/ds';
+import { DownloadApk } from '@/components/common/DownloadApkButton';
 import { WelcomeHero } from '@/components/art/WelcomeArt';
 import { useBreakpoint, useViewportDimensions } from '@/hooks/useBreakpoint';
 
@@ -220,6 +221,8 @@ function StartPanel({ pageWidth, windowHeight }: { pageWidth: number; windowHeig
             </Text>
             <ArrowRight size={14} color={Theme.colors.primaryDark} />
           </Pressable>
+
+          <DownloadApk variant="button" style={styles.apkBtn} testID="welcome-download-apk" />
         </Animated.View>
       </ScrollView>
     </SafeAreaView>
@@ -278,6 +281,7 @@ const styles = createStyles(() => ({
   loginBtn: { alignSelf: 'stretch', marginTop: 22 },
   signupBtn: { alignSelf: 'stretch', marginTop: 12 },
   guestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 10, minHeight: 44, paddingHorizontal: 8 },
+  apkBtn: { alignSelf: 'stretch', marginTop: 8 },
   guestText: { fontSize: 14, color: Theme.colors.textSecondary },
   guestLink: { fontWeight: '700', color: Theme.colors.primaryDark, textDecorationLine: 'underline' },
 }));

@@ -44,6 +44,7 @@ example
 /android
 
 # ── EAS only: files not needed to build the app (keeps uploads small) ──
+/public/downloads/
 /docs/
 /supabase/
 !src/components/yourgogirl/**

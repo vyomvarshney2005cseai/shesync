@@ -21,6 +21,8 @@ const TYPES = {
   '.ttf': 'font/ttf',
   '.mp3': 'audio/mpeg',
   '.wasm': 'application/wasm',
+  '.apk': 'application/vnd.android.package-archive',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 if (!fs.existsSync(path.join(root, 'index.html'))) {
@@ -38,7 +40,13 @@ http
     }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) file = path.join(root, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    const ext = path.extname(file);
+    const headers = { 'content-type': TYPES[ext] ?? 'application/octet-stream' };
+    if (ext === '.apk') {
+      headers['content-disposition'] = `attachment; filename="${path.basename(file)}"`;
+      headers['content-length'] = String(fs.statSync(file).size);
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   })
   .listen(port, '127.0.0.1', () => console.log(`Serving ${root} on http://127.0.0.1:${port}`));

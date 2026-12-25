@@ -131,12 +131,18 @@ test('Supabase requests: normal answers pass; a caller cancel still works', asyn
   assert.match(fs.readFileSync(path.join(root, 'src/lib/supabase.ts'), 'utf8'), /global: \{ fetch: withTimeout\(/);
 });
 
-// ── Web hosting: every route must load the app ──
-test('vercel.json: all paths rewrite to "/" (with cleanUrls, "/index.html" gives 404 on every route)', () => {
+// ── Web hosting: every app route must load the app while static files stay direct ──
+test('vercel.json: app paths rewrite to "/" while static assets and downloads pass through', () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
   assert.equal(cfg.cleanUrls, true);
   assert.equal(cfg.framework, null);
-  assert.deepEqual(cfg.rewrites, [{ source: '/:path*', destination: '/' }]);
+  assert.equal(cfg.rewrites.length, 1);
+  assert.equal(cfg.rewrites[0].destination, '/');
+  const re = new RegExp(`^${cfg.rewrites[0].source.replace(/^\//, '')}$`);
+  for (const route of ['welcome', 'settings', 'privacy-dashboard', 'move']) assert.equal(re.test(route), true, route);
+  for (const asset of ['_expo/static/app.js', 'assets/logo.png', 'downloads/Unnmegh.apk', 'sw.js', 'manifest.webmanifest', 'icon-512.png', 'favicon.ico']) {
+    assert.equal(re.test(asset), false, asset);
+  }
 });
 
 test('vercel.json: deploys the tree-shaken build; only content-hashed files are cached for a year', () => {
