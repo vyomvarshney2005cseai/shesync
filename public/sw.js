@@ -2,7 +2,7 @@
 // Keeps only Unnmegh's own app shell and static assets so the mobile and
 // desktop websites open without internet. Never caches Supabase API calls,
 // cross-origin requests, or the APK download.
-const CACHE_NAME = 'unnmegh-web-v1';
+const CACHE_NAME = 'unnmegh-web-v2';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

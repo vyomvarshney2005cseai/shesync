@@ -69,16 +69,18 @@ export default function RootLayout() {
   const themeMode = night ? 'dark' : 'light';
   setThemeMode(themeMode);
   const reduceMotion = useReduceMotion();
-  const sheet = reduceMotion ? still : sheetMotion;
+  const isWeb = Platform.OS === 'web';
+  const noAnim = reduceMotion || isWeb;
+  const sheet = noAnim ? still : sheetMotion;
   // Desktop website: the log sheets open as centred dialogs over the page.
   const dialog = {
     headerShown: false,
     presentation: 'transparentModal',
-    animation: reduceMotion ? 'none' : 'fade',
+    animation: noAnim ? 'none' : 'fade',
     contentStyle: { backgroundColor: 'transparent' },
   } as const;
-  const push = reduceMotion ? still : pushMotion;
-  const fade = reduceMotion ? 'none' : 'fade';
+  const push = noAnim ? still : pushMotion;
+  const fade = noAnim ? 'none' : 'fade';
 
   // Phones: alerts, the keyboard and date pickers follow the app's choice,
   // not the phone's dark mode (only "Match phone" follows the phone).
@@ -149,7 +151,7 @@ export default function RootLayout() {
             screenOptions={{
                 headerShown: false,
                 contentStyle: { backgroundColor: Theme.colors.background },
-                animation: reduceMotion ? 'none' : 'slide_from_right',
+                animation: noAnim ? 'none' : 'slide_from_right',
               }}
           >
               <Stack.Screen name="welcome" options={{ headerShown: false, animation: fade }} />
@@ -175,7 +177,7 @@ export default function RootLayout() {
               <Stack.Screen name="data" options={push} />
               <Stack.Screen
                 name="check-in"
-                options={{ headerShown: false, presentation: 'transparentModal', animation: reduceMotion ? 'none' : 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }}
+                options={{ headerShown: false, presentation: 'transparentModal', animation: noAnim ? 'none' : 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }}
               />
               <Stack.Screen name="app-lock" options={push} />
               <Stack.Screen name="pad-care" options={push} />

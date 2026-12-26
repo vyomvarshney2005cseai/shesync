@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import type { InventoryInput } from './privacySummary';
 
-export const OFFLINE_CACHE_NAME = 'unnmegh-web-v1';
+export const OFFLINE_CACHE_NAME = 'unnmegh-web-v2';
 
 /** True for keys belonging to Unnmegh's on-device stores and bookkeeping. */
 export function isUnnmeghStorageKey(key: string): boolean {

@@ -22,10 +22,10 @@ export default function TabLayout() {
   return (
     <AuthGate>
     <Tabs
-      detachInactiveScreens={true}
+      detachInactiveScreens={Platform.OS !== 'web'}
       screenOptions={{
         headerShown: false,
-        freezeOnBlur: true,
+        freezeOnBlur: Platform.OS !== 'web',
         tabBarActiveTintColor: Theme.colors.primary,
         tabBarInactiveTintColor: Theme.colors.textTertiary,
         tabBarStyle: bp === 'desktop' ? { display: 'none' } : {
