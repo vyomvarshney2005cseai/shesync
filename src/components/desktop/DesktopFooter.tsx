@@ -3,6 +3,7 @@ import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Link, type Href } from 'expo-router';
 import { Theme, createStyles, fixedColor } from '@/constants/theme';
 import { DownloadApk } from '@/components/common/DownloadApkButton';
+import { FEEDBACK_FORM_URL, openUrl } from '@/lib/openExternal';
 import type { PressState } from '@/components/ds/interaction';
 import { ART } from './art';
 import { TornEdge } from './Shapes';
@@ -79,6 +80,15 @@ export function DesktopFooter() {
               {(s: PressState) => <Text style={[styles.link, s.hovered && styles.linkHover]}>Emergency 112</Text>}
             </Pressable>
             <DownloadApk variant="link" testID="footer-download-apk" />
+            <Pressable
+              role="link"
+              onPress={() => void openUrl(FEEDBACK_FORM_URL)}
+              style={styles.linkHit}
+              accessibilityLabel="Send feedback (opens anonymous form)"
+              testID="footer-feedback"
+            >
+              {(s: PressState) => <Text style={[styles.link, s.hovered && styles.linkHover]}>Send feedback</Text>}
+            </Pressable>
           </View>
         </View>
         <View style={styles.bottom}>

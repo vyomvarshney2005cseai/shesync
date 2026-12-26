@@ -15,6 +15,7 @@ import { useLockStore } from '@/store/useLockStore';
 import { usePadCareStore } from '@/store/usePadCareStore';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { APK_FILE_NAME, APK_SIZE_LABEL, downloadApk, resolveApkUrl } from '@/lib/apkDownload';
+import { FEEDBACK_FORM_URL, openUrl } from '@/lib/openExternal';
 import { deleteAccountAndData, flushCloudSync, signOutAndClear, useSyncStatus } from '@/lib/sync';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { DesktopSidebarPage } from '@/components/desktop/DesktopSidebarPage';
@@ -497,6 +498,14 @@ function AboutSection() {
           subtitle="Unnmegh helps you notice patterns and prepare for a doctor. In an emergency, call 112."
         />
         <ListRow icon="sparkle" tone="peach" title="Made for Unnmegh" subtitle="Icons, sounds and the YourGoGirl knowledge base are our own work." />
+        <ListRow
+          icon="chat"
+          tone="rose"
+          title="Send feedback"
+          subtitle="Share ideas or report a bug (2-min anonymous form)"
+          onPress={() => void openUrl(FEEDBACK_FORM_URL)}
+          testID="settings-feedback"
+        />
         <ListRow icon="mail" tone="rose" title="Tele-MANAS (free, 24×7)" subtitle="Mental health support · 14416" onPress={() => void Linking.openURL('tel:14416')} />
       </ListGroup>
       <View style={{ height: Theme.space.xxxl }} />

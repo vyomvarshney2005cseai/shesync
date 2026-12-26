@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_APK_URL, isSafeApkUrl, resolveApkUrl } from '@/lib/apkDownload';
+import { FEEDBACK_FORM_URL, isSafeExternalUrl } from '@/lib/openExternal';
 import { countSavedOfflineItems, formatBytes, isUnnmeghStorageKey } from '@/lib/offlineWeb';
 import type { InventoryInput } from '@/lib/privacySummary';
 
@@ -102,6 +103,16 @@ test('settings includes login and full online backup wording for cross-device us
   const signup = fs.readFileSync(path.join(root, 'src', 'app', 'signup.tsx'), 'utf8');
   assert.match(signup, /keepLocal/);
   assert.match(signup, /pullCloudData/);
+});
+
+test('feedback form URL is safe, public (no ouid), and wired into Home, Settings and desktop footer', () => {
+  assert.equal(isSafeExternalUrl(FEEDBACK_FORM_URL), true);
+  assert.match(FEEDBACK_FORM_URL, /^https:\/\/docs\.google\.com\/forms\/d\/e\/.+\/viewform$/);
+  assert.doesNotMatch(FEEDBACK_FORM_URL, /ouid=/);
+
+  assert.match(fs.readFileSync(path.join(root, 'src', 'app', '(tabs)', 'index.tsx'), 'utf8'), /<FeedbackCard \/>/);
+  assert.match(fs.readFileSync(path.join(root, 'src', 'app', 'settings.tsx'), 'utf8'), /testID="settings-feedback"/);
+  assert.match(fs.readFileSync(path.join(root, 'src', 'components', 'desktop', 'DesktopFooter.tsx'), 'utf8'), /testID="footer-feedback"/);
 });
 
 (async () => {

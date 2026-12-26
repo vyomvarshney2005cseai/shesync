@@ -15,6 +15,7 @@ import { FocusAreasCard } from '@/components/home/FocusAreasCard';
 import { GuestBackupCard } from '@/components/home/GuestBackupCard';
 import { OfflineDataCard } from '@/components/home/OfflineDataCard';
 import { DownloadApk } from '@/components/common/DownloadApkButton';
+import { FeedbackCard } from '@/components/common/FeedbackCard';
 import { CardBoundary } from '@/components/errors/FriendlyError';
 import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
@@ -83,6 +84,7 @@ export default function HomeScreen() {
                 <CardBoundary><FeatureSquares /></CardBoundary>
                 <CardBoundary><OfflineDataCard /></CardBoundary>
                 <CardBoundary><DownloadApk variant="card" testID="home-download-apk" /></CardBoundary>
+                <CardBoundary><FeedbackCard /></CardBoundary>
                 <CardBoundary><GuestBackupCard /></CardBoundary>
               </>
             ) : (
@@ -99,6 +101,7 @@ export default function HomeScreen() {
                 <CardBoundary><FeatureSquares /></CardBoundary>
                 <CardBoundary><OfflineDataCard /></CardBoundary>
                 <CardBoundary><DownloadApk variant="card" testID="home-download-apk" /></CardBoundary>
+                <CardBoundary><FeedbackCard /></CardBoundary>
                 <CardBoundary><GuestBackupCard /></CardBoundary>
               </>
             )}

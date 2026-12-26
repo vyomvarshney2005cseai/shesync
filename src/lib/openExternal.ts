@@ -1,5 +1,9 @@
 import { Alert, Linking, Platform } from 'react-native';
 
+/** Public anonymous Google Form for Unnmegh user feedback (web + Android APK). */
+export const FEEDBACK_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSftv6s_k9hsZT-aryDY92bmmirGyyoNodaLdkmfFBRH2950WA/viewform';
+
 /** India's national crisis lines, shown by every SOS surface in the app. */
 export const CRISIS_LINES = {
   teleManas: { label: 'Tele-MANAS (24×7, free)', number: '14416', alt: '1-800-891-4416' },

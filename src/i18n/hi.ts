@@ -2939,4 +2939,8 @@ export const HI: Record<string, string> = {
   "For privacy, voice recordings, YourGoGirl chats, Pad Care, SOS contact and app-lock PIN stay on this device only.": "निजता के लिए वॉइस रिकॉर्डिंग, YourGoGirl चैट, पैड केयर, SOS संपर्क और ऐप-लॉक PIN सिर्फ़ इसी डिवाइस पर रहते हैं।",
   "Full data backed up": "पूरा डेटा बैकअप हो गया",
   "Log in on another device with the same email and password to restore your data.": "अपना डेटा वापस पाने के लिए दूसरे डिवाइस पर उसी ईमेल और पासवर्ड से लॉग इन करें।",
+  "Share feedback": "फ़ीडबैक दें",
+  "Send feedback": "फ़ीडबैक भेजें",
+  "Takes 2 min — report a bug or suggest a feature.": "सिर्फ़ 2 मिनट — कोई समस्या बताएँ या सुझाव दें।",
+  "Share ideas or report a bug (2-min anonymous form)": "सुझाव दें या कोई समस्या बताएँ (2 मिनट का गुमनाम फ़ॉर्म)",
 };
